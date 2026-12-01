@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos_billing/components/animation_components/animated_entry.dart';
+import 'package:pos_billing/components/common/app_primary_button.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
 
@@ -56,15 +57,12 @@ class AppStateView extends StatelessWidget {
               ],
               if (actionLabel != null && onAction != null) ...[
                 AppSpacing.gapMd,
-                FilledButton.icon(
+                AppPrimaryButton(
+                  label: actionLabel!,
+                  icon: Icons.refresh_rounded,
                   onPressed: onAction,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: COLORS.buttonPrimary,
-                    foregroundColor: COLORS.buttonPrimaryText,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
-                  ),
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: Text(actionLabel!),
+                  expand: false,
+                  height: 46,
                 ),
               ],
             ],

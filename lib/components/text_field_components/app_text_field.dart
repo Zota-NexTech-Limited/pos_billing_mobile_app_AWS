@@ -14,7 +14,8 @@ enum FieldType { text, name, phone, email, pincode, pan, gst, amount, latitude, 
 /// The ONE text field used across the app.
 ///
 ///   AppTextField(controller: c, label: 'Full Name', type: FieldType.name, isRequired: true)
-///   AppTextField(controller: c, label: 'Phone', type: FieldType.phone, isRequired: true)
+///   AppTextField(controller: c, label: 'Phone', type: FieldType.phone, isRequired: true,
+///       leading: CountryCodeDropdown(value: code, onChanged: ...))
 ///   AppTextField(controller: c, label: 'Email Address', type: FieldType.email)
 ///   AppTextField(controller: c, label: 'GST Number', type: FieldType.gst, panValue: panController.text)
 ///   AppTextField(controller: c, label: 'Pincode', type: FieldType.pincode, isLoading: true)
@@ -53,6 +54,10 @@ class AppTextField extends StatelessWidget {
   final Widget? prefix;
   final Widget? suffix;
 
+  /// Separate widget shown to the LEFT of the input box, under the same label
+  /// (e.g. CountryCodeDropdown for phone).
+  final Widget? leading;
+
   const AppTextField({
     super.key,
     required this.controller,
@@ -72,6 +77,7 @@ class AppTextField extends StatelessWidget {
     this.suggestions = const [],
     this.prefix,
     this.suffix,
+    this.leading,
   });
 
   ///****************************************************
@@ -159,18 +165,7 @@ class AppTextField extends StatelessWidget {
     if (prefix != null) return prefix;
     switch (type) {
       case FieldType.phone:
-        return Container(
-          margin: const EdgeInsets.only(right: AppSpacing.xs),
-          width: 56,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: COLORS.inputFill,
-            border: Border(right: BorderSide(color: COLORS.inputBorder)),
-            borderRadius: BorderRadius.horizontal(left: Radius.circular(AppSpacing.radiusMd)),
-          ),
-          child: const Text('+91',
-              style: TextStyle(fontSize: 14, color: COLORS.iconDefault, fontWeight: FontWeight.w600)),
-        );
+        return const Icon(Icons.phone_outlined, size: 20, color: COLORS.inputPrefixIcon);
       case FieldType.pincode:
         return const Icon(Icons.location_on_outlined, size: 20, color: COLORS.inputPrefixIcon);
       case FieldType.amount:
@@ -233,7 +228,23 @@ class AppTextField extends StatelessWidget {
       children: [
         FieldLabel(label: label, isRequired: isRequired),
         AppSpacing.gapXs,
-        TextFormField(
+        if (leading == null)
+          _field(isMultiline, isLocked)
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              leading!,
+              AppSpacing.gapXs,
+              Expanded(child: _field(isMultiline, isLocked)),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _field(bool isMultiline, bool isLocked) {
+    return TextFormField(
           controller: controller,
           validator: _validate,
           autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -257,8 +268,6 @@ class AppTextField extends StatelessWidget {
             errorText: errorText,
             counterText: isMultiline ? null : '', // live 0/250 counter only for multiline
           ),
-        ),
-      ],
-    );
+        );
   }
 }

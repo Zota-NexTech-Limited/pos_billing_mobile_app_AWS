@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
 
@@ -7,6 +8,9 @@ class AppSearchField extends StatelessWidget {
   final String hint;
   final ValueChanged<String> onChanged;
   final VoidCallback? onClear;
+  final List<TextInputFormatter>? inputFormatters;
+  final bool autofocus;
+  final TextCapitalization textCapitalization;
 
   const AppSearchField({
     super.key,
@@ -14,6 +18,9 @@ class AppSearchField extends StatelessWidget {
     required this.onChanged,
     this.hint = 'Search',
     this.onClear,
+    this.inputFormatters,
+    this.autofocus = false,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   @override
@@ -23,6 +30,9 @@ class AppSearchField extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
+        inputFormatters: inputFormatters,
+        autofocus: autofocus,
+        textCapitalization: textCapitalization,
         cursorColor: COLORS.inputCursor,
         textAlignVertical: TextAlignVertical.center,
         style: const TextStyle(fontSize: 14, color: COLORS.inputText),

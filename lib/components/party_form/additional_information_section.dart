@@ -38,7 +38,7 @@ class AdditionalInformationSection extends StatelessWidget {
           value: data.gstRegistrationType,
           options: PartyFormOptions.gstRegistrationTypes,
           onChanged: (v) {
-            data.gstRegistrationType = v ?? 'unregistered';
+            data.gstRegistrationType = v ?? 'registered';
             onChanged();
           },
         ),
@@ -46,15 +46,6 @@ class AdditionalInformationSection extends StatelessWidget {
           controller: data.panController,
           label: 'PAN Number',
           type: FieldType.pan,
-          onChanged: (_) => onChanged(),
-        ),
-        // GST becomes required when the party is GST-registered
-        AppTextField(
-          controller: data.gstController,
-          label: 'GST Number',
-          type: FieldType.gst,
-          panValue: data.panController.text,
-          isRequired: data.isGstRegistered,
         ),
         AppDropdownField<String>(
           label: 'Payment Terms',

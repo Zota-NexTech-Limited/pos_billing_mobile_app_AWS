@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos_billing/bloc/address/get_address_by_pin_code_bloc/get_address_by_pin_code_bloc.dart';
+import 'package:pos_billing/bloc/party/party_bloc/party_bloc.dart';
+import 'package:pos_billing/bloc/warehouse/get_warehouse_by_id_bloc/get_warehouse_by_id_bloc.dart';
 import 'package:pos_billing/components/app_bars/app_header_bar.dart';
 import 'package:pos_billing/components/common/confirm_dialog.dart';
 import 'package:pos_billing/components/form_components/form_submit_bar.dart';
@@ -10,6 +12,8 @@ import 'package:pos_billing/components/party_form/core_information_section.dart'
 import 'package:pos_billing/components/toast/app_toast.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
+import 'package:pos_billing/helper/config.dart';
+import 'package:pos_billing/helper/jwt_helper.dart';
 import 'package:pos_billing/models/party/party_form_data.dart';
 import 'package:pos_billing/models/party/party_list_model.dart';
 import 'package:pos_billing/ui/party/party_details_screen.dart';
@@ -19,11 +23,15 @@ import 'package:pos_billing/ui/party/party_details_screen.dart';
 ///  • Create → on save, replaces itself with Party Details (setup mode).
 ///  • Edit   → on save, pops and returns the updated party.
 ///
-/// Provide the bloc while navigating:
+/// Provide the blocs while navigating:
 ///
 ///   Navigator.push(context, MaterialPageRoute(
-///     builder: (context) => BlocProvider(
-///       create: (context) => GetAddressByPinCodeBloc(),
+///     builder: (context) => MultiBlocProvider(
+///       providers: [
+///         BlocProvider(create: (context) => PartyBloc()),
+///         BlocProvider(create: (context) => GetAddressByPinCodeBloc()),
+///         BlocProvider(create: (context) => GetWarehouseByIdBloc()),
+///       ],
 ///       child: GeneralInfoScreen(party: party),
 ///     ),
 ///   ));
@@ -37,7 +45,9 @@ class GeneralInfoScreen extends StatefulWidget {
 }
 
 class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
+  late PartyBloc partyBloc;
   late GetAddressByPinCodeBloc getAddressByPinCodeBloc;
+  late GetWarehouseByIdBloc getWarehouseByIdBloc;
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final ScrollController scrollController = ScrollController();
@@ -45,6 +55,11 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
   late String initialSnapshot;
 
   bool isSaving = false;
+  bool isLoadingParty = false;
+  bool isLoadingWarehouses = false;
+
+  /// Latest party from GET /parties/code/{code} (edit). Used as base for PATCH.
+  PartyListModel? party;
   bool isPincodeLoading = false;
   bool isPincodeVerified = false;
   String? pincodeError;
@@ -54,9 +69,45 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
   @override
   void initState() {
     super.initState();
+    partyBloc = BlocProvider.of<PartyBloc>(context);
     getAddressByPinCodeBloc = BlocProvider.of<GetAddressByPinCodeBloc>(context);
-    if (widget.party != null) data.fillFrom(widget.party!);
+    getWarehouseByIdBloc = BlocProvider.of<GetWarehouseByIdBloc>(context);
+
+    party = widget.party;
+    if (party != null) {
+      // show list data straight away, then refresh with the full party from the API
+      data.fillFrom(party!);
+      if ((party!.partyCode ?? '').isNotEmpty) {
+        partyBloc.add(GetPartyByCodeEvent(partyCode: party!.partyCode!));
+      } else {
+        loadVendorWarehouses();
+      }
+    }
     initialSnapshot = data.snapshot();
+  }
+
+  /// "Is Vendor For" ids → GET /warehouse/{id} for each, then auto-select them.
+  void loadVendorWarehouses() {
+    final ids = data.vendorFor;
+    if (ids.isEmpty) return;
+    getWarehouseByIdBloc.add(FetchWarehousesByIdsEvent(warehouseIds: ids));
+  }
+
+  void onWarehouseStateChanged(BuildContext context, GetWarehouseByIdState state) {
+    if (state is GetWarehouseByIdLoadingState) {
+      setState(() => isLoadingWarehouses = true);
+    } else if (state is GetWarehouseByIdSuccessState) {
+      setState(() {
+        isLoadingWarehouses = false;
+        // replace the id-only placeholders with full warehouses (keeps order)
+        final byId = {for (final w in state.warehouseList) w.id: w};
+        data.vendorForWarehouses = data.vendorForWarehouses.map((w) => byId[w.id] ?? w).toList();
+      });
+    } else if (state is GetWarehouseByIdFailedState) {
+      setState(() => isLoadingWarehouses = false);
+      AppToast.warning(context, 'Selected warehouses are kept, but their names could not be loaded.',
+          title: "Couldn't load warehouses");
+    }
   }
 
   @override
@@ -125,23 +176,76 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
       return;
     }
 
-    // TODO: call create / update party API with data.toJson() and use the party it returns.
-    print("Party payload : ${data.toJson()}");
-    final savedParty = data.toPartyModel(base: widget.party);
+    final userId = Config.userId.isNotEmpty ? Config.userId : JwtHelper.userId(Config.accessToken);
 
     if (isEdit) {
-      Navigator.pop(context, savedParty);
-    } else {
+      // PATCH /parties/{id}
+      partyBloc.add(UpdatePartyEvent(
+        partyId: party!.id ?? '',
+        body: data.toUpdateJson(base: party!, userId: userId),
+      ));
+      return;
+    }
+
+    // POST /parties
+    partyBloc.add(CreatePartyEvent(body: data.toCreateJson(userId: userId)));
+  }
+
+  void onPartyStateChanged(BuildContext context, PartyState state) {
+    if (state is CreatePartyLoadingState) {
+      setState(() => isSaving = true);
+    } else if (state is CreatePartySuccessState) {
+      setState(() => isSaving = false);
+      AppToast.success(context, state.message, title: 'Party created');
+      // use the party returned by the API; fall back to the form values
+      final createdParty = state.party ?? data.toPartyModel();
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => PartyDetailsScreen(party: savedParty, isNewlyCreated: true)),
+        MaterialPageRoute(builder: (context) => PartyDetailsScreen(party: createdParty, isNewlyCreated: true)),
         result: true,
       );
+    } else if (state is CreatePartyFailedState) {
+      setState(() => isSaving = false);
+      AppToast.error(context, state.message, title: 'Could not create party');
+    }
+
+    /// Edit: load full party
+    else if (state is GetPartyByCodeLoadingState) {
+      setState(() => isLoadingParty = true);
+    } else if (state is GetPartyByCodeSuccessState) {
+      setState(() {
+        isLoadingParty = false;
+        party = state.party;
+        data.fillFrom(state.party);
+        initialSnapshot = data.snapshot();
+      });
+      loadVendorWarehouses();
+    } else if (state is GetPartyByCodeFailedState) {
+      setState(() => isLoadingParty = false);
+      AppToast.warning(context, 'Showing the details from the list. ${state.message}', title: "Couldn't load latest details");
+      loadVendorWarehouses();
+    }
+
+    /// Edit: save
+    else if (state is UpdatePartyLoadingState) {
+      setState(() => isSaving = true);
+    } else if (state is UpdatePartySuccessState) {
+      setState(() => isSaving = false);
+      AppToast.success(context, state.message, title: 'Party updated');
+      Navigator.pop(context, state.party ?? data.toPartyModel(base: party));
+    } else if (state is UpdatePartyFailedState) {
+      setState(() => isSaving = false);
+      AppToast.error(context, state.message, title: 'Could not update party');
     }
   }
 
   /// Ask before leaving with unsaved changes.
   Future<void> onBackPressed() async {
+    if (isSaving) return; // don't leave while the API call is running
+    if (isLoadingParty) {
+      Navigator.pop(context);
+      return;
+    }
     if (data.snapshot() == initialSnapshot) {
       Navigator.pop(context);
       return;
@@ -168,8 +272,12 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) onBackPressed();
       },
-      child: BlocListener<GetAddressByPinCodeBloc, GetAddressByPinCodeState>(
-        listener: onPincodeStateChanged,
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<PartyBloc, PartyState>(listener: onPartyStateChanged),
+          BlocListener<GetAddressByPinCodeBloc, GetAddressByPinCodeState>(listener: onPincodeStateChanged),
+          BlocListener<GetWarehouseByIdBloc, GetWarehouseByIdState>(listener: onWarehouseStateChanged),
+        ],
         child: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: Scaffold(
@@ -178,35 +286,53 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
               children: [
                 AppHeaderBar(
                   title: isEdit ? 'Edit General Info' : 'New Party',
-                  subtitle: isEdit ? widget.party!.displayName : 'Only the basics – add more details later',
+                  subtitle: isEdit
+                      ? [party!.displayName, party!.partyCode].where((e) => (e ?? '').isNotEmpty).join(' · ')
+                      : 'Only the basics – add more details later',
                   onBack: onBackPressed,
                 ),
+                // slim loader while the latest party details load
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  child: isLoadingParty
+                      ? const LinearProgressIndicator(minHeight: 3, color: COLORS.primary, backgroundColor: COLORS.navyLight)
+                      : const SizedBox(width: double.infinity),
+                ),
                 Expanded(
-                  child: Form(
-                    key: formKey,
-                    child: ListView(
-                      controller: scrollController,
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      children: [
-                        CoreInformationSection(
-                          data: data,
-                          onPartyTypeChanged: (type) => setState(() => data.partyType = type),
-                          onChanged: () => setState(() {}),
+                  // form is read-only until the latest data has loaded
+                  child: AbsorbPointer(
+                    absorbing: isLoadingParty,
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 200),
+                      opacity: isLoadingParty ? 0.5 : 1,
+                      child: Form(
+                        key: formKey,
+                        child: ListView(
+                          controller: scrollController,
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          children: [
+                            CoreInformationSection(
+                              data: data,
+                              isLoadingWarehouses: isLoadingWarehouses,
+                              onPartyTypeChanged: (type) => setState(() => data.partyType = type),
+                              onChanged: () => setState(() {}),
+                            ),
+                            AppSpacing.gapSm,
+                            AddressInformationSection(
+                              data: data,
+                              isPincodeLoading: isPincodeLoading,
+                              isPincodeVerified: isPincodeVerified,
+                              pincodeError: pincodeError,
+                              onPincodeChanged: onPincodeChanged,
+                            ),
+                            AppSpacing.gapSm,
+                            AdditionalInformationSection(
+                              data: data,
+                              onChanged: () => setState(() {}),
+                            ),
+                          ],
                         ),
-                        AppSpacing.gapSm,
-                        AddressInformationSection(
-                          data: data,
-                          isPincodeLoading: isPincodeLoading,
-                          isPincodeVerified: isPincodeVerified,
-                          pincodeError: pincodeError,
-                          onPincodeChanged: onPincodeChanged,
-                        ),
-                        AppSpacing.gapSm,
-                        AdditionalInformationSection(
-                          data: data,
-                          onChanged: () => setState(() {}),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -216,7 +342,7 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
               label: isEdit ? 'Save Changes' : 'Create Party',
               icon: isEdit ? Icons.check_rounded : Icons.person_add_alt_1_rounded,
               isLoading: isSaving,
-              onPressed: onSave,
+              onPressed: isLoadingParty ? () {} : onSave,
             ),
           ),
         ),

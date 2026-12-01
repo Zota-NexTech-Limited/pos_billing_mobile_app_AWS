@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos_billing/components/app_bars/header_action_button.dart';
+import 'package:pos_billing/helper/app_gradients.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
 
@@ -33,11 +34,7 @@ class AppHeaderBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [COLORS.primaryGradientStart, COLORS.primaryGradientCenter],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: AppGradients.appBar,
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppSpacing.radiusXl)),
         boxShadow: [
           BoxShadow(

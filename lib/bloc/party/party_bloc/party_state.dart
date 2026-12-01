@@ -51,3 +51,98 @@ class GetPartyListFailedState extends PartyState {
   @override
   List<Object> get props => [message];
 }
+
+
+///********************************************************
+/// Create Party
+
+class CreatePartyLoadingState extends PartyState {
+  const CreatePartyLoadingState();
+
+  @override
+  List<Object> get props => [];
+}
+
+class CreatePartySuccessState extends PartyState {
+
+  final PartyListModel? party;
+  final String message;
+
+  const CreatePartySuccessState({required this.party, required this.message});
+
+  @override
+  List<Object> get props => [message, if (party != null) party!];
+}
+
+class CreatePartyFailedState extends PartyState {
+
+  final String message;
+
+  const CreatePartyFailedState({required this.message});
+
+  @override
+  List<Object> get props => [message];
+}
+
+
+///********************************************************
+/// Get Party By Code
+
+class GetPartyByCodeLoadingState extends PartyState {
+  const GetPartyByCodeLoadingState();
+
+  @override
+  List<Object> get props => [];
+}
+
+class GetPartyByCodeSuccessState extends PartyState {
+
+  final PartyListModel party;
+
+  const GetPartyByCodeSuccessState({required this.party});
+
+  @override
+  List<Object> get props => [party];
+}
+
+class GetPartyByCodeFailedState extends PartyState {
+
+  final String message;
+
+  const GetPartyByCodeFailedState({required this.message});
+
+  @override
+  List<Object> get props => [message];
+}
+
+
+///********************************************************
+/// Update Party
+
+class UpdatePartyLoadingState extends PartyState {
+  const UpdatePartyLoadingState();
+
+  @override
+  List<Object> get props => [];
+}
+
+class UpdatePartySuccessState extends PartyState {
+
+  final PartyListModel? party;
+  final String message;
+
+  const UpdatePartySuccessState({required this.party, required this.message});
+
+  @override
+  List<Object> get props => [message, if (party != null) party!];
+}
+
+class UpdatePartyFailedState extends PartyState {
+
+  final String message;
+
+  const UpdatePartyFailedState({required this.message});
+
+  @override
+  List<Object> get props => [message];
+}

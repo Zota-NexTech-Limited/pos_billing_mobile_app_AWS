@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pos_billing/models/common/country_code.dart';
 import 'package:pos_billing/models/party/party_list_model.dart';
+import 'package:pos_billing/models/warehouse/warehouse_model.dart';
 
 /// Holds every controller / selected value of the party form in one place.
 /// Create in initState, call [dispose] in dispose.
@@ -13,16 +14,17 @@ class PartyFormData {
   String partyType = 'individual';
   DateTime? dateOfBirth;
   String? groupId;
-  String? partyCategory;
+  String? partyCategory = 'retail';
   Set<String> businessAssociations = {};
-  Set<String> vendorFor = {};
+  /// "Is Vendor For" – warehouses picked via search; only their ids go to the API.
+  List<WarehouseModel> vendorForWarehouses = [];
+  List<String> get vendorFor => vendorForWarehouses.map((w) => w.id ?? '').where((id) => id.isNotEmpty).toList();
 
   // Additional information
   String? acquiredSource;
-  final balanceController = TextEditingController(text: '0.00');
-  String gstRegistrationType = 'unregistered';
+  final balanceController = TextEditingController(text: '0');
+  String gstRegistrationType = 'registered';
   final panController = TextEditingController();
-  final gstController = TextEditingController();
   String? paymentTerms;
   String? shippingMethod;
   String? sector;
@@ -39,7 +41,6 @@ class PartyFormData {
 
   bool get isIndividual => partyType == 'individual';
   bool get isVendor => businessAssociations.contains('Vendor');
-  bool get isGstRegistered => gstRegistrationType != 'unregistered';
 
   /// Pre-fill for Edit Party.
   void fillFrom(PartyListModel p) {
@@ -51,12 +52,12 @@ class PartyFormData {
     groupId = p.partyGroupId;
     partyCategory = (p.partyCategory ?? '').isEmpty ? null : p.partyCategory;
     businessAssociations = p.businessTypes.toSet();
-    vendorFor = (p.vendorFor ?? []).toSet();
+    // edit: API gives only ids → show them until the names are fetched
+    vendorForWarehouses = (p.vendorFor ?? []).map((id) => WarehouseModel(id: id)).toList();
     acquiredSource = p.acquiredSource;
-    balanceController.text = p.openingBalance ?? '0.00';
-    gstRegistrationType = p.gstRegistrationType ?? 'unregistered';
+    balanceController.text = p.openingBalance ?? '0';
+    gstRegistrationType = (p.gstRegistrationType ?? '').isEmpty ? 'registered' : p.gstRegistrationType!;
     panController.text = p.pan ?? '';
-    gstController.text = p.gstin ?? '';
     shippingMethod = p.preferredShippingMethodId;
     sector = p.sector;
   }
@@ -83,12 +84,11 @@ class PartyFormData {
         'party_group_id': groupId,
         'party_category': partyCategory,
         'business_type': businessAssociations.isEmpty ? null : businessAssociations.join(','),
-        'vendor_for': vendorFor.toList(),
+        'vendor_for': vendorFor,
         'acquired_source': acquiredSource,
         'opening_balance': balanceController.text.trim(),
         'gst_registration_type': gstRegistrationType,
         'pan': panController.text.trim().isEmpty ? null : panController.text.trim(),
-        'gstin': gstController.text.trim().isEmpty ? null : gstController.text.trim(),
         'payment_terms': paymentTerms,
         'preferred_shipping_method_id': shippingMethod,
         'sector': sector,
@@ -100,6 +100,82 @@ class PartyFormData {
         'latitude': latitudeController.text.trim(),
         'address': addressController.text.trim(),
       };
+
+  /// Fields shared by create (POST) and update (PATCH).
+  Map<String, dynamic> _partyBody() {
+    final nameParts = fullNameController.text.trim().split(RegExp(r'\s+'));
+    final balance = double.tryParse(balanceController.text.trim()) ?? 0;
+    return <String, dynamic>{
+      'party_type': partyType,
+      'party_category': partyCategory,
+      'party_group_id': groupId,
+      'acquired_source': acquiredSource,
+      'business_type': businessAssociations.isEmpty ? null : businessAssociations.join(','),
+      'sector': sector,
+      'first_name': nameParts.first,
+      'last_name': nameParts.length > 1 ? nameParts.sublist(1).join(' ') : null,
+      'phone_primary': phoneController.text.trim(),
+      'email': emailController.text.trim(),
+      'dob': isIndividual ? toJson()['dob'] : null,
+      'pan': panController.text.trim(),
+      'gst_registration_type': gstRegistrationType,
+      'preferred_shipping_method_id': shippingMethod,
+      'opening_balance': balance,
+      'current_balance': balance,
+      'vendor_for': vendorFor,
+    };
+  }
+
+  static void _removeEmpty(Map<String, dynamic> body) =>
+      body.removeWhere((key, value) => value == null || (value is String && value.isEmpty));
+
+  /// Request body for POST /parties (create party).
+  /// Empty / null values are removed so the API only gets what the user filled.
+  Map<String, dynamic> toCreateJson({required String? userId}) {
+    final body = _partyBody()
+      ..addAll({
+        'is_active': true,
+        'is_inter_company': false,
+        'created_by': userId,
+        'updated_by': userId,
+      });
+    _removeEmpty(body);
+    return body;
+  }
+
+  /// Request body for PATCH /parties/{id} (edit party).
+  /// Same as create, plus party_code / store_id / status from [base].
+  /// A field the user CLEARED (had a value before, empty now) is sent as null
+  /// so the backend clears it too.
+  Map<String, dynamic> toUpdateJson({required PartyListModel base, required String? userId}) {
+    final body = _partyBody()
+      ..addAll({
+        'party_code': base.partyCode,
+        'is_active': base.isActive ?? true,
+        'is_inter_company': base.isInterCompany ?? false,
+        'store_id': base.storeId,
+        'updated_by': userId,
+      });
+
+    final cleared = <String>[
+      if ((base.email ?? '').isNotEmpty && emailController.text.trim().isEmpty) 'email',
+      if ((base.pan ?? '').isNotEmpty && panController.text.trim().isEmpty) 'pan',
+      if ((base.lastName ?? '').isNotEmpty && body['last_name'] == null) 'last_name',
+      if ((base.dob ?? '').isNotEmpty && body['dob'] == null) 'dob',
+      if ((base.partyCategory ?? '').isNotEmpty && partyCategory == null) 'party_category',
+      if ((base.partyGroupId ?? '').isNotEmpty && groupId == null) 'party_group_id',
+      if ((base.acquiredSource ?? '').isNotEmpty && acquiredSource == null) 'acquired_source',
+      if ((base.businessType ?? '').isNotEmpty && businessAssociations.isEmpty) 'business_type',
+      if ((base.sector ?? '').isNotEmpty && sector == null) 'sector',
+      if ((base.preferredShippingMethodId ?? '').isNotEmpty && shippingMethod == null) 'preferred_shipping_method_id',
+    ];
+
+    _removeEmpty(body);
+    for (final key in cleared) {
+      body[key] = null;
+    }
+    return body;
+  }
 
   /// Text snapshot of all values – compare two snapshots to detect unsaved changes.
   String snapshot() => toJson().toString();
@@ -119,11 +195,11 @@ class PartyFormData {
         email: emailController.text.trim(),
         dob: toJson()['dob'],
         businessType: businessAssociations.join(','),
-        vendorFor: vendorFor.toList(),
+        vendorFor: vendorFor,
         acquiredSource: acquiredSource,
         sector: sector,
         pan: panController.text.trim(),
-        gstin: gstController.text.trim(),
+        gstin: base?.gstin,
         gstRegistrationType: gstRegistrationType,
         openingBalance: balanceController.text.trim(),
         currentBalance: base?.currentBalance ?? balanceController.text.trim(),
@@ -139,7 +215,6 @@ class PartyFormData {
       emailController,
       balanceController,
       panController,
-      gstController,
       pincodeController,
       areaController,
       stateController,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos_billing/bloc/address/get_address_by_pin_code_bloc/get_address_by_pin_code_bloc.dart';
 import 'package:pos_billing/bloc/party/party_bloc/party_bloc.dart';
+import 'package:pos_billing/bloc/warehouse/get_warehouse_by_id_bloc/get_warehouse_by_id_bloc.dart';
 import 'package:pos_billing/components/app_bars/app_header_bar.dart';
 import 'package:pos_billing/components/app_bars/header_action_button.dart';
 import 'package:pos_billing/components/common/active_filter_bar.dart';
@@ -105,8 +106,12 @@ class _PartyScreenState extends State<PartyScreen> {
     final changed = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => BlocProvider(
-          create: (context) => GetAddressByPinCodeBloc(),
+        builder: (context) => MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (context) => PartyBloc()),
+            BlocProvider(create: (context) => GetAddressByPinCodeBloc()),
+            BlocProvider(create: (context) => GetWarehouseByIdBloc()),
+          ],
           child: const GeneralInfoScreen(),
         ),
       ),

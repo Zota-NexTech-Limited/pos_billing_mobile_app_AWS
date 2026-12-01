@@ -11,53 +11,45 @@ class PartyFormOptions {
   static const partyCategories = [
     DropdownOption(value: 'retail', label: 'Retail'),
     DropdownOption(value: 'wholesale', label: 'Wholesale'),
-    DropdownOption(value: 'distributor', label: 'Distributor'),
-    DropdownOption(value: 'institution', label: 'Institution'),
+    DropdownOption(value: 'hospital', label: 'Hospital'),
+    DropdownOption(value: 'govt', label: 'Govt'),
+    DropdownOption(value: 'institutional', label: 'Institutional'),
   ];
 
   static const groupIds = <DropdownOption<String>>[
-    DropdownOption(value: 'default', label: 'Default Group'),
+    DropdownOption(value: 'group_1', label: 'Group 1'),
+    DropdownOption(value: 'group_2', label: 'Group 2'),
   ];
 
   static const businessAssociations = ['E-commerce', 'Vendor', 'Corporate', 'Store', 'Inter Company Vendor'];
 
-  static const warehouses = [
-    DropdownOption(value: 'wh0001', label: 'WH0001 – warehouse wh0001'),
-    DropdownOption(value: 'HGJSUR0222', label: 'HGJSUR0222 – Zota Healthcare (Gujarat)'),
-    DropdownOption(value: 'HGJSUR0333', label: 'HGJSUR0333 – Zota Healthcare WH'),
-  ];
-
   static const acquiredSources = [
-    DropdownOption(value: 'walk_in', label: 'Walk-in'),
     DropdownOption(value: 'referral', label: 'Referral'),
     DropdownOption(value: 'online', label: 'Online'),
-    DropdownOption(value: 'advertisement', label: 'Advertisement'),
-    DropdownOption(value: 'other', label: 'Other'),
+    DropdownOption(value: 'social_media', label: 'Social Media'),
   ];
 
+  // values as accepted by POST /parties
   static const gstRegistrationTypes = [
+    DropdownOption(value: 'registered', label: 'Registered'),
     DropdownOption(value: 'unregistered', label: 'Unregistered'),
-    DropdownOption(value: 'regular', label: 'Registered – Regular'),
-    DropdownOption(value: 'composition', label: 'Registered – Composition'),
-    DropdownOption(value: 'consumer', label: 'Consumer'),
-    DropdownOption(value: 'overseas', label: 'Overseas'),
+    DropdownOption(value: 'composition', label: 'Composition'),
     DropdownOption(value: 'sez', label: 'SEZ'),
+    DropdownOption(value: 'uin', label: 'UIN'),
+    DropdownOption(value: 'ecommerce_operator', label: 'E-commerce Operator'),
   ];
 
   static const paymentTerms = [
-    DropdownOption(value: 'due_on_receipt', label: 'Due on receipt'),
-    DropdownOption(value: 'net_7', label: 'Net 7'),
+    DropdownOption(value: 'immediate', label: 'Immediate'),
     DropdownOption(value: 'net_15', label: 'Net 15'),
     DropdownOption(value: 'net_30', label: 'Net 30'),
-    DropdownOption(value: 'net_45', label: 'Net 45'),
     DropdownOption(value: 'net_60', label: 'Net 60'),
   ];
 
   static const shippingMethods = [
-    DropdownOption(value: 'self_pickup', label: 'Self pickup'),
-    DropdownOption(value: 'own_delivery', label: 'Own delivery'),
-    DropdownOption(value: 'courier', label: 'Courier'),
-    DropdownOption(value: 'transport', label: 'Transport'),
+    DropdownOption(value: 'standard', label: 'Standard'),
+    DropdownOption(value: 'express', label: 'Express'),
+    DropdownOption(value: 'overnight', label: 'Overnight'),
   ];
 
   static const sectors = [

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pos_billing/components/checkbox_components/checkbox_group_field.dart';
 import 'package:pos_billing/components/dropdown_components/app_dropdown_field.dart';
-import 'package:pos_billing/components/dropdown_components/multi_select_dropdown_field.dart';
+import 'package:pos_billing/components/dropdown_components/country_code_dropdown.dart';
+import 'package:pos_billing/components/dropdown_components/warehouse_multi_select_field.dart';
 import 'package:pos_billing/components/form_components/form_section_card.dart';
 import 'package:pos_billing/components/text_field_components/app_text_field.dart';
 import 'package:pos_billing/components/text_field_components/date_picker_text_field.dart';
@@ -14,12 +15,14 @@ class CoreInformationSection extends StatelessWidget {
   final PartyFormData data;
   final ValueChanged<String> onPartyTypeChanged;
   final VoidCallback onChanged; // parent calls setState
+  final bool isLoadingWarehouses;
 
   const CoreInformationSection({
     super.key,
     required this.data,
     required this.onPartyTypeChanged,
     required this.onChanged,
+    this.isLoadingWarehouses = false,
   });
 
   @override
@@ -49,6 +52,13 @@ class CoreInformationSection extends StatelessWidget {
           label: 'Phone',
           type: FieldType.phone,
           isRequired: true,
+          leading: CountryCodeDropdown(
+            value: data.countryCode,
+            onChanged: (c) {
+              data.countryCode = c;
+              onChanged();
+            },
+          ),
         ),
         AppTextField(
           controller: data.emailController,
@@ -90,23 +100,17 @@ class CoreInformationSection extends StatelessWidget {
           selected: data.businessAssociations,
           onChanged: (v) {
             data.businessAssociations = v;
-            if (!data.isVendor) data.vendorFor = {};
             onChanged();
           },
         ),
-        // Only needed when the party is a vendor
-        if (data.isVendor)
-          MultiSelectDropdownField<String>(
-            label: 'Is Vendor For',
-            hint: 'Type a warehouse code',
-            options: PartyFormOptions.warehouses,
-            selected: data.vendorFor,
-            isRequired: true,
-            onChanged: (v) {
-              data.vendorFor = v;
-              onChanged();
-            },
-          ),
+        WarehouseMultiSelectField(
+          selected: data.vendorForWarehouses,
+          isLoading: isLoadingWarehouses,
+          onChanged: (v) {
+            data.vendorForWarehouses = v;
+            onChanged();
+          },
+        ),
       ],
     );
   }

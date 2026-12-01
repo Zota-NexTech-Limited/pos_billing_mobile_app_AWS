@@ -50,14 +50,52 @@ class AppDropdownField<T> extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           style: AppInputDecoration.inputText,
           decoration: AppInputDecoration.build(hint: hint ?? 'Select $label', locked: !enabled),
+          menuMaxHeight: 320,
+          // closed field: plain text
+          selectedItemBuilder: (_) => options
+              .map((o) => Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(o.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ))
+              .toList(),
+          // open menu: selected item bold on a peach highlight
           items: options
               .map((o) => DropdownMenuItem<T>(
                     value: o.value,
-                    child: Text(o.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: _MenuItem(label: o.label, selected: o.value == safeValue),
                   ))
               .toList(),
         ),
       ],
+    );
+  }
+}
+
+class _MenuItem extends StatelessWidget {
+  final String label;
+  final bool selected;
+
+  const _MenuItem({required this.label, required this.selected});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs + 2),
+      decoration: BoxDecoration(
+        color: selected ? COLORS.dropdownSelected : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 14.5,
+          color: COLORS.dropdownText,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+        ),
+      ),
     );
   }
 }

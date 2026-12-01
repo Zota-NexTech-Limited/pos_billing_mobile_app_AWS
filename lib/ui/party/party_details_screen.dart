@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos_billing/bloc/address/get_address_by_pin_code_bloc/get_address_by_pin_code_bloc.dart';
+import 'package:pos_billing/bloc/party/party_bloc/party_bloc.dart';
+import 'package:pos_billing/bloc/warehouse/get_warehouse_by_id_bloc/get_warehouse_by_id_bloc.dart';
 import 'package:pos_billing/components/app_bars/app_header_bar.dart';
 import 'package:pos_billing/components/app_bars/header_action_button.dart';
 import 'package:pos_billing/components/common/group_label.dart';
@@ -9,7 +11,6 @@ import 'package:pos_billing/components/form_components/form_submit_bar.dart';
 import 'package:pos_billing/components/party_details/party_profile_summary.dart';
 import 'package:pos_billing/components/party_details/recommended_next_card.dart';
 import 'package:pos_billing/components/party_details/section_tile.dart';
-import 'package:pos_billing/components/toast/app_toast.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
 import 'package:pos_billing/models/party/party_list_model.dart';
@@ -69,8 +70,12 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
       final updated = await Navigator.push<PartyListModel>(
         context,
         MaterialPageRoute(
-          builder: (context) => BlocProvider(
-            create: (context) => GetAddressByPinCodeBloc(),
+          builder: (context) => MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (context) => PartyBloc()),
+              BlocProvider(create: (context) => GetAddressByPinCodeBloc()),
+              BlocProvider(create: (context) => GetWarehouseByIdBloc()),
+            ],
             child: GeneralInfoScreen(party: party),
           ),
         ),
@@ -80,7 +85,6 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
           party = updated;
           hasChanges = true;
         });
-        AppToast.success(context, 'General info updated successfully.', title: 'Saved');
       }
       return;
     }

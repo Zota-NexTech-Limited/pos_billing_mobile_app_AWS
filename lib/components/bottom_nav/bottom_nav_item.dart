@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos_billing/helper/app_gradients.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
 
@@ -39,7 +40,8 @@ class BottomNavItem extends StatelessWidget {
           curve: Curves.easeOutCubic,
           padding: EdgeInsets.symmetric(horizontal: isSelected ? AppSpacing.md : AppSpacing.sm, vertical: AppSpacing.sm),
           decoration: BoxDecoration(
-            color: isSelected ? COLORS.primary : Colors.transparent,
+            gradient: isSelected ? AppGradients.button : null,
+            color: isSelected ? null : Colors.transparent,
             borderRadius: BorderRadius.circular(30),
             boxShadow: isSelected
                 ? [

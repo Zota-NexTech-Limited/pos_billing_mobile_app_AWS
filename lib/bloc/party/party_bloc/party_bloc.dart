@@ -16,6 +16,18 @@ class PartyBloc extends Bloc<PartyEvent, PartyState> {
     on<GetPartyListEvent>((event, emit) async {
       await mapGetPartyListEvent(event, emit);
     });
+
+    on<CreatePartyEvent>((event, emit) async {
+      await mapCreatePartyEvent(event, emit);
+    });
+
+    on<GetPartyByCodeEvent>((event, emit) async {
+      await mapGetPartyByCodeEvent(event, emit);
+    });
+
+    on<UpdatePartyEvent>((event, emit) async {
+      await mapUpdatePartyEvent(event, emit);
+    });
   }
 
   ///****************************************************
@@ -68,5 +80,155 @@ class PartyBloc extends Bloc<PartyEvent, PartyState> {
 
     }
 
+  }
+
+  ///****************************************************
+  Future<void> mapCreatePartyEvent(
+      CreatePartyEvent event,
+      Emitter<PartyState> emit) async {
+
+    try {
+
+      emit(const CreatePartyLoadingState());
+
+      var response = await partyDao.createParty(body: event.body);
+
+      dynamic jsonDecoded;
+      try {
+        jsonDecoded = jsonDecode(response.body);
+      } catch (_) {
+        jsonDecoded = null;
+      }
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+
+        // API may return the party at root or inside "data"
+        PartyListModel? party;
+        final data = jsonDecoded is Map ? (jsonDecoded['data'] ?? jsonDecoded) : null;
+        if (data is Map<String, dynamic> && data['id'] != null) {
+          party = PartyListModel.fromJson(data);
+        }
+
+        emit(CreatePartySuccessState(
+          party: party,
+          message: _message(jsonDecoded) ?? "Party created successfully",
+        ));
+
+      } else {
+
+        emit(CreatePartyFailedState(
+            message: _message(jsonDecoded) ?? "Failed to create party (${response.statusCode})"));
+
+      }
+
+    } catch (error) {
+
+      print("The error of CreatePartyFailedState : $error");
+      emit(const CreatePartyFailedState(
+          message: "Something went wrong"));
+
+    }
+
+  }
+
+  ///****************************************************
+  Future<void> mapGetPartyByCodeEvent(
+      GetPartyByCodeEvent event,
+      Emitter<PartyState> emit) async {
+
+    try {
+
+      emit(const GetPartyByCodeLoadingState());
+
+      var response = await partyDao.getPartyByCode(partyCode: event.partyCode);
+
+      dynamic jsonDecoded;
+      try {
+        jsonDecoded = jsonDecode(response.body);
+      } catch (_) {
+        jsonDecoded = null;
+      }
+
+      final data = jsonDecoded is Map ? jsonDecoded['data'] : null;
+
+      if (response.statusCode == 200 && data is Map<String, dynamic>) {
+
+        emit(GetPartyByCodeSuccessState(party: PartyListModel.fromJson(data)));
+
+      } else {
+
+        emit(GetPartyByCodeFailedState(
+            message: _message(jsonDecoded) ?? "Couldn't load party details (${response.statusCode})"));
+
+      }
+
+    } catch (error) {
+
+      print("The error of GetPartyByCodeFailedState : $error");
+      emit(const GetPartyByCodeFailedState(message: "Something went wrong"));
+
+    }
+
+  }
+
+  ///****************************************************
+  Future<void> mapUpdatePartyEvent(
+      UpdatePartyEvent event,
+      Emitter<PartyState> emit) async {
+
+    try {
+
+      emit(const UpdatePartyLoadingState());
+
+      var response = await partyDao.updateParty(partyId: event.partyId, body: event.body);
+
+      dynamic jsonDecoded;
+      try {
+        jsonDecoded = jsonDecode(response.body);
+      } catch (_) {
+        jsonDecoded = null;
+      }
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+
+        PartyListModel? party;
+        final data = jsonDecoded is Map ? (jsonDecoded['data'] ?? jsonDecoded) : null;
+        if (data is Map<String, dynamic> && data['id'] != null) {
+          party = PartyListModel.fromJson(data);
+        }
+
+        emit(UpdatePartySuccessState(
+          party: party,
+          message: _message(jsonDecoded) ?? "Party updated successfully",
+        ));
+
+      } else {
+
+        emit(UpdatePartyFailedState(
+            message: _message(jsonDecoded) ?? "Failed to update party (${response.statusCode})"));
+
+      }
+
+    } catch (error) {
+
+      print("The error of UpdatePartyFailedState : $error");
+      emit(const UpdatePartyFailedState(message: "Something went wrong"));
+
+    }
+
+  }
+
+  /// Reads "message" / "error" / first of "errors" from the API response.
+  String? _message(dynamic json) {
+    if (json is! Map) return null;
+    final m = json['message'] ?? json['error'];
+    if (m is String && m.isNotEmpty) return m;
+    if (m is Map && m['message'] != null) return m['message'].toString();
+    final errors = json['errors'];
+    if (errors is List && errors.isNotEmpty) {
+      final first = errors.first;
+      return first is Map ? (first['message'] ?? first['msg'])?.toString() : first.toString();
+    }
+    return null;
   }
 }
