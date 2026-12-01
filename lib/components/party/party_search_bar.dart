@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:pos_billing/components/common/app_dropdown_selector.dart';
-import 'package:pos_billing/components/common/app_search_field.dart';
+import 'package:pos_billing/components/dropdown_components/column_selector_dropdown.dart';
+import 'package:pos_billing/components/text_field_components/search_text_field.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/models/party/party_filter_model.dart';
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pos_billing/components/common/app_primary_button.dart';
 import 'package:pos_billing/components/common/bottom_sheet_header.dart';
-import 'package:pos_billing/components/common/date_range_field.dart';
-import 'package:pos_billing/components/common/filter_option_tile.dart';
+import 'package:pos_billing/components/date_components/date_range_field.dart';
+import 'package:pos_billing/components/checkbox_components/selection_tile.dart';
 import 'package:pos_billing/components/common/section_title.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
@@ -91,7 +91,7 @@ class _PartyFilterSheetState extends State<PartyFilterSheet> {
                     ),
                     AppSpacing.gapLg,
                     const SectionTitle('Customer type'),
-                    ...CustomerStatusFilter.values.map((s) => FilterOptionTile(
+                    ...CustomerStatusFilter.values.map((s) => SelectionTile(
                           label: s.label,
                           selected: selection.status == s,
                           isRadio: true,
@@ -99,7 +99,7 @@ class _PartyFilterSheetState extends State<PartyFilterSheet> {
                         )),
                     AppSpacing.gapLg,
                     const SectionTitle('Business associations'),
-                    ...PartyFilterSelection.businessAssociationOptions.map((a) => FilterOptionTile(
+                    ...PartyFilterSelection.businessAssociationOptions.map((a) => SelectionTile(
                           label: a,
                           selected: selection.associations.contains(a),
                           isRadio: false,

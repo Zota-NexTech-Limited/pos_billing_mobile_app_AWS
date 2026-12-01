@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos_billing/components/app_bars/header_action_button.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
 
@@ -13,6 +14,8 @@ class AppHeaderBar extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData? leadingIcon;
+  /// When set, a back button is shown instead of [leadingIcon].
+  final VoidCallback? onBack;
   final List<Widget> actions;
   final Widget? bottom;
 
@@ -21,6 +24,7 @@ class AppHeaderBar extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leadingIcon,
+    this.onBack,
     this.actions = const [],
     this.bottom,
   });
@@ -59,7 +63,10 @@ class AppHeaderBar extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        if (leadingIcon != null) ...[
+                        if (onBack != null) ...[
+                          HeaderActionButton(icon: Icons.arrow_back_rounded, onTap: onBack!, tooltip: 'Back'),
+                          AppSpacing.gapSm,
+                        ] else if (leadingIcon != null) ...[
                           Container(
                             width: 44,
                             height: 44,

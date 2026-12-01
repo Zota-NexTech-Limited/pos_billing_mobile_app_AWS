@@ -2,19 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
 
-/// Radio (single select) or checkbox (multi select) row used in filter sheets.
-class FilterOptionTile extends StatelessWidget {
+/// Radio (single select) or checkbox (multi select) row.
+/// [compact] = true sizes the tile to its content (for use inside Wrap).
+class SelectionTile extends StatelessWidget {
   final String label;
   final bool selected;
   final bool isRadio;
+  final bool compact;
   final VoidCallback onTap;
 
-  const FilterOptionTile({
+  const SelectionTile({
     super.key,
     required this.label,
     required this.selected,
     required this.isRadio,
     required this.onTap,
+    this.compact = false,
   });
 
   @override
@@ -23,8 +26,9 @@ class FilterOptionTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.xxs),
         child: Row(
+          mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
           children: [
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
@@ -42,12 +46,14 @@ class FilterOptionTile extends StatelessWidget {
               child: selected && !isRadio ? const Icon(Icons.check_rounded, size: 16, color: COLORS.selectionCheck) : null,
             ),
             AppSpacing.gapSm,
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 14.5,
-                color: COLORS.textPrimary,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  color: COLORS.textPrimary,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ),
               ),
             ),
           ],
