@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_billing/bloc/party/party_bloc/party_bloc.dart';
+import 'package:pos_billing/components/app_bars/app_header_bar.dart';
+import 'package:pos_billing/components/app_bars/header_action_button.dart';
+import 'package:pos_billing/components/common/active_filter_bar.dart';
+import 'package:pos_billing/components/common/scrollable_state_view.dart';
+import 'package:pos_billing/components/party/party_card_skeleton.dart';
+import 'package:pos_billing/components/party/party_filter_sheet.dart';
+import 'package:pos_billing/components/party/party_list_view.dart';
+import 'package:pos_billing/components/party/party_search_bar.dart';
+import 'package:pos_billing/helper/colors.dart';
+import 'package:pos_billing/helper/party_search_helper.dart';
+import 'package:pos_billing/models/party/party_filter_model.dart';
+import 'package:pos_billing/models/party/party_list_model.dart';
+
+/// Provide the bloc while navigating:
+///
+///   BlocProvider(
+///     create: (context) => PartyBloc(),
+///     child: const PartyScreen(),
+///   )
+class PartyScreen extends StatefulWidget {
+  const PartyScreen({super.key});
+
+  @override
+  State<PartyScreen> createState() => _PartyScreenState();
+}
+
+class _PartyScreenState extends State<PartyScreen> {
+  late PartyBloc partyBloc;
+
+  TextEditingController searchController = TextEditingController();
+  ScrollController scrollController = ScrollController();
+  List<PartyListModel> partyList = [];
+
+  bool isError = false;
+  bool isLoading = false;
+  String errorMessage = "";
+
+  /// Pagination
+  int limit = 100;
+  int offset = 0;
+  bool loading = false;        // next page is loading
+  bool listCheck = false;      // true -> clear list before adding (first page / refresh)
+  bool hasReachedEnd = false;  // count < limit -> no more pages
+  String? loadMoreError;
+
+  /// Search / filter
+  PartySearchColumn selectedColumn = PartySearchColumn.all;
+  PartyFilterSelection filterSelection = const PartyFilterSelection();
+
+  void callEvent() {
+    offset = 0;
+    listCheck = true;
+    loading = false;
+    hasReachedEnd = false;
+    loadMoreError = null;
+    partyBloc.add(GetPartyListEvent(limit: limit, offset: offset));
+  }
+
+  void loadMore() {
+    if (loading || hasReachedEnd || isLoading) return;
+    setState(() {
+      loading = true;
+      listCheck = false;
+      loadMoreError = null;
+    });
+    offset = offset + limit;
+    partyBloc.add(GetPartyListEvent(limit: limit, offset: offset));
+  }
+
+  void retryLoadMore() {
+    // failed page wasn't added, so go back one page and try again
+    offset = offset - limit;
+    loadMore();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    partyBloc = BlocProvider.of<PartyBloc>(context);
+    scrollController.addListener(onScroll);
+    callEvent();
+  }
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    searchController.dispose();
+    super.dispose();
+  }
+
+  void onScroll() {
+    if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 300) {
+      loadMore();
+    }
+  }
+
+  Future<void> openFilter() async {
+    final result = await PartyFilterSheet.show(context, filterSelection);
+    if (result != null) setState(() => filterSelection = result);
+  }
+
+  ///****************************************************
+  /// Bloc listener
+
+  void onPartyStateChanged(BuildContext context, PartyState state) {
+    if (state is GetPartyListLoadingState && partyList.isEmpty) {
+      setState(() {
+        isError = false;
+        isLoading = true;
+      });
+    } else if (state is GetPartyListSuccessState) {
+      setState(() {
+        if (listCheck == true) {
+          partyList.clear();
+        }
+        partyList.addAll(state.partyList);
+        listCheck = false;
+        loading = false;
+        hasReachedEnd = state.isLastPage; // count < limit -> end of list
+        isError = false;
+        isLoading = false;
+      });
+    } else if (state is GetPartyListFailedState) {
+      setState(() {
+        if (loading) loadMoreError = state.message;
+        loading = false;
+        isError = partyList.isEmpty;
+        errorMessage = state.message;
+        isLoading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<PartyBloc, PartyState>(
+      listener: onPartyStateChanged,
+      child: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Scaffold(
+          backgroundColor: COLORS.background,
+          body: Column(
+            children: [
+              /// Fixed header – doesn't scroll with the list
+              AppHeaderBar(
+                title: 'Parties',
+                subtitle: isLoading ? 'Loading…' : '${partyList.length} parties loaded',
+                leadingIcon: Icons.groups_2_rounded,
+                actions: [
+                  HeaderActionButton(
+                    icon: Icons.tune_rounded,
+                    tooltip: 'Filter',
+                    badgeCount: filterSelection.count,
+                    onTap: openFilter,
+                  ),
+                  HeaderActionButton(
+                    icon: Icons.add_rounded,
+                    tooltip: 'New party',
+                    filled: true,
+                    onTap: () => ScaffoldMessenger.of(context)
+                        .showSnackBar(const SnackBar(content: Text('New Party – coming soon'))),
+                  ),
+                ],
+                bottom: PartySearchBar(
+                  controller: searchController,
+                  column: selectedColumn,
+                  onColumnChanged: (c) => setState(() => selectedColumn = c),
+                  onSearchChanged: (_) => setState(() {}),
+                  onSearchCleared: () => setState(searchController.clear),
+                ),
+              ),
+              ActiveFilterBar(
+                count: filterSelection.count,
+                onEdit: openFilter,
+                onClear: () => setState(() => filterSelection = const PartyFilterSelection()),
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  color: COLORS.primary,
+                  onRefresh: () {
+                    return Future.delayed(const Duration(milliseconds: 200), () {
+                      callEvent();
+                    });
+                  },
+                  child: listContent(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget listContent() {
+    if (isLoading) {
+      return const PartyListSkeleton();
+    }
+
+    if (isError) {
+      return ScrollableStateView(
+        icon: Icons.cloud_off_rounded,
+        iconColor: COLORS.error,
+        title: 'Couldn\'t load parties',
+        message: errorMessage,
+        actionLabel: 'Try again',
+        onAction: callEvent,
+      );
+    }
+
+    final visibleList = PartySearchHelper.apply(
+      parties: partyList,
+      query: searchController.text,
+      column: selectedColumn,
+      fromDate: filterSelection.fromDate,
+      toDate: filterSelection.toDate,
+    );
+
+    if (visibleList.isEmpty) {
+      return const ScrollableStateView(
+        icon: Icons.groups_2_outlined,
+        title: 'No parties found',
+        message: 'Try a different search or filter.',
+      );
+    }
+
+    return PartyListView(
+      controller: scrollController,
+      parties: visibleList,
+      isLoadingMore: loading,
+      hasReachedEnd: hasReachedEnd,
+      loadMoreError: loadMoreError,
+      onRetryLoadMore: retryLoadMore,
+    );
+  }
+}
