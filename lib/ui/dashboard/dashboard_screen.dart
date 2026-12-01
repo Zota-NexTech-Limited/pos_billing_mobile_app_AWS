@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos_billing/bloc/party/party_bloc/party_bloc.dart';
+import 'package:pos_billing/components/animation_components/sliding_tab_view.dart';
 import 'package:pos_billing/components/bottom_nav/app_bottom_nav_bar.dart';
 import 'package:pos_billing/components/bottom_nav/bottom_nav_item.dart';
 import 'package:pos_billing/ui/billing/billing_screen.dart';
@@ -35,36 +36,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
   ];
 
   late int _currentIndex = widget.initialIndex;
+  late int _previousIndex = widget.initialIndex;
 
   void _onTabTap(int index) {
     if (index == _currentIndex) return;
-    setState(() => _currentIndex = index);
+    setState(() {
+      _previousIndex = _currentIndex;
+      _currentIndex = index;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      body: Stack(
-        fit: StackFit.expand,
-        children: List.generate(_pages.length, (i) {
-          final selected = i == _currentIndex;
-          // Every tab stays alive (keeps scroll / loaded data); only the selected one is visible.
-          return IgnorePointer(
-            ignoring: !selected,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
-              opacity: selected ? 1 : 0,
-              child: AnimatedSlide(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                offset: selected ? Offset.zero : Offset(i < _currentIndex ? -0.04 : 0.04, 0),
-                child: TickerMode(enabled: selected, child: _pages[i]),
-              ),
-            ),
-          );
-        }),
+      // every tab stays alive (keeps scroll / loaded data) and slides left / right
+      body: SlidingTabView(
+        currentIndex: _currentIndex,
+        previousIndex: _previousIndex,
+        children: _pages,
       ),
       bottomNavigationBar: AppBottomNavBar(
         items: _tabs,
