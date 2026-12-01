@@ -22,7 +22,7 @@ class HeaderActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final button = Material(
-      color: filled ? COLORS.cardBackground : COLORS.textOnPrimary.withValues(alpha: 0.12),
+      color: filled ? COLORS.cardBackground : COLORS.textOnPrimary.withValues(alpha: 0.16),
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: InkWell(
         onTap: onTap,
@@ -52,13 +52,13 @@ class HeaderActionButton extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: COLORS.tertiary,
+                  color: COLORS.cardBackground,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: COLORS.primary, width: 2),
                 ),
                 child: Text(
                   '$badgeCount',
-                  style: const TextStyle(color: COLORS.textOnPrimary, fontSize: 10.5, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: COLORS.primary, fontSize: 10.5, fontWeight: FontWeight.w700),
                 ),
               ),
             ),

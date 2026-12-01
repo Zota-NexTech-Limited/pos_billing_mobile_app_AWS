@@ -32,7 +32,7 @@ class BottomSheetHeader extends StatelessWidget {
               TextButton(
                 onPressed: onAction,
                 style: TextButton.styleFrom(
-                  foregroundColor: COLORS.tertiary,
+                  foregroundColor: COLORS.accent,
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                   minimumSize: const Size(0, 32),
                 ),

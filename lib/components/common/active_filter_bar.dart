@@ -22,22 +22,22 @@ class ActiveFilterBar extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.only(left: AppSpacing.sm),
                 decoration: BoxDecoration(
-                  color: COLORS.goldLight,
+                  color: COLORS.accentLight,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.filter_alt_rounded, size: 18, color: COLORS.tertiary),
+                    const Icon(Icons.filter_alt_rounded, size: 18, color: COLORS.accent),
                     AppSpacing.gapXs,
                     Expanded(
                       child: Text(
                         '$count filter${count > 1 ? 's' : ''} applied',
-                        style: const TextStyle(fontSize: 13, color: COLORS.tertiary, fontWeight: FontWeight.w600),
+                        style: const TextStyle(fontSize: 13, color: COLORS.accentDark, fontWeight: FontWeight.w600),
                       ),
                     ),
                     TextButton(
                       onPressed: onEdit,
-                      style: TextButton.styleFrom(foregroundColor: COLORS.tertiary),
+                      style: TextButton.styleFrom(foregroundColor: COLORS.accent),
                       child: const Text('Edit'),
                     ),
                     TextButton(

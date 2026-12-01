@@ -14,7 +14,8 @@ import 'package:pos_billing/helper/colors.dart';
 import 'package:pos_billing/helper/party_search_helper.dart';
 import 'package:pos_billing/models/party/party_filter_model.dart';
 import 'package:pos_billing/models/party/party_list_model.dart';
-import 'package:pos_billing/ui/party/party_form_screen.dart';
+import 'package:pos_billing/ui/party/general_info_screen.dart';
+import 'package:pos_billing/ui/party/party_details_screen.dart';
 
 /// Provide the bloc while navigating:
 ///
@@ -99,17 +100,27 @@ class _PartyScreenState extends State<PartyScreen> {
     }
   }
 
-  /// Add (party == null) or Edit party.
-  void openPartyForm({PartyListModel? party}) {
-    Navigator.push(
+  /// "+" → New Party (General Info). After create it moves to Party Details.
+  Future<void> openNewParty() async {
+    final changed = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => BlocProvider(
           create: (context) => GetAddressByPinCodeBloc(),
-          child: PartyFormScreen(party: party),
+          child: const GeneralInfoScreen(),
         ),
       ),
     );
+    if (changed == true && mounted) callEvent();
+  }
+
+  /// Card tap → Party Details (all sections).
+  Future<void> openPartyDetails(PartyListModel party) async {
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => PartyDetailsScreen(party: party)),
+    );
+    if (changed == true && mounted) callEvent();
   }
 
   Future<void> openFilter() async {
@@ -175,7 +186,7 @@ class _PartyScreenState extends State<PartyScreen> {
                     icon: Icons.add_rounded,
                     tooltip: 'New party',
                     filled: true,
-                    onTap: () => openPartyForm(),
+                    onTap: openNewParty,
                   ),
                 ],
                 bottom: PartySearchBar(
@@ -248,7 +259,7 @@ class _PartyScreenState extends State<PartyScreen> {
       hasReachedEnd: hasReachedEnd,
       loadMoreError: loadMoreError,
       onRetryLoadMore: retryLoadMore,
-      onPartyTap: (party) => openPartyForm(party: party),
+      onPartyTap: openPartyDetails,
     );
   }
 }

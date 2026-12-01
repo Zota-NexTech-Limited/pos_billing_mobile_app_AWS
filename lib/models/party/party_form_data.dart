@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos_billing/models/common/country_code.dart';
 import 'package:pos_billing/models/party/party_list_model.dart';
 
 /// Holds every controller / selected value of the party form in one place.
@@ -7,6 +8,7 @@ class PartyFormData {
   // Core information
   final fullNameController = TextEditingController();
   final phoneController = TextEditingController();
+  CountryCode countryCode = CountryCode.india;
   final emailController = TextEditingController();
   String partyType = 'individual';
   DateTime? dateOfBirth;
@@ -72,6 +74,7 @@ class PartyFormData {
   Map<String, dynamic> toJson() => {
         'first_name': fullNameController.text.trim(),
         'party_type': partyType,
+        'country_code': countryCode.dialCode,
         'phone_primary': phoneController.text.trim(),
         'email': emailController.text.trim().isEmpty ? null : emailController.text.trim(),
         'dob': dateOfBirth == null
@@ -97,6 +100,37 @@ class PartyFormData {
         'latitude': latitudeController.text.trim(),
         'address': addressController.text.trim(),
       };
+
+  /// Text snapshot of all values – compare two snapshots to detect unsaved changes.
+  String snapshot() => toJson().toString();
+
+  /// Party model built from the form (used to show Party Details after save).
+  /// TODO: replace with the party returned by the create / update API.
+  PartyListModel toPartyModel({PartyListModel? base}) => PartyListModel(
+        id: base?.id ?? '',
+        partyCode: (base?.partyCode ?? '').isEmpty ? 'New party' : base!.partyCode,
+        created: base?.created ?? DateTime.now(),
+        updated: DateTime.now(),
+        firstName: fullNameController.text.trim(),
+        partyType: partyType,
+        partyCategory: partyCategory,
+        partyGroupId: groupId,
+        phonePrimary: phoneController.text.trim(),
+        email: emailController.text.trim(),
+        dob: toJson()['dob'],
+        businessType: businessAssociations.join(','),
+        vendorFor: vendorFor.toList(),
+        acquiredSource: acquiredSource,
+        sector: sector,
+        pan: panController.text.trim(),
+        gstin: gstController.text.trim(),
+        gstRegistrationType: gstRegistrationType,
+        openingBalance: balanceController.text.trim(),
+        currentBalance: base?.currentBalance ?? balanceController.text.trim(),
+        preferredShippingMethodId: shippingMethod,
+        isActive: base?.isActive ?? true,
+        storeId: base?.storeId,
+      );
 
   void dispose() {
     for (final c in [
