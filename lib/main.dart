@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_billing/bloc/auth/authentication_bloc/authentication_bloc.dart';
 import 'package:pos_billing/helper/colors.dart';
-import 'package:pos_billing/ui/dashboard/dashboard_screen.dart';
+import 'package:pos_billing/ui/auth/auth_gate.dart';
 
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    // Sign-in state for the whole app (login, logout, session expiry).
+    BlocProvider(
+      create: (context) => AuthenticationBloc()..add(const AppStartedEvent()),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -27,7 +36,7 @@ class MyApp extends StatelessWidget {
         ),
         fontFamily: 'PlusJakartaSans',
       ),
-      home: const DashboardScreen(),
+      home: const AuthGate(),
     );
   }
 }

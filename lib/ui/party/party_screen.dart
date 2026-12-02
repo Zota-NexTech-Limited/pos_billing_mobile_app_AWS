@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_billing/components/auth/account_button.dart';
 import 'package:pos_billing/bloc/address/get_address_by_pin_code_bloc/get_address_by_pin_code_bloc.dart';
 import 'package:pos_billing/bloc/party/party_bloc/party_bloc.dart';
 import 'package:pos_billing/bloc/warehouse/get_warehouse_by_id_bloc/get_warehouse_by_id_bloc.dart';
@@ -193,6 +194,7 @@ class _PartyScreenState extends State<PartyScreen> {
                     filled: true,
                     onTap: openNewParty,
                   ),
+                  const AccountButton(),
                 ],
                 bottom: PartySearchBar(
                   controller: searchController,

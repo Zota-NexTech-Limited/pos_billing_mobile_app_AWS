@@ -10,16 +10,18 @@ class Config {
   static String fcmToken = "";
 
   static String url = "https://dyvq5c74epxx1.cloudfront.net/api";
-  // TODO: replace with the token from the login API once login is integrated.
-  static String accessToken =
-      "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhMzFhYmIwOC1kNmVmLTQyY2UtYTlkZS01YTllNzBjZWZjYzAiLCJ3aWQiOiI2Y2U5NmQ3Mi1jNjc4LTRhOWQtYTY0YS05N2Q2N2M0MGZhMDQiLCJpYXQiOjE3OTYxMDM1MDEsImV4cCI6MTc5ODY5NTUwMX0.829nZfg9Z6MApUiYVHz70QHggl5JP4bByeA6Sgh0rgw";
+  // "Bearer <token>" – set by SessionStore after login (empty = signed out).
+  static String accessToken = "";
   static String userName = "";
   static String userId = "";
   static String userEmail = "";
   static String userPhoneNumber = "";
   static String userCode = "";
-  // Active store (warehouse). Empty → read from the token's `wid` claim (see AppSession).
+  static String userRole = "";
+  // Active store (warehouse) the session is bound to. Empty = back-office login (no store).
   static String warehouseId = "";
+  static String warehouseName = "";
+  static String warehouseCode = "";
 
   static Map<String, String> headers(){
     return {

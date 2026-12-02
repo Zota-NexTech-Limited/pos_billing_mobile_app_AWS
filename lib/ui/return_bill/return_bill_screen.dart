@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_billing/components/auth/account_button.dart';
 import 'package:pos_billing/bloc/return_bill/return_bill_bloc/return_bill_bloc.dart';
 import 'package:pos_billing/components/animation_components/slide_page_route.dart';
 import 'package:pos_billing/components/app_bars/app_header_bar.dart';
@@ -193,6 +194,7 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
                 actions: [
                   HeaderActionButton(icon: Icons.refresh_rounded, tooltip: 'Refresh', onTap: callEvent),
                   HeaderActionButton(icon: Icons.add_rounded, tooltip: 'New return', filled: true, onTap: openNewReturn),
+                  const AccountButton(),
                 ],
                 bottom: Column(
                   children: [
