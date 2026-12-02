@@ -57,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
     loginBloc.add(LoginSubmitEvent(
       email: emailController.text,
       password: passwordController.text,
-      warehouseCode: warehouseController.text,
+      warehouseCode: "WH0001",
     ));
   }
 
@@ -197,14 +197,14 @@ class _LoginScreenState extends State<LoginScreen> {
               AppSpacing.gapMd,
 
               // Warehouse Code (optional, like the web)
-              AppTextField(
+            /*  AppTextField(
                 controller: warehouseController,
                 label: 'Warehouse Code',
                 hint: 'e.g. STR-0001',
                 enabled: !loading,
                 prefix: const Icon(Icons.storefront_outlined, size: 20, color: COLORS.inputPrefixIcon),
                 validator: (_) => null,
-              ),
+              ),*/
               const SizedBox(height: 6),
               const Text(
                 'Optional — leave blank for a back-office login covering all your assigned warehouses.',
