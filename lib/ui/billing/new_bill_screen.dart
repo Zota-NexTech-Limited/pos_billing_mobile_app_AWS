@@ -351,8 +351,8 @@ class _NewBillScreenState extends State<NewBillScreen> {
   ///****************************************************
   /// Actions
 
-  Future<void> addItems() async {
-    final added = await ItemPickerSheet.show(context, itemIdsOnBill: rows.map((r) => r.itemId).toSet());
+  Future<void> addItems({bool scan = false}) async {
+    final added = await ItemPickerSheet.show(context, itemIdsOnBill: rows.map((r) => r.itemId).toSet(), startWithScan: scan);
     if (added == null || added.isEmpty || !mounted) return;
     setState(() {
       rows.addAll(added);
@@ -760,9 +760,18 @@ class _NewBillScreenState extends State<NewBillScreen> {
       title: 'Items',
       subtitle: rows.isEmpty ? 'Search and add medicines' : '${rows.length} on this bill',
       icon: Icons.shopping_basket_rounded,
-      trailing: rows.isEmpty ? null : CardActionButton(label: 'Add item', icon: Icons.add_rounded, onTap: paying ? null : addItems),
+      trailing: rows.isEmpty
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CardActionButton(label: 'Scan', icon: Icons.qr_code_scanner_rounded, onTap: paying ? null : () => addItems(scan: true)),
+                AppSpacing.gapXxs,
+                CardActionButton(label: 'Add item', icon: Icons.add_rounded, onTap: paying ? null : addItems),
+              ],
+            ),
       child: rows.isEmpty
-          ? _AddFirstItem(onTap: addItems)
+          ? _AddFirstItem(onTap: addItems, onScan: () => addItems(scan: true))
           : Column(
               children: [
                 for (int i = 0; i < rows.length; i++) ...[
@@ -1068,7 +1077,8 @@ class _PickerRow extends StatelessWidget {
 /// Big dashed "add the first item" target in an empty bill.
 class _AddFirstItem extends StatelessWidget {
   final VoidCallback onTap;
-  const _AddFirstItem({required this.onTap});
+  final VoidCallback onScan;
+  const _AddFirstItem({required this.onTap, required this.onScan});
 
   @override
   Widget build(BuildContext context) {
@@ -1100,6 +1110,19 @@ class _AddFirstItem extends StatelessWidget {
                 const SizedBox(height: 2),
                 const Text('Search by medicine name, generic or code',
                     style: TextStyle(fontSize: 12, color: COLORS.iconDefault)),
+                AppSpacing.gapSm,
+                OutlinedButton.icon(
+                  onPressed: onScan,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: COLORS.primary,
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(color: COLORS.primary),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
+                  ),
+                  icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                  label: const Text('Scan barcode', style: TextStyle(fontWeight: FontWeight.w700)),
+                ),
               ],
             ),
           ),

@@ -7,6 +7,7 @@ import 'package:pos_billing/components/billing/billing_sheet.dart';
 import 'package:pos_billing/components/billing/qty_stepper.dart';
 import 'package:pos_billing/components/common/app_primary_button.dart';
 import 'package:pos_billing/components/common/info_chip.dart';
+import 'package:pos_billing/components/qr_scanner_screen.dart';
 import 'package:pos_billing/components/text_field_components/search_text_field.dart';
 import 'package:pos_billing/components/toast/app_toast.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
@@ -28,12 +29,16 @@ class ItemPickerSheet extends StatefulWidget {
   /// Opens straight on this item's details (e.g. an alternative picked from Alternatives).
   final ItemSearchModel? initialItem;
 
-  const ItemPickerSheet({super.key, required this.itemIdsOnBill, this.initialItem});
+  /// Opens the camera scanner as soon as the sheet appears.
+  final bool startWithScan;
 
-  static Future<List<BillRow>?> show(BuildContext context, {required Set<String> itemIdsOnBill, ItemSearchModel? initialItem}) {
+  const ItemPickerSheet({super.key, required this.itemIdsOnBill, this.initialItem, this.startWithScan = false});
+
+  static Future<List<BillRow>?> show(BuildContext context,
+      {required Set<String> itemIdsOnBill, ItemSearchModel? initialItem, bool startWithScan = false}) {
     return BillingSheet.show<List<BillRow>>(
       context,
-      builder: (_) => ItemPickerSheet(itemIdsOnBill: itemIdsOnBill, initialItem: initialItem),
+      builder: (_) => ItemPickerSheet(itemIdsOnBill: itemIdsOnBill, initialItem: initialItem, startWithScan: startWithScan),
     );
   }
 
@@ -45,6 +50,11 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
   final repo = BillingRepository.instance;
   final TextEditingController searchController = TextEditingController();
   final TextEditingController discountController = TextEditingController();
+  final TextEditingController barcodeController = TextEditingController();
+  bool barcodeLoading = false;
+  String? barcodeMiss; // last code that matched no item
+  Timer? barcodeDebounce;
+  int barcodeSeq = 0;
   Timer? debounce;
   int searchSeq = 0;
 
@@ -101,14 +111,20 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) pickItem(initial);
       });
+    } else if (widget.startWithScan) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) scanBarcode();
+      });
     }
   }
 
   @override
   void dispose() {
     debounce?.cancel();
+    barcodeDebounce?.cancel();
     searchController.dispose();
     discountController.dispose();
+    barcodeController.dispose();
     qtyController.dispose();
     super.dispose();
   }
@@ -139,6 +155,75 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
       results = found;
       searching = false;
     });
+  }
+
+  ///****************************************************
+  /// Barcode (typed, handheld scanner + Enter, or camera)
+
+  Future<void> scanBarcode() async {
+    FocusScope.of(context).unfocus();
+    final code = await QRScannerScreen.scan(context);
+    if (!mounted || code == null || code.trim().isEmpty) return;
+    barcodeController.text = code.trim();
+    await lookupBarcode(code);
+  }
+
+  /// Live search: looks the barcode up 500 ms after the cashier (or a handheld scanner) stops typing.
+  void onBarcodeChanged(String value) {
+    barcodeDebounce?.cancel();
+    final code = value.trim();
+    if (code.length < 3) {
+      barcodeSeq++; // drop any lookup still in flight
+      setState(() {
+        barcodeLoading = false;
+        barcodeMiss = null;
+      });
+      return;
+    }
+    setState(() {
+      barcodeLoading = true;
+      barcodeMiss = null;
+    });
+    barcodeDebounce = Timer(const Duration(milliseconds: 500), () => lookupBarcode(code, live: true));
+  }
+
+  /// GET /items/barcode/:code, falling back to an exact item-code match (labels printed with the
+  /// item code scan as that code) – then opens the item with quantity 1, like the web.
+  /// [live] lookups (while typing) show a quiet "no match" hint instead of an error toast.
+  Future<void> lookupBarcode(String raw, {bool live = false}) async {
+    barcodeDebounce?.cancel();
+    final code = raw.trim();
+    if (code.isEmpty) return;
+    final id = ++barcodeSeq;
+    setState(() {
+      barcodeLoading = true;
+      barcodeMiss = null;
+    });
+    ItemSearchModel? found;
+    try {
+      found = await repo.itemByBarcode(code);
+    } catch (_) {
+      found = null;
+    }
+    if (!mounted || id != barcodeSeq) return; // text changed since – a newer lookup owns the UI
+    if (found == null) {
+      setState(() {
+        barcodeLoading = false;
+        barcodeMiss = code;
+      });
+      if (!live) {
+        HapticFeedback.heavyImpact();
+        AppToast.error(context, 'Check the number or search by name below.', title: 'No item for barcode $code');
+      }
+      return;
+    }
+    setState(() {
+      barcodeLoading = false;
+      barcodeMiss = null;
+    });
+    barcodeController.clear();
+    HapticFeedback.selectionClick();
+    pickItem(found);
   }
 
   ///****************************************************
@@ -286,6 +371,10 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
     return Column(
       children: [
         Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+          child: barcodeField(),
+        ),
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: AppSearchField(
             controller: searchController,
@@ -309,8 +398,96 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
     );
   }
 
+  Widget barcodeField() {
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          borderSide: BorderSide(color: c, width: w),
+        );
+    return Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: AppSpacing.fieldHeight,
+            child: TextField(
+              controller: barcodeController,
+              onChanged: onBarcodeChanged,
+              cursorColor: COLORS.inputCursor,
+              textAlignVertical: TextAlignVertical.center,
+              textInputAction: TextInputAction.search,
+              keyboardType: TextInputType.visiblePassword, // no autocorrect / suggestions mangling codes
+              autocorrect: false,
+              enableSuggestions: false,
+              inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+              onSubmitted: lookupBarcode,
+              style: const TextStyle(fontSize: 14, color: COLORS.inputText, letterSpacing: 0.6),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: 'Enter or scan barcode',
+                hintStyle: const TextStyle(color: COLORS.inputHint, fontSize: 14, letterSpacing: 0),
+                prefixIcon: const Icon(Icons.qr_code_rounded, color: COLORS.inputPrefixIcon, size: 20),
+                suffixIcon: barcodeLoading
+                    ? const Padding(
+                        padding: EdgeInsets.all(13),
+                        child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: COLORS.primary)),
+                      )
+                    : ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: barcodeController,
+                        builder: (_, value, _) => value.text.isEmpty
+                            ? const SizedBox.shrink()
+                            : IconButton(
+                                icon: const Icon(Icons.close_rounded, size: 18, color: COLORS.inputSuffixIcon),
+                                onPressed: () {
+                                  barcodeController.clear();
+                                  onBarcodeChanged('');
+                                },
+                              ),
+                      ),
+                filled: true,
+                fillColor: COLORS.inputFillFocused,
+                contentPadding: EdgeInsets.zero,
+                border: border(COLORS.inputBorder),
+                enabledBorder: border(COLORS.inputBorder),
+                disabledBorder: border(COLORS.inputBorder),
+                focusedBorder: border(COLORS.inputBorderFocused, 1.4),
+              ),
+            ),
+          ),
+        ),
+        AppSpacing.gapXs,
+        Material(
+          color: COLORS.primary,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          child: InkWell(
+            onTap: scanBarcode,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            child: const SizedBox(
+              width: AppSpacing.fieldHeight,
+              height: AppSpacing.fieldHeight,
+              child: Icon(Icons.qr_code_scanner_rounded, color: COLORS.iconOnPrimary, size: 22),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget resultsList() {
     final q = searchController.text.trim();
+    final code = barcodeController.text.trim();
+    if (q.length < 2 && code.isNotEmpty) {
+      if (barcodeMiss != null && barcodeMiss == code) {
+        return SheetHint(
+          icon: Icons.qr_code_2_rounded,
+          title: 'No item for barcode $code',
+          message: 'Check the number, scan again or search by name below.',
+        );
+      }
+      return SheetHint(
+        icon: Icons.qr_code_scanner_rounded,
+        title: barcodeLoading ? 'Looking up barcode…' : 'Keep typing the barcode',
+        message: barcodeLoading ? code : 'The item opens as soon as the barcode matches.',
+      );
+    }
     if (q.length < 2) {
       return const SheetHint(
         icon: Icons.medication_outlined,
