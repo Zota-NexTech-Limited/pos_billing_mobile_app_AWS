@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_billing/helper/tab_activation.dart';
 import 'package:pos_billing/components/auth/account_button.dart';
 import 'package:pos_billing/bloc/address/get_address_by_pin_code_bloc/get_address_by_pin_code_bloc.dart';
 import 'package:pos_billing/bloc/party/party_bloc/party_bloc.dart';
@@ -85,11 +86,18 @@ class _PartyScreenState extends State<PartyScreen> {
     super.initState();
     partyBloc = BlocProvider.of<PartyBloc>(context);
     scrollController.addListener(onScroll);
+    TabActivation.current.addListener(onTabActivated);
     callEvent();
+  }
+
+  /// Switched to this tab → reload, so bills / returns made elsewhere show straight away.
+  void onTabActivated() {
+    if (TabActivation.current.value == TabActivation.party && mounted) callEvent();
   }
 
   @override
   void dispose() {
+    TabActivation.current.removeListener(onTabActivated);
     scrollController.dispose();
     searchController.dispose();
     super.dispose();

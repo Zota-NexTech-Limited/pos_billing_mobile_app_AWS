@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_billing/helper/tab_activation.dart';
 import 'package:pos_billing/components/auth/account_button.dart';
 import 'package:pos_billing/bloc/billing/billing_bloc/billing_bloc.dart';
 import 'package:pos_billing/components/animation_components/slide_page_route.dart';
@@ -84,11 +85,18 @@ class _BillingScreenState extends State<BillingScreen> {
     super.initState();
     billingBloc = BlocProvider.of<BillingBloc>(context);
     scrollController.addListener(onScroll);
+    TabActivation.current.addListener(onTabActivated);
     callEvent();
+  }
+
+  /// Switched to this tab → reload, so bills / returns made elsewhere show straight away.
+  void onTabActivated() {
+    if (TabActivation.current.value == TabActivation.billing && mounted) callEvent();
   }
 
   @override
   void dispose() {
+    TabActivation.current.removeListener(onTabActivated);
     scrollController.dispose();
     searchController.dispose();
     super.dispose();

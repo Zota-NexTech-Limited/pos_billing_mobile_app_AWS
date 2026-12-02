@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_billing/helper/tab_activation.dart';
 import 'package:pos_billing/bloc/billing/billing_bloc/billing_bloc.dart';
 import 'package:pos_billing/bloc/party/party_bloc/party_bloc.dart';
 import 'package:pos_billing/bloc/return_bill/return_bill_bloc/return_bill_bloc.dart';
@@ -52,6 +53,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _previousIndex = _currentIndex;
       _currentIndex = index;
     });
+    // the opened tab reloads its list (see TabActivation)
+    TabActivation.current.value = index;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    TabActivation.current.value = _currentIndex;
   }
 
   @override

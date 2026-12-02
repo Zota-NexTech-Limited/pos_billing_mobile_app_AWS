@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_billing/helper/tab_activation.dart';
 import 'package:pos_billing/components/auth/account_button.dart';
 import 'package:pos_billing/bloc/return_bill/return_bill_bloc/return_bill_bloc.dart';
 import 'package:pos_billing/components/animation_components/slide_page_route.dart';
@@ -82,11 +83,18 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
     super.initState();
     returnBillBloc = BlocProvider.of<ReturnBillBloc>(context);
     scrollController.addListener(onScroll);
+    TabActivation.current.addListener(onTabActivated);
     callEvent();
+  }
+
+  /// Switched to this tab → reload, so bills / returns made elsewhere show straight away.
+  void onTabActivated() {
+    if (TabActivation.current.value == TabActivation.returnBill && mounted) callEvent();
   }
 
   @override
   void dispose() {
+    TabActivation.current.removeListener(onTabActivated);
     scrollController.dispose();
     searchController.dispose();
     super.dispose();
