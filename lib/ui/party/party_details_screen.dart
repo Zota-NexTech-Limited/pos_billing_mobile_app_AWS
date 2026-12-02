@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos_billing/bloc/address/get_address_by_pin_code_bloc/get_address_by_pin_code_bloc.dart';
 import 'package:pos_billing/bloc/party/party_bloc/party_bloc.dart';
 import 'package:pos_billing/bloc/warehouse/get_warehouse_by_id_bloc/get_warehouse_by_id_bloc.dart';
+import 'package:pos_billing/components/animation_components/slide_page_route.dart';
 import 'package:pos_billing/components/app_bars/app_header_bar.dart';
 import 'package:pos_billing/components/app_bars/header_action_button.dart';
 import 'package:pos_billing/components/common/group_label.dart';
@@ -15,8 +16,16 @@ import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
 import 'package:pos_billing/models/party/party_list_model.dart';
 import 'package:pos_billing/models/party/party_section.dart';
+import 'package:pos_billing/repository/party_section_repository.dart';
 import 'package:pos_billing/ui/party/general_info_screen.dart';
-import 'package:pos_billing/ui/party/party_section_screen.dart';
+import 'package:pos_billing/ui/party/sections/accounting_section_screen.dart';
+import 'package:pos_billing/ui/party/sections/address_section_screen.dart';
+import 'package:pos_billing/ui/party/sections/banking_section_screen.dart';
+import 'package:pos_billing/ui/party/sections/contacts_section_screen.dart';
+import 'package:pos_billing/ui/party/sections/family_section_screen.dart';
+import 'package:pos_billing/ui/party/sections/insurance_section_screen.dart';
+import 'package:pos_billing/ui/party/sections/patient_info_section_screen.dart';
+import 'package:pos_billing/ui/party/sections/payment_section_screen.dart';
 
 /// Hub for one party: every section is a row that opens its own screen (own CRUD API).
 /// [isNewlyCreated] = opened right after Create Party → shows setup prompts + "Done for now".
@@ -37,10 +46,43 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
   late bool showCreatedBanner = widget.isNewlyCreated;
   bool hasChanges = false;
 
-  /// TODO: load each section's status from its API (count / filled).
+  /// Each section's tick / count – loaded from its own API.
   late Map<PartySection, PartySectionStatus> statuses = {
     PartySection.generalInfo: const PartySectionStatus(isComplete: true),
   };
+  bool loadingStatuses = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadStatuses();
+  }
+
+  Future<void> loadStatuses() async {
+    final id = party.id ?? '';
+    if (id.isEmpty) {
+      setState(() => loadingStatuses = false);
+      return;
+    }
+    final result = await PartySectionRepository.instance.statuses(id, party.partyType);
+    if (!mounted) return;
+    setState(() {
+      statuses = {...statuses, ...result};
+      loadingStatuses = false;
+    });
+  }
+
+  Widget sectionScreen(PartySection section) => switch (section) {
+        PartySection.contacts => ContactsSectionScreen(party: party),
+        PartySection.banking => BankingSectionScreen(party: party),
+        PartySection.payment => PaymentSectionScreen(party: party),
+        PartySection.accounting => AccountingSectionScreen(party: party),
+        PartySection.address => AddressSectionScreen(party: party),
+        PartySection.patientInfo => PatientInfoSectionScreen(party: party),
+        PartySection.familyInfo => FamilySectionScreen(party: party),
+        PartySection.insurance => InsuranceSectionScreen(party: party),
+        PartySection.generalInfo => const SizedBox.shrink(),
+      };
 
   List<PartySection> get sections => PartySection.forPartyType(party.partyType);
 
@@ -48,16 +90,21 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
 
   bool isDone(PartySection s) => statusOf(s).isComplete || statusOf(s).recordCount > 0;
 
-  int get completedCount => sections.where(isDone).length;
+  /// Sections the user can fill (read-only ones like Accounting are left out of progress).
+  List<PartySection> get fillableSections => sections.where((s) => !s.readOnly).toList();
+
+  int get completedCount => fillableSections.where(isDone).length;
 
   /// Sections that must be filled for this party (shown with a red dot).
   Set<PartySection> get requiredSections => {
         if (party.businessTypes.contains('Vendor')) PartySection.banking,
+        // a business party must have a price list (Payment)
+        if (party.partyType == 'business') PartySection.payment,
       };
 
   /// First empty section – required ones first.
   PartySection? get recommendedNext {
-    final pending = sections.where((s) => !isDone(s)).toList();
+    final pending = fillableSections.where((s) => !isDone(s)).toList();
     if (pending.isEmpty) return null;
     return pending.firstWhere((s) => requiredSections.contains(s), orElse: () => pending.first);
   }
@@ -91,7 +138,7 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
 
     final status = await Navigator.push<PartySectionStatus>(
       context,
-      MaterialPageRoute(builder: (context) => PartySectionScreen(section: section, party: party)),
+      SlidePageRoute(page: sectionScreen(section)),
     );
     if (status != null && mounted) {
       setState(() {
@@ -134,9 +181,11 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
               bottom: PartyProfileSummary(
                 party: party,
                 completedSections: completedCount,
-                totalSections: sections.length,
+                totalSections: fillableSections.length,
               ),
             ),
+            if (loadingStatuses)
+              const LinearProgressIndicator(minHeight: 2, color: COLORS.primary, backgroundColor: Colors.transparent),
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(

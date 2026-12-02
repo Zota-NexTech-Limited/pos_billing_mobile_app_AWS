@@ -94,17 +94,22 @@ class SectionTile extends StatelessWidget {
   }
 
   Widget _statusWidget() {
-    if (status.recordCount > 0) {
+    if (section.readOnly) {
       return Container(
-        constraints: const BoxConstraints(minWidth: 26),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 3),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: COLORS.navyLight, borderRadius: BorderRadius.circular(20)),
-        child: Text('${status.recordCount}',
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: COLORS.primary)),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: COLORS.inputFill, border: Border.all(color: COLORS.border)),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.visibility_outlined, size: 14, color: COLORS.iconDefault),
+            SizedBox(width: 3),
+            Text('View', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: COLORS.iconDefault)),
+          ],
+        ),
       );
     }
-    if (status.isComplete) {
+    // filled (or has at least one record) → green tick
+    if (_hasData) {
       return const Icon(Icons.check_circle_rounded, size: 22, color: COLORS.success);
     }
     return Container(
