@@ -71,7 +71,7 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
         changed = true;
       });
       AppToast.success(context, 'The stock and refund have been reversed. The bill can be returned again.',
-          title: 'Return voided');
+          title: 'Return cancelled');
       load();
     } else if (state is VoidReturnBillFailedState) {
       setState(() => voiding = false);
@@ -157,7 +157,7 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
             child: HeroAmountCard(
               title: n.displayCustomer,
               subtitle: 'Against bill ${n.billInvoice.isEmpty ? '—' : n.billInvoice}',
-              caption: n.isVoided ? 'Refund (voided)' : 'Refund amount',
+              caption: n.isVoided ? 'Refund (cancelled)' : 'Refund amount',
               amount: n.totalAmount,
               icon: Icons.assignment_return_rounded,
               badges: [StatusPill.returnStatus(n.status, onDark: true)],
@@ -177,7 +177,7 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
                   Icon(Icons.block_rounded, size: 18, color: COLORS.error),
                   SizedBox(width: AppSpacing.xs),
                   Expanded(
-                    child: Text('This return was voided – stock and refund were reversed.',
+                    child: Text('This return was cancelled – stock and refund were reversed.',
                         style: TextStyle(fontSize: 12.5, color: COLORS.error, fontWeight: FontWeight.w600)),
                   ),
                 ],

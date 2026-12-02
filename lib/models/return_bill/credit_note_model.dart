@@ -59,9 +59,18 @@ class CreditNoteModel {
         updated: DateTime.tryParse(json['updated']?.toString() ?? ''),
       );
 
-  bool get isVoided => status.toLowerCase() == 'voided';
+  /// Statuses the backend uses for a voided return (POST /pos/credit-notes/:id/void).
+  static const voidedStatuses = {'voided', 'void', 'cancelled', 'canceled'};
 
-  String get statusLabel => status.isEmpty ? '—' : status[0].toUpperCase() + status.substring(1);
+  static bool isVoidedStatus(String status) => voidedStatuses.contains(status.trim().toLowerCase());
+
+  bool get isVoided => isVoidedStatus(status);
+
+  /// A voided return always reads "Cancelled".
+  String get statusLabel {
+    if (isVoided) return 'Cancelled';
+    return status.isEmpty ? '—' : status[0].toUpperCase() + status.substring(1);
+  }
 
   String get displayCustomer {
     if (customerName.isNotEmpty) return customerName;

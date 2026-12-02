@@ -12,7 +12,6 @@ import 'package:pos_billing/components/common/scrollable_state_view.dart';
 import 'package:pos_billing/components/party/party_list_footer.dart';
 import 'package:pos_billing/components/text_field_components/search_text_field.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
-import 'package:pos_billing/helper/billing_calc.dart';
 import 'package:pos_billing/helper/colors.dart';
 import 'package:pos_billing/models/return_bill/credit_note_model.dart';
 import 'package:pos_billing/ui/return_bill/new_return_screen.dart';
@@ -48,7 +47,7 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
   int limit = 50;
   int offset = 0;
   bool loading = false;
-  bool listCheck = false;
+  bool refreshing = false;      // first page (re)loading – no next-page calls meanwhile
   bool hasReachedEnd = false;
   String? loadMoreError;
 
@@ -56,7 +55,7 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
 
   void callEvent() {
     offset = 0;
-    listCheck = true;
+    refreshing = true;
     loading = false;
     hasReachedEnd = false;
     loadMoreError = null;
@@ -64,10 +63,9 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
   }
 
   void loadMore() {
-    if (loading || hasReachedEnd || isLoading) return;
+    if (loading || hasReachedEnd || isLoading || refreshing) return;
     setState(() {
       loading = true;
-      listCheck = false;
       loadMoreError = null;
     });
     offset = offset + limit;
@@ -123,17 +121,22 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
         isLoading = true;
       });
     } else if (state is GetReturnBillListSuccessState) {
+      final isFirstPage = state.offset == 0;
+      // a late page from before a refresh (or a repeat) is ignored
+      if (!isFirstPage && (refreshing || state.offset != offset)) return;
       setState(() {
-        if (listCheck == true) returnList.clear();
-        returnList.addAll(state.returns);
-        listCheck = false;
+        if (isFirstPage) returnList.clear();
+        final seen = returnList.map((e) => e.id).toSet();
+        returnList.addAll(state.returns.where((e) => seen.add(e.id)));
+        refreshing = false;
         loading = false;
-        hasReachedEnd = state.isLastPage;
+        hasReachedEnd = state.isLastPage; // fewer than a page back -> end of list
         isError = false;
         isLoading = false;
       });
     } else if (state is GetReturnBillListFailedState) {
       setState(() {
+        refreshing = false;
         if (loading) loadMoreError = state.message;
         loading = false;
         isError = returnList.isEmpty;
@@ -163,19 +166,6 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
     }).toList();
   }
 
-  List<StatItem> get stats {
-    final live = returnList.where((n) => !n.isVoided);
-    final today = live.where((n) => BillDateFormat.isToday(n.created));
-    return [
-      StatItem(
-        label: "Today's refunds",
-        value: Money.compact(today.fold(0.0, (s, n) => s + n.totalAmount)),
-        icon: Icons.currency_rupee_rounded,
-      ),
-      StatItem(label: 'Returns today', value: '${today.length}', icon: Icons.assignment_return_rounded),
-      StatItem(label: 'Voided', value: '${_count(ReturnFilter.voided)}', icon: Icons.block_rounded),
-    ];
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -192,21 +182,14 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
                 subtitle: isLoading ? 'Loading…' : '${returnList.length} returns loaded',
                 leadingIcon: Icons.assignment_return_rounded,
                 actions: [
-                  HeaderActionButton(icon: Icons.refresh_rounded, tooltip: 'Refresh', onTap: callEvent),
                   HeaderActionButton(icon: Icons.add_rounded, tooltip: 'New return', filled: true, onTap: openNewReturn),
                   const AccountButton(),
                 ],
-                bottom: Column(
-                  children: [
-                    StatStrip(items: stats),
-                    AppSpacing.gapSm,
-                    AppSearchField(
-                      controller: searchController,
-                      hint: 'Search return no, bill, customer',
-                      onChanged: (_) => setState(() {}),
-                      onClear: () => setState(searchController.clear),
-                    ),
-                  ],
+                bottom: AppSearchField(
+                  controller: searchController,
+                  hint: 'Search return no, bill, customer',
+                  onChanged: (_) => setState(() {}),
+                  onClear: () => setState(searchController.clear),
                 ),
               ),
               AppSpacing.gapSm,
@@ -216,7 +199,7 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
                 options: [
                   ChipOption(value: ReturnFilter.all, label: 'All', count: returnList.length),
                   ChipOption(value: ReturnFilter.confirmed, label: 'Active', count: _count(ReturnFilter.confirmed)),
-                  ChipOption(value: ReturnFilter.voided, label: 'Voided', count: _count(ReturnFilter.voided)),
+                  ChipOption(value: ReturnFilter.voided, label: 'Cancelled', count: _count(ReturnFilter.voided)),
                 ],
               ),
               Expanded(

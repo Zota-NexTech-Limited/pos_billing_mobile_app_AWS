@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
 import 'package:pos_billing/models/billing/pos_sale_model.dart';
+import 'package:pos_billing/models/return_bill/credit_note_model.dart';
 
 /// Rounded status label with a dot – same look as [StatusBadge], any colour / text.
 ///
@@ -41,13 +42,15 @@ class StatusPill extends StatelessWidget {
 
   /// Credit note status: confirmed = done, voided = undone, draft = neutral.
   factory StatusPill.returnStatus(String status, {bool onDark = false}) {
-    final s = status.toLowerCase();
-    final label = status.isEmpty ? '—' : status[0].toUpperCase() + status.substring(1);
-    final color = switch (s) {
-      'confirmed' => COLORS.success,
-      'voided' => COLORS.error,
-      _ => COLORS.iconDefault,
-    };
+    final s = status.trim().toLowerCase();
+    final voided = CreditNoteModel.isVoidedStatus(s);
+    final label = voided ? 'Cancelled' : (status.isEmpty ? '—' : status[0].toUpperCase() + status.substring(1));
+    final color = voided
+        ? COLORS.error
+        : switch (s) {
+            'confirmed' => COLORS.success,
+            _ => COLORS.iconDefault,
+          };
     return StatusPill(label: label, color: color, onDark: onDark);
   }
 

@@ -12,7 +12,6 @@ import 'package:pos_billing/components/common/scrollable_state_view.dart';
 import 'package:pos_billing/components/party/party_list_footer.dart';
 import 'package:pos_billing/components/text_field_components/search_text_field.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
-import 'package:pos_billing/helper/billing_calc.dart';
 import 'package:pos_billing/helper/colors.dart';
 import 'package:pos_billing/models/billing/pos_sale_model.dart';
 import 'package:pos_billing/ui/billing/bill_detail_screen.dart';
@@ -50,7 +49,7 @@ class _BillingScreenState extends State<BillingScreen> {
   int limit = 50;
   int offset = 0;
   bool loading = false;
-  bool listCheck = false;
+  bool refreshing = false;      // first page (re)loading – no next-page calls meanwhile
   bool hasReachedEnd = false;
   String? loadMoreError;
 
@@ -58,7 +57,7 @@ class _BillingScreenState extends State<BillingScreen> {
 
   void callEvent() {
     offset = 0;
-    listCheck = true;
+    refreshing = true;
     loading = false;
     hasReachedEnd = false;
     loadMoreError = null;
@@ -66,10 +65,9 @@ class _BillingScreenState extends State<BillingScreen> {
   }
 
   void loadMore() {
-    if (loading || hasReachedEnd || isLoading) return;
+    if (loading || hasReachedEnd || isLoading || refreshing) return;
     setState(() {
       loading = true;
-      listCheck = false;
       loadMoreError = null;
     });
     offset = offset + limit;
@@ -133,17 +131,22 @@ class _BillingScreenState extends State<BillingScreen> {
         isLoading = true;
       });
     } else if (state is GetBillListSuccessState) {
+      final isFirstPage = state.offset == 0;
+      // a late page from before a refresh (or a repeat) is ignored
+      if (!isFirstPage && (refreshing || state.offset != offset)) return;
       setState(() {
-        if (listCheck == true) billList.clear();
-        billList.addAll(state.bills);
-        listCheck = false;
+        if (isFirstPage) billList.clear();
+        final seen = billList.map((e) => e.id).toSet();
+        billList.addAll(state.bills.where((e) => seen.add(e.id)));
+        refreshing = false;
         loading = false;
-        hasReachedEnd = state.isLastPage;
+        hasReachedEnd = state.isLastPage; // fewer than a page back -> end of list
         isError = false;
         isLoading = false;
       });
     } else if (state is GetBillListFailedState) {
       setState(() {
+        refreshing = false;
         if (loading) loadMoreError = state.message;
         loading = false;
         isError = billList.isEmpty;
@@ -178,16 +181,6 @@ class _BillingScreenState extends State<BillingScreen> {
 
   int _count(BillFilter f) => billList.where((b) => _matchesFilter(b, f)).length;
 
-  List<StatItem> get stats {
-    final today = billList.where((b) => BillDateFormat.isToday(b.created));
-    final paidToday = today.where((b) => b.orderStatus == BillOrderStatus.completed);
-    final sales = paidToday.fold(0.0, (s, b) => s + b.totalAmount);
-    return [
-      StatItem(label: "Today's sales", value: Money.compact(sales), icon: Icons.trending_up_rounded),
-      StatItem(label: 'Bills today', value: '${paidToday.length}', icon: Icons.receipt_long_rounded),
-      StatItem(label: 'Drafts', value: '${_count(BillFilter.draft)}', icon: Icons.edit_note_rounded),
-    ];
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -204,21 +197,14 @@ class _BillingScreenState extends State<BillingScreen> {
                 subtitle: isLoading ? 'Loading…' : '${billList.length} bills loaded',
                 leadingIcon: Icons.receipt_long_rounded,
                 actions: [
-                  HeaderActionButton(icon: Icons.refresh_rounded, tooltip: 'Refresh', onTap: callEvent),
                   HeaderActionButton(icon: Icons.add_rounded, tooltip: 'New bill', filled: true, onTap: openNewBill),
                   const AccountButton(),
                 ],
-                bottom: Column(
-                  children: [
-                    StatStrip(items: stats),
-                    AppSpacing.gapSm,
-                    AppSearchField(
-                      controller: searchController,
-                      hint: 'Search invoice, customer, phone',
-                      onChanged: (_) => setState(() {}),
-                      onClear: () => setState(searchController.clear),
-                    ),
-                  ],
+                bottom: AppSearchField(
+                  controller: searchController,
+                  hint: 'Search invoice, customer, phone',
+                  onChanged: (_) => setState(() {}),
+                  onClear: () => setState(searchController.clear),
                 ),
               ),
               AppSpacing.gapSm,

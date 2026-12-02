@@ -47,7 +47,7 @@ class _PartyScreenState extends State<PartyScreen> {
   int limit = 100;
   int offset = 0;
   bool loading = false;        // next page is loading
-  bool listCheck = false;      // true -> clear list before adding (first page / refresh)
+  bool refreshing = false;      // first page (re)loading – no next-page calls meanwhile
   bool hasReachedEnd = false;  // count < limit -> no more pages
   String? loadMoreError;
 
@@ -57,7 +57,7 @@ class _PartyScreenState extends State<PartyScreen> {
 
   void callEvent() {
     offset = 0;
-    listCheck = true;
+    refreshing = true;
     loading = false;
     hasReachedEnd = false;
     loadMoreError = null;
@@ -65,10 +65,9 @@ class _PartyScreenState extends State<PartyScreen> {
   }
 
   void loadMore() {
-    if (loading || hasReachedEnd || isLoading) return;
+    if (loading || hasReachedEnd || isLoading || refreshing) return;
     setState(() {
       loading = true;
-      listCheck = false;
       loadMoreError = null;
     });
     offset = offset + limit;
@@ -144,19 +143,22 @@ class _PartyScreenState extends State<PartyScreen> {
         isLoading = true;
       });
     } else if (state is GetPartyListSuccessState) {
+      final isFirstPage = state.offset == 0;
+      // a late page from before a refresh (or a repeat) is ignored
+      if (!isFirstPage && (refreshing || state.offset != offset)) return;
       setState(() {
-        if (listCheck == true) {
-          partyList.clear();
-        }
-        partyList.addAll(state.partyList);
-        listCheck = false;
+        if (isFirstPage) partyList.clear();
+        final seen = partyList.map((e) => e.id).toSet();
+        partyList.addAll(state.partyList.where((e) => seen.add(e.id)));
+        refreshing = false;
         loading = false;
-        hasReachedEnd = state.isLastPage; // count < limit -> end of list
+        hasReachedEnd = state.isLastPage; // fewer than a page back -> end of list
         isError = false;
         isLoading = false;
       });
     } else if (state is GetPartyListFailedState) {
       setState(() {
+        refreshing = false;
         if (loading) loadMoreError = state.message;
         loading = false;
         isError = partyList.isEmpty;
