@@ -17,4 +17,7 @@ class JwtHelper {
 
   /// Logged-in user id (`sub` claim) – used for created_by / updated_by.
   static String? userId(String token) => payload(token)['sub']?.toString();
+
+  /// Active warehouse / store id (`wid` claim) – every POS call is scoped to it.
+  static String? warehouseId(String token) => payload(token)['wid']?.toString();
 }

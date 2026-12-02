@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_billing/bloc/billing/billing_bloc/billing_bloc.dart';
 import 'package:pos_billing/bloc/party/party_bloc/party_bloc.dart';
+import 'package:pos_billing/bloc/return_bill/return_bill_bloc/return_bill_bloc.dart';
 import 'package:pos_billing/components/animation_components/sliding_tab_view.dart';
 import 'package:pos_billing/components/bottom_nav/app_bottom_nav_bar.dart';
 import 'package:pos_billing/components/bottom_nav/bottom_nav_item.dart';
@@ -27,8 +29,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   ];
 
   final List<Widget> _pages = [
-    const BillingScreen(),
-    const ReturnBillScreen(),
+    BlocProvider(
+      create: (context) => BillingBloc(),
+      child: const BillingScreen(),
+    ),
+    BlocProvider(
+      create: (context) => ReturnBillBloc(),
+      child: const ReturnBillScreen(),
+    ),
     BlocProvider(
       create: (context) => PartyBloc(),
       child: const PartyScreen(),

@@ -1,0 +1,730 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:pos_billing/components/animation_components/animated_entry.dart';
+import 'package:pos_billing/components/billing/billing_sheet.dart';
+import 'package:pos_billing/components/billing/qty_stepper.dart';
+import 'package:pos_billing/components/common/app_primary_button.dart';
+import 'package:pos_billing/components/common/info_chip.dart';
+import 'package:pos_billing/components/text_field_components/search_text_field.dart';
+import 'package:pos_billing/components/toast/app_toast.dart';
+import 'package:pos_billing/helper/app_spacing.dart';
+import 'package:pos_billing/helper/billing_calc.dart';
+import 'package:pos_billing/helper/colors.dart';
+import 'package:pos_billing/models/billing/bill_row.dart';
+import 'package:pos_billing/models/billing/billing_lookup_models.dart';
+import 'package:pos_billing/repository/bill_row_builder.dart';
+import 'package:pos_billing/repository/billing_repository.dart';
+
+/// Search an item → choose quantity, discount and batch → returns the new bill rows.
+///
+/// Batch: "Auto" asks the warehouse's allocation strategy (FEFO) and, when the first batch
+/// can't cover the quantity, splits the quantity across batches (one row each) – the same as the
+/// web billing screen. A manually picked batch is added exactly as picked.
+class ItemPickerSheet extends StatefulWidget {
+  final Set<String> itemIdsOnBill;
+
+  /// Opens straight on this item's details (e.g. an alternative picked from Alternatives).
+  final ItemSearchModel? initialItem;
+
+  const ItemPickerSheet({super.key, required this.itemIdsOnBill, this.initialItem});
+
+  static Future<List<BillRow>?> show(BuildContext context, {required Set<String> itemIdsOnBill, ItemSearchModel? initialItem}) {
+    return BillingSheet.show<List<BillRow>>(
+      context,
+      builder: (_) => ItemPickerSheet(itemIdsOnBill: itemIdsOnBill, initialItem: initialItem),
+    );
+  }
+
+  @override
+  State<ItemPickerSheet> createState() => _ItemPickerSheetState();
+}
+
+class _ItemPickerSheetState extends State<ItemPickerSheet> {
+  final repo = BillingRepository.instance;
+  final TextEditingController searchController = TextEditingController();
+  final TextEditingController discountController = TextEditingController();
+  Timer? debounce;
+  int searchSeq = 0;
+
+  // search
+  List<ItemSearchModel> results = [];
+  bool searching = false;
+
+  // selected item
+  ItemSearchModel? item;
+  ItemSearchModel? itemDetail;
+  String mfgName = '';
+  String uomName = '';
+  List<StockQuantModel>? quants; // GET /inventory/quants – null while loading / on failure
+  bool stockLoading = false;
+  List<BatchOptionModel> batches = []; // GET /inventory/transfers/items/:id/batches
+  bool batchesLoading = false;
+  String? manualBatchId; // null = auto pick (earliest expiry)
+  final TextEditingController qtyController = TextEditingController(text: '1');
+  bool adding = false;
+
+  double get qty => double.tryParse(qtyController.text.trim()) ?? 0.0;
+
+  /// Available Qty = quantity − reserved, summed over every batch (or just the picked batch).
+  double? get availQty {
+    final q = quants;
+    if (q == null) return null;
+    final rows = manualBatchId == null ? q : q.where((x) => x.batchId == manualBatchId);
+    return rows.fold<double>(0, (s, x) => s + x.available);
+  }
+
+  BatchOptionModel? get selectedBatch {
+    for (final b in batches) {
+      if (b.id == manualBatchId) return b;
+    }
+    return null;
+  }
+
+  /// Auto pick takes the earliest-expiring batch that has stock.
+  BatchOptionModel? get autoBatch {
+    final q = quants ?? const <StockQuantModel>[];
+    final withStock = q.where((x) => x.available > 0).map((x) => x.batchId).toSet();
+    for (final b in batches) {
+      if (b.isExpired) continue;
+      if (q.isEmpty || withStock.contains(b.id)) return b;
+    }
+    return null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialItem;
+    if (initial != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) pickItem(initial);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    debounce?.cancel();
+    searchController.dispose();
+    discountController.dispose();
+    qtyController.dispose();
+    super.dispose();
+  }
+
+  ///****************************************************
+  /// Search
+
+  void onSearchChanged(String value) {
+    debounce?.cancel();
+    final q = value.trim();
+    if (q.length < 2) {
+      searchSeq++;
+      setState(() {
+        results = [];
+        searching = false;
+      });
+      return;
+    }
+    setState(() => searching = true);
+    debounce = Timer(const Duration(milliseconds: 350), () => runSearch(q));
+  }
+
+  Future<void> runSearch(String q) async {
+    final id = ++searchSeq;
+    final found = await repo.searchItems(q);
+    if (!mounted || id != searchSeq) return; // a newer search started
+    setState(() {
+      results = found;
+      searching = false;
+    });
+  }
+
+  ///****************************************************
+  /// Pick
+
+  void pickItem(ItemSearchModel picked) {
+    if (widget.itemIdsOnBill.contains(picked.id)) {
+      AppToast.warning(context, 'Change its quantity on the bill instead of adding it again.',
+          title: '${picked.displayName} is already on this bill');
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      item = picked;
+      itemDetail = null;
+      mfgName = picked.mfgBy;
+      uomName = picked.uomName;
+      quants = null;
+      stockLoading = true;
+      batches = [];
+      batchesLoading = true;
+      manualBatchId = null;
+      qtyController.text = '1';
+      discountController.clear();
+    });
+
+    repo.quants(picked.id).then<List<StockQuantModel>?>((v) => v).catchError((Object _) => null).then((v) {
+      if (mounted && item?.id == picked.id) {
+        setState(() {
+          quants = v;
+          stockLoading = false;
+        });
+      }
+    });
+    if (uomName.isEmpty && picked.baseUomId.isNotEmpty) {
+      repo.uomNames().then((names) {
+        if (mounted && item?.id == picked.id) setState(() => uomName = names[picked.baseUomId] ?? '');
+      });
+    }
+    repo.itemBatches(picked.id).then((v) {
+      if (mounted && item?.id == picked.id) {
+        setState(() {
+          batches = v;
+          batchesLoading = false;
+        });
+      }
+    });
+    // search hits don't always carry schedule / unit group / manufacturer – backfill from the item master
+    repo.item(picked.id).then((d) async {
+      if (!mounted || item?.id != picked.id) return;
+      final mfgId = picked.manufacturerId.isNotEmpty ? picked.manufacturerId : (d?.manufacturerId ?? '');
+      final name = await repo.manufacturerName(mfgId);
+      if (!mounted || item?.id != picked.id) return;
+      setState(() {
+        itemDetail = d;
+        if (uomName.isEmpty) uomName = d?.uomName ?? '';
+        if (name.isNotEmpty) mfgName = name;
+        if (mfgName.isEmpty) mfgName = d?.mfgBy ?? '';
+      });
+    });
+  }
+
+  void backToSearch() => setState(() => item = null);
+
+  ///****************************************************
+  /// Add to bill
+
+  Future<void> addToBill() async {
+    final it = item;
+    if (it == null || adding) return;
+    FocusScope.of(context).unfocus();
+    if (qty <= 0) {
+      AppToast.error(context, 'Enter a quantity');
+      return;
+    }
+    final avail = availQty;
+    if (avail != null && qty > avail) {
+      AppToast.error(context, 'Only ${Money.qty(avail)} available${manualBatchId == null ? '' : ' in this batch'}.', title: 'Not enough stock');
+      return;
+    }
+    setState(() => adding = true);
+    try {
+      final discount = double.tryParse(discountController.text.trim()) ?? 0.0;
+      final builder = BillRowBuilder();
+      final built = manualBatchId != null
+          ? await builder.manual(it, manualBatchId!, qty, discount: discount, batches: batches)
+          : await builder.auto(it, qty, discount: discount, batches: batches);
+      if (!mounted) return;
+      if (built.isSplit) {
+        AppToast.info(
+          context,
+          built.shortBy > 0
+              ? 'Split across ${built.rows.length} batches covering ${Money.qty(qty - built.shortBy)} of ${Money.qty(qty)} – ${Money.qty(built.shortBy)} short of stock.'
+              : 'Quantity split across ${built.rows.length} batches (earliest expiry first).',
+          title: 'Multiple batches',
+        );
+      } else if (built.shortBy > 0) {
+        AppToast.warning(context, 'Only ${Money.qty(qty - built.shortBy)} of ${Money.qty(qty)} in stock – reduce quantity or pick another batch.',
+            title: 'Low stock');
+      }
+      HapticFeedback.lightImpact();
+      Navigator.pop(context, built.rows);
+    } on ApiException catch (e) {
+      if (mounted) AppToast.error(context, e.message, title: "Couldn't add item");
+    } catch (e) {
+      if (mounted) AppToast.error(context, 'Something went wrong while adding the item.');
+    } finally {
+      if (mounted) setState(() => adding = false);
+    }
+  }
+
+  ///****************************************************
+  /// UI
+
+  @override
+  Widget build(BuildContext context) {
+    final picked = item;
+    return PopScope(
+      canPop: picked == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) backToSearch();
+      },
+      child: BillingSheet(
+        title: picked == null ? 'Add item' : 'Item details',
+        footer: picked == null
+            ? null
+            : AppPrimaryButton(
+                label: 'Add to bill',
+                icon: Icons.add_shopping_cart_rounded,
+                isLoading: adding,
+                onPressed: (availQty != null && availQty! <= 0) ? null : addToBill,
+              ),
+        child: picked == null ? searchView() : AnimatedEntry(
+          key: ValueKey(picked.id),
+          direction: AnimationDirection.right,
+          duration: const Duration(milliseconds: 350),
+          offset: 0.2,
+          child: detailView(picked),
+        ),
+      ),
+    );
+  }
+
+  Widget searchView() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: AppSearchField(
+            controller: searchController,
+            hint: 'Search medicine name or item code',
+            autofocus: true,
+            onChanged: onSearchChanged,
+            onClear: () {
+              searchController.clear();
+              onSearchChanged('');
+            },
+          ),
+        ),
+        SizedBox(
+          height: 3,
+          child: searching
+              ? const LinearProgressIndicator(minHeight: 2, color: COLORS.primary, backgroundColor: Colors.transparent)
+              : null,
+        ),
+        Expanded(child: resultsList()),
+      ],
+    );
+  }
+
+  Widget resultsList() {
+    final q = searchController.text.trim();
+    if (q.length < 2) {
+      return const SheetHint(
+        icon: Icons.medication_outlined,
+        title: 'Find an item',
+        message: 'Type at least 2 letters of the name, generic or code.',
+      );
+    }
+    if (!searching && results.isEmpty) {
+      return const SheetHint(
+        icon: Icons.search_off_rounded,
+        title: 'No items found',
+        message: 'Check the spelling or try the item code.',
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      itemCount: results.length,
+      separatorBuilder: (_, _) => AppSpacing.gapXs,
+      itemBuilder: (context, i) {
+        final r = results[i];
+        final onBill = widget.itemIdsOnBill.contains(r.id);
+        return Material(
+          color: COLORS.cardBackground,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          child: InkWell(
+            onTap: () => pickItem(r),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            child: Ink(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                border: Border.all(color: COLORS.border),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(color: COLORS.navyLight, borderRadius: BorderRadius.circular(10)),
+                    child: const Icon(Icons.medication_rounded, size: 20, color: COLORS.primary),
+                  ),
+                  AppSpacing.gapSm,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(r.displayName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                        const SizedBox(height: 2),
+                        Text(
+                          [r.itemCode, if (r.genericName.isNotEmpty) r.genericName].join('  ·  '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11.5, color: COLORS.inputHint, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                  AppSpacing.gapXs,
+                  onBill
+                      ? const InfoChip(label: 'On bill', icon: Icons.check_rounded, style: InfoChipStyle.primary)
+                      : Text(
+                          r.unitPrice > 0 ? Money.format(r.unitPrice) : '',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+                        ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Same fields as the web entry strip:
+  /// Item Code · Item Name · Batch Number · Expiry Date · UOM · Available Qty · Qty · Discount (%)
+  Widget detailView(ItemSearchModel it) {
+    final avail = availQty;
+    final noStock = avail != null && avail <= 0;
+    final discount = double.tryParse(discountController.text.trim()) ?? 0.0;
+    final est = BillingCalc.lineAmounts(qty: qty, price: it.unitPrice, discountPercentage: discount, gstPercentage: 0);
+    final batch = manualBatchId == null ? autoBatch : selectedBatch;
+    final code = it.itemCode.isNotEmpty ? it.itemCode : (itemDetail?.itemCode ?? '');
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: adding ? null : backToSearch,
+            style: TextButton.styleFrom(foregroundColor: COLORS.primary, padding: EdgeInsets.zero),
+            icon: const Icon(Icons.arrow_back_rounded, size: 18),
+            label: const Text('Change item', style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
+        ),
+        Container(
+          padding: AppSpacing.card,
+          decoration: BoxDecoration(
+            color: COLORS.cardBackground,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            border: Border.all(color: COLORS.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Item Code | UOM
+              Row(
+                children: [
+                  Expanded(child: _ReadOnlyField(label: 'Item Code', value: code)),
+                  AppSpacing.gapSm,
+                  Expanded(child: _ReadOnlyField(label: 'UOM', value: uomName, loading: uomName.isEmpty && itemDetail == null)),
+                ],
+              ),
+              AppSpacing.gapSm,
+              // Item Name
+              _ReadOnlyField(label: 'Item Name', value: it.displayName, maxLines: 2, strong: true),
+              if (mfgName.isNotEmpty || it.genericName.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  [if (it.genericName.isNotEmpty) it.genericName, if (mfgName.isNotEmpty) mfgName].join('  ·  '),
+                  style: const TextStyle(fontSize: 11.5, color: COLORS.iconDefault),
+                ),
+              ],
+              AppSpacing.gapSm,
+              // Batch Number | Expiry Date
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _batchField()),
+                  AppSpacing.gapSm,
+                  Expanded(
+                    child: _ReadOnlyField(
+                      label: 'Expiry Date',
+                      value: batch?.expiryDate == null ? '' : BillDateFormat.date(batch!.expiryDate),
+                      hint: batchesLoading ? '' : 'Expiry date',
+                      loading: batchesLoading,
+                      valueColor: batch != null && batch.isExpired ? COLORS.error : null,
+                    ),
+                  ),
+                ],
+              ),
+              AppSpacing.gapSm,
+              // Available Qty | Qty
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _ReadOnlyField(
+                      label: 'Available Qty',
+                      value: avail == null ? (stockLoading ? '' : '—') : Money.qty(avail),
+                      loading: stockLoading,
+                      valueColor: avail == null ? null : (avail <= 0 ? COLORS.error : COLORS.success),
+                    ),
+                  ),
+                  AppSpacing.gapSm,
+                  Expanded(
+                    child: _FieldBox(
+                      label: 'Qty',
+                      child: _numberField(
+                        controller: qtyController,
+                        hint: 'Qty',
+                        enabled: !noStock && !adding,
+                        allow: RegExp(r'^\d*\.?\d{0,3}'),
+                        error: avail != null && qty > avail,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              AppSpacing.gapSm,
+              // Discount (%) | Price
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _FieldBox(
+                      label: 'Discount (%)',
+                      child: _numberField(
+                        controller: discountController,
+                        hint: 'Disc',
+                        enabled: !adding,
+                        allow: RegExp(r'^\d{0,2}(\.\d{0,2})?'),
+                      ),
+                    ),
+                  ),
+                  AppSpacing.gapSm,
+                  Expanded(child: _ReadOnlyField(label: 'Price', value: it.unitPrice > 0 ? Money.format(it.unitPrice) : '')),
+                ],
+              ),
+              if (avail != null && qty > avail) ...[
+                const SizedBox(height: 6),
+                Text('Only ${Money.qty(avail)} available${manualBatchId == null ? '' : ' in this batch'}',
+                    style: const TextStyle(fontSize: 12, color: COLORS.error, fontWeight: FontWeight.w600)),
+              ],
+            ],
+          ),
+        ),
+        AppSpacing.gapSm,
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            if (it.hsnCode.isNotEmpty) InfoChip(label: 'HSN ${it.hsnCode}'),
+            if ((itemDetail?.schedule ?? '').isNotEmpty) InfoChip(label: 'Sch ${itemDetail!.schedule}', style: InfoChipStyle.tertiary),
+            if (manualBatchId == null)
+              const InfoChip(label: 'Auto batch: earliest expiry, splits if needed', icon: Icons.auto_awesome_rounded, style: InfoChipStyle.primary),
+          ],
+        ),
+        AppSpacing.gapSm,
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs + 2),
+          decoration: BoxDecoration(color: COLORS.accentLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+          child: Row(
+            children: [
+              const Icon(Icons.info_outline_rounded, size: 16, color: COLORS.primary),
+              AppSpacing.gapXs,
+              const Expanded(
+                child: Text('Estimate – final price comes from the price list',
+                    style: TextStyle(fontSize: 11.5, color: COLORS.accentDark, fontWeight: FontWeight.w600)),
+              ),
+              Text(Money.format(est.total),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: COLORS.accentDark)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Batch Number – dropdown of the item's batches (with expiry); "Auto" = earliest expiry.
+  Widget _batchField() {
+    return _FieldBox(
+      label: 'Batch Number',
+      child: DropdownButtonFormField<String>(
+        key: ValueKey('batch-${item?.id}-${batches.length}'),
+        initialValue: manualBatchId ?? '',
+        isExpanded: true,
+        onChanged: adding || batchesLoading
+            ? null
+            : (v) => setState(() => manualBatchId = (v == null || v.isEmpty) ? null : v),
+        icon: batchesLoading
+            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 1.8, color: COLORS.primary))
+            : const Icon(Icons.keyboard_arrow_down_rounded, color: COLORS.iconDefault),
+        dropdownColor: COLORS.dropdownBackground,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        menuMaxHeight: 360,
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: COLORS.textPrimary),
+        decoration: _boxDecoration(),
+        selectedItemBuilder: (_) => [
+          const Align(alignment: Alignment.centerLeft, child: Text('Auto', maxLines: 1)),
+          for (final b in batches)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(b.batchNumber.isEmpty ? 'Batch' : b.batchNumber, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        items: [
+          const DropdownMenuItem<String>(
+            value: '',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Auto', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                Text('Earliest expiry first', style: TextStyle(fontSize: 11.5, color: COLORS.iconDefault)),
+              ],
+            ),
+          ),
+          for (final b in batches)
+            DropdownMenuItem<String>(
+              value: b.id,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(b.batchNumber.isEmpty ? 'Batch' : b.batchNumber,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: b.isExpired ? COLORS.error : COLORS.textPrimary)),
+                  Text(
+                    [
+                      if (b.isExpired) 'Expired',
+                      'Exp ${BillDateFormat.date(b.expiryDate)}',
+                      if (quants != null) '${Money.qty(quants!.where((q) => q.batchId == b.id).fold<double>(0, (s, q) => s + q.available))} avail',
+                    ].join('  ·  '),
+                    style: TextStyle(fontSize: 11.5, color: b.isExpired ? COLORS.error : COLORS.iconDefault),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _numberField({
+    required TextEditingController controller,
+    required String hint,
+    required bool enabled,
+    required RegExp allow,
+    bool error = false,
+  }) {
+    return TextField(
+      controller: controller,
+      enabled: enabled,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [FilteringTextInputFormatter.allow(allow)],
+      onChanged: (_) => setState(() {}),
+      cursorColor: COLORS.inputCursor,
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+      decoration: _boxDecoration(hint: hint, error: error),
+    );
+  }
+
+  static InputDecoration _boxDecoration({String? hint, bool error = false}) {
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          borderSide: BorderSide(color: c, width: w),
+        );
+    return InputDecoration(
+      isDense: true,
+      hintText: hint,
+      hintStyle: const TextStyle(color: COLORS.inputHint, fontSize: 14, fontWeight: FontWeight.w500),
+      filled: true,
+      fillColor: COLORS.cardBackground,
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 13),
+      border: border(COLORS.inputBorderEnabled),
+      enabledBorder: border(error ? COLORS.inputBorderError : COLORS.inputBorderEnabled),
+      disabledBorder: border(COLORS.inputBorder),
+      focusedBorder: border(error ? COLORS.inputBorderError : COLORS.inputBorderFocused, 1.4),
+    );
+  }
+}
+
+/// Caption above a field (same as the web labels).
+class _FieldBox extends StatelessWidget {
+  final String label;
+  final Widget child;
+
+  const _FieldBox({required this.label, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: COLORS.inputLabel)),
+        const SizedBox(height: 6),
+        child,
+      ],
+    );
+  }
+}
+
+/// Greyed, read-only box (Expiry Date, UOM, Available Qty …).
+class _ReadOnlyField extends StatelessWidget {
+  final String label;
+  final String value;
+  final String hint;
+  final bool loading;
+  final int maxLines;
+  final bool strong;
+  final Color? valueColor;
+
+  const _ReadOnlyField({
+    required this.label,
+    required this.value,
+    this.hint = '—',
+    this.loading = false,
+    this.maxLines = 1,
+    this.strong = false,
+    this.valueColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final empty = value.trim().isEmpty;
+    return _FieldBox(
+      label: label,
+      child: Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 46),
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 12),
+        decoration: BoxDecoration(
+          color: COLORS.inputFillDisabled,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          border: Border.all(color: COLORS.inputBorder),
+        ),
+        child: loading
+            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 1.8, color: COLORS.primary))
+            : Text(
+                empty ? hint : value,
+                maxLines: maxLines,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: strong ? 15 : 14,
+                  fontWeight: empty ? FontWeight.w500 : (strong ? FontWeight.w700 : FontWeight.w600),
+                  color: empty ? COLORS.inputHint : (valueColor ?? (strong ? COLORS.textPrimary : COLORS.iconDefault)),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  final String text;
+  const _Label(this.text);
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: COLORS.inputLabel));
+}

@@ -18,6 +18,8 @@ class Config {
   static String userEmail = "";
   static String userPhoneNumber = "";
   static String userCode = "";
+  // Active store (warehouse). Empty → read from the token's `wid` claim (see AppSession).
+  static String warehouseId = "";
 
   static Map<String, String> headers(){
     return {
