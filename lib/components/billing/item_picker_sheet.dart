@@ -535,8 +535,8 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
                 child: Text('Estimate – final price comes from the price list',
                     style: TextStyle(fontSize: 11.5, color: COLORS.accentDark, fontWeight: FontWeight.w600)),
               ),
-              Text(Money.format(est.total),
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: COLORS.accentDark)),
+             /* Text(Money.format(est.total),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: COLORS.accentDark)),*/
             ],
           ),
         ),
