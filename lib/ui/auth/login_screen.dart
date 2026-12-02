@@ -15,7 +15,7 @@ import 'package:pos_billing/helper/input_decorations.dart';
 import 'package:pos_billing/helper/validators.dart';
 import 'package:pos_billing/ui/auth/splash_screen.dart';
 
-/// Sign in – same fields as the web: Email, Password, optional Warehouse Code.
+/// Sign in – Email, Password and Warehouse Code (all required).
 ///
 ///   BlocProvider(create: (_) => LoginBloc(), child: const LoginScreen())
 class LoginScreen extends StatefulWidget {
@@ -57,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
     loginBloc.add(LoginSubmitEvent(
       email: emailController.text,
       password: passwordController.text,
-      warehouseCode: "WH0001",
+      warehouseCode: warehouseController.text,
     ));
   }
 
@@ -196,19 +196,15 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               AppSpacing.gapMd,
 
-              // Warehouse Code (optional, like the web)
-            /*  AppTextField(
+              // Warehouse Code – required: the app always bills from one store.
+              AppTextField(
                 controller: warehouseController,
                 label: 'Warehouse Code',
+                isRequired: true,
                 hint: 'e.g. STR-0001',
                 enabled: !loading,
                 prefix: const Icon(Icons.storefront_outlined, size: 20, color: COLORS.inputPrefixIcon),
-                validator: (_) => null,
-              ),*/
-              const SizedBox(height: 6),
-              const Text(
-                'Optional — leave blank for a back-office login covering all your assigned warehouses.',
-                style: TextStyle(fontSize: 12, color: COLORS.iconDefault, height: 1.35),
+                validator: (v) => (v ?? '').trim().isEmpty ? 'Warehouse code is required' : null,
               ),
               AppSpacing.gapSm,
 

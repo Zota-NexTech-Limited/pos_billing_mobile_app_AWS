@@ -14,7 +14,7 @@ class LoginSubmitEvent extends LoginEvent {
   final String email;
   final String password;
 
-  /// Optional – blank = back-office login covering all assigned warehouses.
+  /// Required – the store this session bills from.
   final String warehouseCode;
 
   const LoginSubmitEvent({required this.email, required this.password, required this.warehouseCode});
