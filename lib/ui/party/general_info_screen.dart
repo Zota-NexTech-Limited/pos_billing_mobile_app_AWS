@@ -165,7 +165,7 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
   /// Save / back
 
   void onSave() {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     final isValid = formKey.currentState?.validate() ?? false;
     if (!isValid || pincodeError != null) {
       AppToast.error(

@@ -147,7 +147,7 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
   }
 
   Future<void> confirm() async {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     final b = bill;
     if (b == null) {
       AppToast.error(context, 'Select the bill to return first');

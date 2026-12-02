@@ -103,7 +103,7 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
       };
 
   Future<void> search({bool more = false}) async {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       if (more) {
         loadingMore = true;

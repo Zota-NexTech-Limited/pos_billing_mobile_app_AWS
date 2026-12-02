@@ -110,7 +110,7 @@ class _InsuranceFormScreenState extends State<InsuranceFormScreen> {
   }
 
   Future<void> save() async {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     if (!(formKey.currentState?.validate() ?? false)) {
       AppToast.error(context, 'Please fix the highlighted fields', title: 'Check details');
       return;

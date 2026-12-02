@@ -74,7 +74,7 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
   }
 
   void setTarget(AltTarget t) {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() => target = t);
     load();
   }

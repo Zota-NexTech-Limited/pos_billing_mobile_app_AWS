@@ -161,7 +161,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
   /// Barcode (typed, handheld scanner + Enter, or camera)
 
   Future<void> scanBarcode() async {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     final code = await QRScannerScreen.scan(context);
     if (!mounted || code == null || code.trim().isEmpty) return;
     barcodeController.text = code.trim();
@@ -235,7 +235,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
           title: '${picked.displayName} is already on this bill');
       return;
     }
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       item = picked;
       itemDetail = null;
@@ -294,7 +294,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
   Future<void> addToBill() async {
     final it = item;
     if (it == null || adding) return;
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     if (qty <= 0) {
       AppToast.error(context, 'Enter a quantity');
       return;

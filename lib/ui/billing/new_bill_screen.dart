@@ -556,7 +556,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
 
   /// Collect → make sure the latest basket is saved (and priced) first.
   void collect() {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     final error = validateForPayment();
     if (error != null) {
       AppToast.error(context, error, title: 'Check the bill');

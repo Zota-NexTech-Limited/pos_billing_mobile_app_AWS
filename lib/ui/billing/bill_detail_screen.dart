@@ -5,7 +5,6 @@ import 'package:pos_billing/bloc/return_bill/return_bill_bloc/return_bill_bloc.d
 import 'package:pos_billing/components/animation_components/animated_entry.dart';
 import 'package:pos_billing/components/animation_components/slide_page_route.dart';
 import 'package:pos_billing/components/app_bars/app_header_bar.dart';
-import 'package:pos_billing/components/app_bars/header_action_button.dart';
 import 'package:pos_billing/components/billing/bill_bottom_bar.dart';
 import 'package:pos_billing/components/billing/bill_line_tiles.dart';
 import 'package:pos_billing/components/billing/bill_section_card.dart';
@@ -116,9 +115,6 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                 title: d?.sale.invoiceNumber.isNotEmpty == true ? d!.sale.invoiceNumber : 'Bill',
                 subtitle: d == null ? 'Loading…' : BillDateFormat.dateTime(d.sale.created),
                 onBack: close,
-                actions: [
-                  HeaderActionButton(icon: Icons.refresh_rounded, tooltip: 'Refresh', onTap: load),
-                ],
               ),
               Expanded(child: body()),
             ],
@@ -191,140 +187,136 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
     }
     final s = d.sale;
     final roundOff = d.roundOff;
-    return RefreshIndicator(
-      color: COLORS.primary,
-      onRefresh: () => Future.delayed(const Duration(milliseconds: 200), load),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
-        children: [
-          if (showPaidBanner) ...[
-            AnimatedEntry(
-              direction: AnimationDirection.top,
-              child: SuccessBanner(
-                title: 'Payment received',
-                message: 'Bill ${s.invoiceNumber} is complete.',
-                onClose: () => setState(() => showPaidBanner = false),
-              ),
-            ),
-            AppSpacing.gapSm,
-          ],
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
+      children: [
+        if (showPaidBanner) ...[
           AnimatedEntry(
-            duration: const Duration(milliseconds: 450),
-            child: HeroAmountCard(
-              title: s.displayCustomer,
-              subtitle: s.customerPhone.isNotEmpty && s.customerName.isNotEmpty ? s.customerPhone : 'Invoice ${s.invoiceNumber}',
-              caption: 'Bill amount',
-              amount: s.totalAmount,
-              icon: Icons.receipt_long_rounded,
-              badges: [
-                StatusPill.order(s.orderStatus, onDark: true),
-                if (s.orderStatus == BillOrderStatus.completed) StatusPill.payment(s.paymentStatus, onDark: true),
-                if (s.isReturned) StatusPill.returned(onDark: true),
+            direction: AnimationDirection.top,
+            child: SuccessBanner(
+              title: 'Payment received',
+              message: 'Bill ${s.invoiceNumber} is complete.',
+              onClose: () => setState(() => showPaidBanner = false),
+            ),
+          ),
+          AppSpacing.gapSm,
+        ],
+        AnimatedEntry(
+          duration: const Duration(milliseconds: 450),
+          child: HeroAmountCard(
+            title: s.displayCustomer,
+            subtitle: s.customerPhone.isNotEmpty && s.customerName.isNotEmpty ? s.customerPhone : 'Invoice ${s.invoiceNumber}',
+            caption: 'Bill amount',
+            amount: s.totalAmount,
+            icon: Icons.receipt_long_rounded,
+            badges: [
+              StatusPill.order(s.orderStatus, onDark: true),
+              if (s.orderStatus == BillOrderStatus.completed) StatusPill.payment(s.paymentStatus, onDark: true),
+              if (s.isReturned) StatusPill.returned(onDark: true),
+            ],
+          ),
+        ),
+        AppSpacing.gapSm,
+        AnimatedEntry(
+          delay: const Duration(milliseconds: 80),
+          duration: const Duration(milliseconds: 450),
+          child: BillSectionCard(
+            title: 'Details',
+            icon: Icons.info_outline_rounded,
+            child: Column(
+              children: [
+                InfoRow(icon: Icons.tag_rounded, label: 'Invoice no', value: s.invoiceNumber.isEmpty ? '—' : s.invoiceNumber),
+                InfoRow(icon: Icons.event_rounded, label: 'Billed on', value: BillDateFormat.dateTime(s.created)),
+                InfoRow(icon: Icons.person_outline_rounded, label: 'Customer', value: s.displayCustomer),
+                if (s.doctorName.isNotEmpty)
+                  InfoRow(icon: Icons.medical_services_outlined, label: 'Doctor', value: 'Dr. ${s.doctorName}'),
+                if (d.paymentSummary.isNotEmpty)
+                  InfoRow(icon: Icons.account_balance_wallet_outlined, label: 'Paid by', value: d.paymentSummary),
               ],
             ),
           ),
-          AppSpacing.gapSm,
-          AnimatedEntry(
-            delay: const Duration(milliseconds: 80),
-            duration: const Duration(milliseconds: 450),
-            child: BillSectionCard(
-              title: 'Details',
-              icon: Icons.info_outline_rounded,
-              child: Column(
-                children: [
-                  InfoRow(icon: Icons.tag_rounded, label: 'Invoice no', value: s.invoiceNumber.isEmpty ? '—' : s.invoiceNumber),
-                  InfoRow(icon: Icons.event_rounded, label: 'Billed on', value: BillDateFormat.dateTime(s.created)),
-                  InfoRow(icon: Icons.person_outline_rounded, label: 'Customer', value: s.displayCustomer),
-                  if (s.doctorName.isNotEmpty)
-                    InfoRow(icon: Icons.medical_services_outlined, label: 'Doctor', value: 'Dr. ${s.doctorName}'),
-                  if (d.paymentSummary.isNotEmpty)
-                    InfoRow(icon: Icons.account_balance_wallet_outlined, label: 'Paid by', value: d.paymentSummary),
-                ],
-              ),
-            ),
-          ),
-          AppSpacing.gapSm,
-          AnimatedEntry(
-            delay: const Duration(milliseconds: 160),
-            duration: const Duration(milliseconds: 450),
-            child: BillSectionCard(
-              title: 'Items',
-              subtitle: '${d.paidLines.length} ${d.paidLines.length == 1 ? 'item' : 'items'}',
-              icon: Icons.shopping_basket_rounded,
-              child: Column(
-                children: [
-                  for (int i = 0; i < d.lines.length; i++) ...[
-                    if (i > 0) const Divider(height: 1, color: COLORS.divider),
-                    InkWell(
-                      onTap: () => LineDetailsSheet.showSaleLine(context, d.lines[i]),
-                      child: SaleLineTile(line: d.lines[i], index: i),
-                    ),
-                  ],
-                  if (d.lines.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(AppSpacing.md),
-                      child: Text('No items on this bill', style: TextStyle(color: COLORS.iconDefault)),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          AppSpacing.gapSm,
-          AnimatedEntry(
-            delay: const Duration(milliseconds: 240),
-            duration: const Duration(milliseconds: 450),
-            child: BillSectionCard(
-              title: 'Bill summary',
-              icon: Icons.summarize_rounded,
-              child: Column(
-                children: [
-                  SummaryRow(label: 'Items total', value: Money.format(d.grossTotal)),
-                  if (d.lineDiscountTotal > 0)
-                    SummaryRow(label: 'Item discounts', value: '− ${Money.format(d.lineDiscountTotal)}', valueColor: COLORS.success),
-                  if (s.schemeDiscountAmount > 0)
-                    SummaryRow(label: 'Scheme discount', value: '− ${Money.format(s.schemeDiscountAmount)}', valueColor: COLORS.success),
-                  if (d.invoiceDiscount > 0)
-                    SummaryRow(label: 'Invoice discount', value: '− ${Money.format(d.invoiceDiscount)}', valueColor: COLORS.success),
-                  SummaryRow(label: 'Taxable value', value: Money.format(d.taxableTotal)),
-                  SummaryRow(label: 'CGST', value: Money.format(d.cgstTotal)),
-                  SummaryRow(label: 'SGST', value: Money.format(d.sgstTotal)),
-                  if (roundOff != 0 && roundOff.abs() < 1)
-                    SummaryRow(label: 'Round off', value: '${roundOff > 0 ? '+' : '−'} ${Money.format(roundOff.abs())}'),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-                    child: Divider(height: 1, color: COLORS.divider),
+        ),
+        AppSpacing.gapSm,
+        AnimatedEntry(
+          delay: const Duration(milliseconds: 160),
+          duration: const Duration(milliseconds: 450),
+          child: BillSectionCard(
+            title: 'Items',
+            subtitle: '${d.paidLines.length} ${d.paidLines.length == 1 ? 'item' : 'items'}',
+            icon: Icons.shopping_basket_rounded,
+            child: Column(
+              children: [
+                for (int i = 0; i < d.lines.length; i++) ...[
+                  if (i > 0) const Divider(height: 1, color: COLORS.divider),
+                  InkWell(
+                    onTap: () => LineDetailsSheet.showSaleLine(context, d.lines[i]),
+                    child: SaleLineTile(line: d.lines[i], index: i),
                   ),
-                  SummaryRow(label: 'Grand total', value: Money.format(s.totalAmount), emphasis: true, valueColor: COLORS.primary),
+                ],
+                if (d.lines.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(AppSpacing.md),
+                    child: Text('No items on this bill', style: TextStyle(color: COLORS.iconDefault)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        AppSpacing.gapSm,
+        AnimatedEntry(
+          delay: const Duration(milliseconds: 240),
+          duration: const Duration(milliseconds: 450),
+          child: BillSectionCard(
+            title: 'Bill summary',
+            icon: Icons.summarize_rounded,
+            child: Column(
+              children: [
+                SummaryRow(label: 'Items total', value: Money.format(d.grossTotal)),
+                if (d.lineDiscountTotal > 0)
+                  SummaryRow(label: 'Item discounts', value: '− ${Money.format(d.lineDiscountTotal)}', valueColor: COLORS.success),
+                if (s.schemeDiscountAmount > 0)
+                  SummaryRow(label: 'Scheme discount', value: '− ${Money.format(s.schemeDiscountAmount)}', valueColor: COLORS.success),
+                if (d.invoiceDiscount > 0)
+                  SummaryRow(label: 'Invoice discount', value: '− ${Money.format(d.invoiceDiscount)}', valueColor: COLORS.success),
+                SummaryRow(label: 'Taxable value', value: Money.format(d.taxableTotal)),
+                SummaryRow(label: 'CGST', value: Money.format(d.cgstTotal)),
+                SummaryRow(label: 'SGST', value: Money.format(d.sgstTotal)),
+                if (roundOff != 0 && roundOff.abs() < 1)
+                  SummaryRow(label: 'Round off', value: '${roundOff > 0 ? '+' : '−'} ${Money.format(roundOff.abs())}'),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+                  child: Divider(height: 1, color: COLORS.divider),
+                ),
+                SummaryRow(label: 'Grand total', value: Money.format(s.totalAmount), emphasis: true, valueColor: COLORS.primary),
+              ],
+            ),
+          ),
+        ),
+        if (d.payments.isNotEmpty) ...[
+          AppSpacing.gapSm,
+          AnimatedEntry(
+            delay: const Duration(milliseconds: 320),
+            duration: const Duration(milliseconds: 450),
+            child: BillSectionCard(
+              title: 'Payments',
+              icon: Icons.payments_rounded,
+              child: Column(
+                children: [
+                  for (final p in d.payments) SummaryRow(label: p.label, value: Money.format(p.amount)),
                 ],
               ),
             ),
           ),
-          if (d.payments.isNotEmpty) ...[
-            AppSpacing.gapSm,
-            AnimatedEntry(
-              delay: const Duration(milliseconds: 320),
-              duration: const Duration(milliseconds: 450),
-              child: BillSectionCard(
-                title: 'Payments',
-                icon: Icons.payments_rounded,
-                child: Column(
-                  children: [
-                    for (final p in d.payments) SummaryRow(label: p.label, value: Money.format(p.amount)),
-                  ],
-                ),
-              ),
-            ),
-          ],
-          if (s.remarks.isNotEmpty) ...[
-            AppSpacing.gapSm,
-            BillSectionCard(
-              title: 'Remarks',
-              icon: Icons.notes_rounded,
-              child: Text(s.remarks, style: const TextStyle(fontSize: 13.5, color: COLORS.textPrimary, height: 1.4)),
-            ),
-          ],
         ],
-      ),
+        if (s.remarks.isNotEmpty) ...[
+          AppSpacing.gapSm,
+          BillSectionCard(
+            title: 'Remarks',
+            icon: Icons.notes_rounded,
+            child: Text(s.remarks, style: const TextStyle(fontSize: 13.5, color: COLORS.textPrimary, height: 1.4)),
+          ),
+        ],
+      ],
     );
   }
 }
