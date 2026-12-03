@@ -6,6 +6,7 @@ import 'package:pos_billing/dao/warehouse_dao.dart';
 import 'package:pos_billing/helper/app_session.dart';
 import 'package:pos_billing/helper/invoice/invoice_html_builder.dart';
 import 'package:pos_billing/models/billing/pos_sale_model.dart';
+import 'package:pos_billing/models/return_bill/credit_note_model.dart';
 import 'package:pos_billing/repository/billing_repository.dart';
 
 /// Builds the printable tax invoice HTML for a saved bill.
@@ -34,19 +35,40 @@ class InvoicePrintRepository {
   InvoiceShop? _shop;
   String? _shopWarehouseId;
 
-  Future<String> buildHtml(SaleDetailModel detail) async {
+  /// Tax invoice for a sale.
+  Future<String> buildHtml(SaleDetailModel detail) => _build(
+    InvoiceDocument.sale(detail),
+    partyId: detail.sale.customerPartyId,
+    name: detail.sale.customerName,
+    phone: detail.sale.customerPhone,
+  );
+
+  /// Credit note for a return bill – same template.
+  Future<String> buildReturnHtml(CreditNoteDetailModel detail) => _build(
+    InvoiceDocument.creditNote(detail),
+    partyId: detail.note.customerPartyId,
+    name: detail.note.customerName,
+    phone: detail.note.customerPhone,
+  );
+
+  Future<String> _build(
+    InvoiceDocument doc, {
+    required String partyId,
+    required String name,
+    required String phone,
+  }) async {
     final results = await Future.wait<Object>([
       _loadTemplate(),
       _loadLogo(),
       _loadShop(),
-      _loadCustomer(detail.sale),
+      _loadCustomer(partyId, name, phone),
     ]);
     return InvoiceHtmlBuilder.build(
       template: results[0] as String,
       logoSrc: results[1] as String,
       shop: results[2] as InvoiceShop,
       customer: results[3] as InvoiceCustomer,
-      detail: detail,
+      doc: doc,
       terms: terms,
     );
   }
@@ -105,10 +127,11 @@ class InvoicePrintRepository {
     }
   }
 
-  Future<InvoiceCustomer> _loadCustomer(PosSaleModel sale) async {
-    final id = sale.customerPartyId;
-    var name = sale.customerName;
-    var mobile = sale.customerPhone;
+  Future<InvoiceCustomer> _loadCustomer(
+    String id,
+    String name,
+    String mobile,
+  ) async {
     var address = '';
     if (id.isEmpty) return InvoiceCustomer(name: name, mobile: mobile);
 

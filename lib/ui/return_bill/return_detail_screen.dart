@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos_billing/bloc/return_bill/return_bill_bloc/return_bill_bloc.dart';
 import 'package:pos_billing/components/animation_components/animated_entry.dart';
+import 'package:pos_billing/components/animation_components/slide_page_route.dart';
 import 'package:pos_billing/components/app_bars/app_header_bar.dart';
+import 'package:pos_billing/components/app_bars/header_action_button.dart';
 import 'package:pos_billing/components/billing/bill_bottom_bar.dart';
 import 'package:pos_billing/components/billing/bill_line_tiles.dart';
 import 'package:pos_billing/components/billing/bill_section_card.dart';
@@ -16,6 +18,8 @@ import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/billing_calc.dart';
 import 'package:pos_billing/helper/colors.dart';
 import 'package:pos_billing/models/return_bill/credit_note_model.dart';
+import 'package:pos_billing/repository/invoice_print_repository.dart';
+import 'package:pos_billing/ui/billing/invoice_print_preview_screen.dart';
 
 /// One return bill (GET /pos/credit-notes/:id) with Void.
 ///
@@ -36,6 +40,7 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
   String? errorMessage;
   bool voiding = false;
   bool changed = false;
+  bool preparingPrint = false;
 
   @override
   void initState() {
@@ -94,6 +99,38 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
     if (ok && mounted) returnBillBloc.add(VoidReturnBillEvent(id: note.id));
   }
 
+  /// Fill the invoice template as a credit note and open the print preview.
+  Future<void> printReturn() async {
+    final d = detail;
+    if (d == null || preparingPrint) return;
+    setState(() => preparingPrint = true);
+    try {
+      final html = await InvoicePrintRepository.instance.buildReturnHtml(d);
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        SlidePageRoute(
+          page: InvoicePrintPreviewScreen(
+            html: html,
+            documentName: d.note.pcnNumber.isNotEmpty
+                ? d.note.pcnNumber
+                : 'Credit Note',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        AppToast.error(
+          context,
+          'Please try again.',
+          title: "Couldn't prepare the credit note",
+        );
+      }
+    } finally {
+      if (mounted) setState(() => preparingPrint = false);
+    }
+  }
+
   void close() => Navigator.pop(context, changed);
 
   @override
@@ -118,6 +155,26 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
                     ? 'Loading…'
                     : BillDateFormat.dateTime(d.note.created),
                 onBack: close,
+                actions: [
+                  if (d != null && !d.note.isVoided)
+                    preparingPrint
+                        ? const Padding(
+                            padding: EdgeInsets.all(10),
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.iconOnPrimary,
+                              ),
+                            ),
+                          )
+                        : HeaderActionButton(
+                            icon: Icons.print_outlined,
+                            tooltip: 'Print credit note',
+                            onTap: printReturn,
+                          ),
+                ],
               ),
               Expanded(child: body()),
             ],

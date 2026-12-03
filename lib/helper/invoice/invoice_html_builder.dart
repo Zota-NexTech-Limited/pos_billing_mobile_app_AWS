@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:pos_billing/helper/billing_calc.dart';
 import 'package:pos_billing/helper/invoice/amount_in_words.dart';
 import 'package:pos_billing/models/billing/pos_sale_model.dart';
+import 'package:pos_billing/models/return_bill/credit_note_model.dart';
 
 /// Shop / seller details printed on the invoice (from GET /warehouse/:id).
 class InvoiceShop {
@@ -39,6 +40,67 @@ class InvoiceCustomer {
   });
 }
 
+/// What is being printed – a sale (tax invoice) or a return (credit note).
+/// Both use the same template; only the header labels and the total label change.
+class InvoiceDocument {
+  final String title; // "TAX INVOICE" / "CREDIT NOTE"
+  final String numberLabel; // "Invoice No." / "Credit Note No."
+  final String number;
+  final DateTime? date;
+  final String paymentMode;
+  final List<PosSaleLineModel> lines;
+  final String remarks;
+  final double netAmount;
+  final String netLabel; // "Net Payable" / "Net Refund"
+  final String referenceLabel; // extra header row, e.g. "Against Inv."
+  final String referenceValue;
+
+  const InvoiceDocument({
+    required this.title,
+    required this.numberLabel,
+    required this.number,
+    required this.date,
+    required this.paymentMode,
+    required this.lines,
+    required this.remarks,
+    required this.netAmount,
+    required this.netLabel,
+    this.referenceLabel = '',
+    this.referenceValue = '',
+  });
+
+  /// A sale → tax invoice.
+  factory InvoiceDocument.sale(SaleDetailModel d) => InvoiceDocument(
+    title: 'TAX INVOICE',
+    numberLabel: 'Invoice No.',
+    number: d.sale.invoiceNumber,
+    date: d.sale.created,
+    paymentMode: d.paymentSummary,
+    lines: [...d.paidLines, ...d.freeLines],
+    remarks: d.sale.remarks,
+    netAmount: d.sale.totalAmount,
+    netLabel: 'Net Payable',
+  );
+
+  /// A return bill → credit note, same layout.
+  factory InvoiceDocument.creditNote(CreditNoteDetailModel d) => InvoiceDocument(
+    title: 'CREDIT NOTE',
+    numberLabel: 'Credit Note No.',
+    number: d.note.pcnNumber,
+    date: d.note.created,
+    paymentMode: d.refunds.map((r) => r.label).join(' + '),
+    lines: d.lines,
+    remarks: [
+      if (d.note.reason.trim().isNotEmpty) 'Reason: ${d.note.reason.trim()}',
+      d.note.remarks.trim(),
+    ].where((r) => r.isNotEmpty).join(' · '),
+    netAmount: d.note.totalAmount,
+    netLabel: 'Net Refund',
+    referenceLabel: 'Against Inv.',
+    referenceValue: d.note.billInvoice,
+  );
+}
+
 /// Fills `assets/billing_invoice_templet/pos_tax_invoice.html` with one bill.
 ///
 /// Every value is HTML-escaped. The row between ITEM_ROW_START / ITEM_ROW_END is repeated
@@ -56,14 +118,31 @@ class InvoiceHtmlBuilder {
 
   static String build({
     required String template,
-    required SaleDetailModel detail,
+    required InvoiceDocument doc,
     required InvoiceShop shop,
     required InvoiceCustomer customer,
     required String logoSrc,
     String terms = '',
   }) {
-    final sale = detail.sale;
     var html = template;
+
+    // ---------- labels (sale vs return) ----------
+    html = html.replaceFirst(
+      _loose('<div class="doc-title">TAX INVOICE</div>'),
+      '<div class="doc-title">${_esc.convert(doc.title)}</div>',
+    );
+    final numberRow = _loose(
+      '<tr><td class="k">Invoice No.</td><td class="c">:</td><td>{{invoice_no}}</td></tr>',
+    );
+    html = html.replaceFirst(
+      numberRow,
+      '<tr><td class="k">${_esc.convert(doc.numberLabel)}</td><td class="c">:</td><td>{{invoice_no}}</td></tr>'
+      '${doc.referenceValue.isEmpty ? '' : '<tr><td class="k">${_esc.convert(doc.referenceLabel)}</td><td class="c">:</td><td>${_esc.convert(doc.referenceValue)}</td></tr>'}',
+    );
+    html = html.replaceFirst(
+      _loose('Net Payable (&#8377;)'),
+      '${_esc.convert(doc.netLabel)} (&#8377;)',
+    );
 
     // ---------- optional lines (removed when empty) ----------
     html = _keepIf(
@@ -120,11 +199,11 @@ class InvoiceHtmlBuilder {
     html = _keepIf(
       html,
       '<p class="words-h">Remarks</p>\n<p class="words-p">{{remarks}}</p>',
-      sale.remarks.trim().isNotEmpty,
+      doc.remarks.trim().isNotEmpty,
     );
 
     // ---------- item rows ----------
-    final lines = [...detail.paidLines, ...detail.freeLines];
+    final lines = doc.lines;
     double taxable = 0, cgst = 0, sgst = 0, igst = 0;
     final rows = StringBuffer();
     final start = html.indexOf(_rowStart);
@@ -193,11 +272,11 @@ class InvoiceHtmlBuilder {
       'shop_pan': shop.pan,
       'shop_state': shop.state,
       'shop_state_code': shop.stateCode,
-      'invoice_no': sale.invoiceNumber,
-      'invoice_date': sale.created == null
+      'invoice_no': doc.number,
+      'invoice_date': doc.date == null
           ? ''
-          : _invoiceDate.format(sale.created!.toLocal()),
-      'payment_mode': detail.paymentSummary,
+          : _invoiceDate.format(doc.date!.toLocal()),
+      'payment_mode': doc.paymentMode,
       'customer_name': customer.name.isNotEmpty
           ? customer.name
           : 'Walk-in Customer',
@@ -208,14 +287,14 @@ class InvoiceHtmlBuilder {
       'seller_phone': shop.phone,
       'seller_gstin': shop.gstin,
       'seller_pan': shop.pan,
-      'amount_in_words': AmountInWords.rupees(sale.totalAmount),
+      'amount_in_words': AmountInWords.rupees(doc.netAmount),
       'terms': terms,
-      'remarks': sale.remarks,
+      'remarks': doc.remarks,
       'taxable_amount': _money.format(BillingCalc.round2(taxable)),
       'total_cgst': _money.format(BillingCalc.round2(cgst)),
       'total_sgst': _money.format(BillingCalc.round2(sgst)),
       'total_igst': _money.format(BillingCalc.round2(igst)),
-      'net_payable': _money.format(sale.totalAmount),
+      'net_payable': _money.format(doc.netAmount),
     });
 
     // any placeholder the template has that we don't know → blank
