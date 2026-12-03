@@ -4,7 +4,8 @@
 
 import 'dart:convert';
 
-WarehouseModel warehouseModelFromJson(String str) => WarehouseModel.fromJson(json.decode(str));
+WarehouseModel warehouseModelFromJson(String str) =>
+    WarehouseModel.fromJson(json.decode(str));
 
 String warehouseModelToJson(WarehouseModel data) => json.encode(data.toJson());
 
@@ -56,52 +57,60 @@ class WarehouseModel {
   });
 
   factory WarehouseModel.fromJson(Map<String, dynamic> json) => WarehouseModel(
-        id: json["id"] == null ? "" : json["id"].toString(),
-        created: json["created"] == null ? null : DateTime.tryParse(json["created"].toString()),
-        updated: json["updated"] == null ? null : DateTime.tryParse(json["updated"].toString()),
-        warehouseCode: json["warehouse_code"] == null ? "" : json["warehouse_code"].toString(),
-        warehouseName: json["warehouse_name"] == null ? "" : json["warehouse_name"].toString(),
-        warehouseType: json["warehouse_type"]?.toString(),
-        storeType: json["store_type"]?.toString(),
-        ownerPartyId: json["owner_party_id"]?.toString(),
-        address: json["address"]?.toString(),
-        city: json["city"]?.toString(),
-        area: json["area"]?.toString(),
-        district: json["district"]?.toString(),
-        state: json["state"]?.toString(),
-        region: json["region"]?.toString(),
-        country: json["country"]?.toString(),
-        pincode: json["pincode"]?.toString(),
-        phonePrimary: json["phone_primary"]?.toString(),
-        phoneSecondary: json["phone_secondary"]?.toString(),
-        taxCode: json["tax_code"]?.toString(),
-        pan: json["pan"]?.toString(),
-        isActive: json["is_active"] ?? true,
-      );
+    id: json["id"] == null ? "" : json["id"].toString(),
+    created: json["created"] == null
+        ? null
+        : DateTime.tryParse(json["created"].toString()),
+    updated: json["updated"] == null
+        ? null
+        : DateTime.tryParse(json["updated"].toString()),
+    warehouseCode: json["warehouse_code"] == null
+        ? ""
+        : json["warehouse_code"].toString(),
+    warehouseName: json["warehouse_name"] == null
+        ? ""
+        : json["warehouse_name"].toString(),
+    warehouseType: json["warehouse_type"]?.toString(),
+    storeType: json["store_type"]?.toString(),
+    ownerPartyId: json["owner_party_id"]?.toString(),
+    address: json["address"]?.toString(),
+    city: json["city"]?.toString(),
+    area: json["area"]?.toString(),
+    district: json["district"]?.toString(),
+    state: json["state"]?.toString(),
+    region: json["region"]?.toString(),
+    country: json["country"]?.toString(),
+    pincode: json["pincode"]?.toString(),
+    phonePrimary: json["phone_primary"]?.toString(),
+    phoneSecondary: json["phone_secondary"]?.toString(),
+    taxCode: json["tax_code"]?.toString(),
+    pan: json["pan"]?.toString(),
+    isActive: json["is_active"] ?? true,
+  );
 
   Map<String, dynamic> toJson() => {
-        "id": id,
-        "created": created?.toIso8601String(),
-        "updated": updated?.toIso8601String(),
-        "warehouse_code": warehouseCode,
-        "warehouse_name": warehouseName,
-        "warehouse_type": warehouseType,
-        "store_type": storeType,
-        "owner_party_id": ownerPartyId,
-        "address": address,
-        "city": city,
-        "area": area,
-        "district": district,
-        "state": state,
-        "region": region,
-        "country": country,
-        "pincode": pincode,
-        "phone_primary": phonePrimary,
-        "phone_secondary": phoneSecondary,
-        "tax_code": taxCode,
-        "pan": pan,
-        "is_active": isActive,
-      };
+    "id": id,
+    "created": created?.toIso8601String(),
+    "updated": updated?.toIso8601String(),
+    "warehouse_code": warehouseCode,
+    "warehouse_name": warehouseName,
+    "warehouse_type": warehouseType,
+    "store_type": storeType,
+    "owner_party_id": ownerPartyId,
+    "address": address,
+    "city": city,
+    "area": area,
+    "district": district,
+    "state": state,
+    "region": region,
+    "country": country,
+    "pincode": pincode,
+    "phone_primary": phonePrimary,
+    "phone_secondary": phoneSecondary,
+    "tax_code": taxCode,
+    "pan": pan,
+    "is_active": isActive,
+  };
 
   ///****************************************************
   /// UI helpers
@@ -114,5 +123,6 @@ class WarehouseModel {
   }
 
   /// "SURAT, GUJARAT"
-  String get location => [city, state].where((e) => (e ?? '').isNotEmpty).join(', ');
+  String get location =>
+      [city, state].where((e) => (e ?? '').isNotEmpty).join(', ');
 }

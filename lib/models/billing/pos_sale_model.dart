@@ -6,18 +6,18 @@ enum BillPaymentStatus { paid, unpaid, partial }
 
 extension BillOrderStatusX on BillOrderStatus {
   String get label => switch (this) {
-        BillOrderStatus.completed => 'Completed',
-        BillOrderStatus.draft => 'Draft',
-        BillOrderStatus.cancelled => 'Cancelled',
-      };
+    BillOrderStatus.completed => 'Completed',
+    BillOrderStatus.draft => 'Draft',
+    BillOrderStatus.cancelled => 'Cancelled',
+  };
 }
 
 extension BillPaymentStatusX on BillPaymentStatus {
   String get label => switch (this) {
-        BillPaymentStatus.paid => 'Paid',
-        BillPaymentStatus.unpaid => 'Unpaid',
-        BillPaymentStatus.partial => 'Partial',
-      };
+    BillPaymentStatus.paid => 'Paid',
+    BillPaymentStatus.unpaid => 'Unpaid',
+    BillPaymentStatus.partial => 'Partial',
+  };
 }
 
 /// One POS sale (bill) header – a row of GET /pos/sales, or `data.sale` of GET /pos/sales/:id.
@@ -73,33 +73,38 @@ class PosSaleModel {
   });
 
   factory PosSaleModel.fromJson(Map<String, dynamic> json) => PosSaleModel(
-        id: json['id']?.toString() ?? '',
-        invoiceNumber: json['invoice_number']?.toString() ?? '',
-        customerPartyId: json['customer_party_id']?.toString() ?? '',
-        customerPhone: json['customer_phone']?.toString() ?? '',
-        warehouseId: json['warehouse_id']?.toString() ?? '',
-        priceListId: json['price_list_id']?.toString() ?? '',
-        doctorId: json['doctor_id']?.toString() ?? '',
-        doctorName: json['doctor_name']?.toString() ?? '',
-        prescriptionUrl: json['prescription_url']?.toString() ?? '',
-        status: json['status']?.toString() ?? '',
-        paymentStatusRaw: json['payment_status']?.toString() ?? '',
-        paymentMethod: json['payment_method']?.toString() ?? '',
-        remarks: json['remarks']?.toString() ?? '',
-        invoiceDiscountPercentage: BillingCalc.toDouble(json['invoice_discount_percentage']),
-        invoiceDiscountAmount: BillingCalc.toDouble(json['invoice_discount_amount']),
-        schemeDiscountAmount: BillingCalc.toDouble(json['scheme_discount_amount']),
-        totalAmount: BillingCalc.toDouble(json['total_amount']),
-        createdBy: json['created_by']?.toString() ?? '',
-        updatedBy: json['updated_by']?.toString() ?? '',
-        created: DateTime.tryParse(json['created']?.toString() ?? ''),
-        updated: DateTime.tryParse(json['updated']?.toString() ?? ''),
-      );
+    id: json['id']?.toString() ?? '',
+    invoiceNumber: json['invoice_number']?.toString() ?? '',
+    customerPartyId: json['customer_party_id']?.toString() ?? '',
+    customerPhone: json['customer_phone']?.toString() ?? '',
+    warehouseId: json['warehouse_id']?.toString() ?? '',
+    priceListId: json['price_list_id']?.toString() ?? '',
+    doctorId: json['doctor_id']?.toString() ?? '',
+    doctorName: json['doctor_name']?.toString() ?? '',
+    prescriptionUrl: json['prescription_url']?.toString() ?? '',
+    status: json['status']?.toString() ?? '',
+    paymentStatusRaw: json['payment_status']?.toString() ?? '',
+    paymentMethod: json['payment_method']?.toString() ?? '',
+    remarks: json['remarks']?.toString() ?? '',
+    invoiceDiscountPercentage: BillingCalc.toDouble(
+      json['invoice_discount_percentage'],
+    ),
+    invoiceDiscountAmount: BillingCalc.toDouble(
+      json['invoice_discount_amount'],
+    ),
+    schemeDiscountAmount: BillingCalc.toDouble(json['scheme_discount_amount']),
+    totalAmount: BillingCalc.toDouble(json['total_amount']),
+    createdBy: json['created_by']?.toString() ?? '',
+    updatedBy: json['updated_by']?.toString() ?? '',
+    created: DateTime.tryParse(json['created']?.toString() ?? ''),
+    updated: DateTime.tryParse(json['updated']?.toString() ?? ''),
+  );
 
   /// 'voided' is as dead as 'cancelled'.
   BillOrderStatus get orderStatus {
     final s = status.toLowerCase();
-    if (s.contains('cancel') || s.contains('void')) return BillOrderStatus.cancelled;
+    if (s.contains('cancel') || s.contains('void'))
+      return BillOrderStatus.cancelled;
     if (s.contains('draft')) return BillOrderStatus.draft;
     return BillOrderStatus.completed;
   }
@@ -109,16 +114,20 @@ class PosSaleModel {
     if (s.contains('partial')) return BillPaymentStatus.partial;
     if (s.contains('unpaid')) return BillPaymentStatus.unpaid;
     if (s.contains('paid')) return BillPaymentStatus.paid;
-    return orderStatus == BillOrderStatus.completed ? BillPaymentStatus.paid : BillPaymentStatus.unpaid;
+    return orderStatus == BillOrderStatus.completed
+        ? BillPaymentStatus.paid
+        : BillPaymentStatus.unpaid;
   }
 
   /// The backend moves a sale to returned / partially_returned once a credit note is posted.
   /// Only one return is allowed per bill.
   bool get isReturned => status == 'returned' || status == 'partially_returned';
 
-  bool get canBeReturned => orderStatus == BillOrderStatus.completed && !isReturned;
+  bool get canBeReturned =>
+      orderStatus == BillOrderStatus.completed && !isReturned;
 
-  bool get hasPrescription => doctorName.isNotEmpty || prescriptionUrl.isNotEmpty;
+  bool get hasPrescription =>
+      doctorName.isNotEmpty || prescriptionUrl.isNotEmpty;
 
   /// Customer name → phone → "Walk-in".
   String get displayCustomer {
@@ -199,7 +208,8 @@ class PosSaleLineModel {
     required this.raw,
   });
 
-  factory PosSaleLineModel.fromJson(Map<String, dynamic> json) => PosSaleLineModel(
+  factory PosSaleLineModel.fromJson(Map<String, dynamic> json) =>
+      PosSaleLineModel(
         id: json['id']?.toString() ?? '',
         itemId: json['item_id']?.toString() ?? '',
         batchId: json['batch_id']?.toString() ?? '',
@@ -229,13 +239,16 @@ class PosSaleLineModel {
 
   double get gross => BillingCalc.round2(unitPrice * quantity);
 
-  double get taxable => taxableAmount ?? BillingCalc.round2(totalAmount - taxAmount);
+  double get taxable =>
+      taxableAmount ?? BillingCalc.round2(totalAmount - taxAmount);
 
   double get cgst => cgstAmount ?? ((taxAmount * 100).round() ~/ 2) / 100;
 
   double get sgst => sgstAmount ?? BillingCalc.round2(taxAmount - cgst);
 
-  String get displayName => itemName.isNotEmpty ? itemName : (itemCode.isNotEmpty ? itemCode : 'Item');
+  String get displayName => itemName.isNotEmpty
+      ? itemName
+      : (itemCode.isNotEmpty ? itemCode : 'Item');
 }
 
 class SalePaymentModel {
@@ -244,12 +257,14 @@ class SalePaymentModel {
 
   const SalePaymentModel({required this.paymentMode, required this.amount});
 
-  factory SalePaymentModel.fromJson(Map<String, dynamic> json) => SalePaymentModel(
+  factory SalePaymentModel.fromJson(Map<String, dynamic> json) =>
+      SalePaymentModel(
         paymentMode: json['payment_mode']?.toString() ?? '',
         amount: BillingCalc.toDouble(json['amount']),
       );
 
-  String get label => paymentMode == 'loyalty_points' ? 'Loyalty Points' : paymentMode;
+  String get label =>
+      paymentMode == 'loyalty_points' ? 'Loyalty Points' : paymentMode;
 }
 
 /// GET /pos/sales/:id with every id resolved to a display name.
@@ -258,15 +273,22 @@ class SaleDetailModel {
   final List<PosSaleLineModel> lines;
   final List<SalePaymentModel> payments;
 
-  const SaleDetailModel({required this.sale, required this.lines, required this.payments});
+  const SaleDetailModel({
+    required this.sale,
+    required this.lines,
+    required this.payments,
+  });
 
-  List<PosSaleLineModel> get paidLines => lines.where((l) => !l.isFreeGoods).toList();
+  List<PosSaleLineModel> get paidLines =>
+      lines.where((l) => !l.isFreeGoods).toList();
 
-  List<PosSaleLineModel> get freeLines => lines.where((l) => l.isFreeGoods).toList();
+  List<PosSaleLineModel> get freeLines =>
+      lines.where((l) => l.isFreeGoods).toList();
 
   double get grossTotal => lines.fold(0.0, (s, l) => s + l.gross);
 
-  double get lineDiscountTotal => lines.fold(0.0, (s, l) => s + l.discountAmount);
+  double get lineDiscountTotal =>
+      lines.fold(0.0, (s, l) => s + l.discountAmount);
 
   double get linesTotal => lines.fold(0.0, (s, l) => s + l.totalAmount);
 
@@ -282,13 +304,19 @@ class SaleDetailModel {
   double get invoiceDiscount {
     if (sale.invoiceDiscountAmount > 0) return sale.invoiceDiscountAmount;
     if (sale.invoiceDiscountPercentage > 0) {
-      return BillingCalc.round2((linesTotal - sale.schemeDiscountAmount) * sale.invoiceDiscountPercentage / 100);
+      return BillingCalc.round2(
+        (linesTotal - sale.schemeDiscountAmount) *
+            sale.invoiceDiscountPercentage /
+            100,
+      );
     }
     return 0;
   }
 
-  double get roundOff =>
-      BillingCalc.round2(sale.totalAmount - (linesTotal - sale.schemeDiscountAmount - invoiceDiscount));
+  double get roundOff => BillingCalc.round2(
+    sale.totalAmount -
+        (linesTotal - sale.schemeDiscountAmount - invoiceDiscount),
+  );
 
   String get paymentSummary {
     if (payments.isNotEmpty) return payments.map((p) => p.label).join(' + ');

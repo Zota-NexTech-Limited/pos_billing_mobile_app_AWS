@@ -3,12 +3,16 @@ import 'package:pos_billing/models/common/dropdown_option.dart';
 /// Format rules + dropdown options for the party sections – same as the web Create Party page.
 class PartyRules {
   static final RegExp name = RegExp(r"^[A-Za-z][A-Za-z .'-]*$");
-  static const String nameMessage = "Name can contain only letters, spaces, and . ' -";
+  static const String nameMessage =
+      "Name can contain only letters, spaces, and . ' -";
   static final RegExp phone = RegExp(r'^[6-9]\d{9}$');
-  static const String phoneMessage = 'Enter a valid 10-digit mobile number starting with 6-9';
+  static const String phoneMessage =
+      'Enter a valid 10-digit mobile number starting with 6-9';
   static final RegExp email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
   static final RegExp pan = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$');
-  static final RegExp gstin = RegExp(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$');
+  static final RegExp gstin = RegExp(
+    r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$',
+  );
   static final RegExp ifsc = RegExp(r'^[A-Z]{4}0[A-Z0-9]{6}$');
   static final RegExp accountNumber = RegExp(r'^\d{9,18}$');
   static final RegExp fssai = RegExp(r'^[0-9]{14}$');
@@ -17,14 +21,29 @@ class PartyRules {
   static const String policyNumberMessage =
       'Policy number must be 5–30 characters: letters, digits, / or - (with at least one digit)';
 
-  static final RegExp uuid = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', caseSensitive: false);
+  static final RegExp uuid = RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+    caseSensitive: false,
+  );
 
   /// ID proof number format per ID proof type.
   static const Map<String, (String, String, int)> idProofRules = {
     'aadhar': (r'^[2-9][0-9]{11}$', '12-digit Aadhaar number', 12),
-    'pan': (r'^[A-Z]{5}[0-9]{4}[A-Z]$', '10-character PAN (e.g. ABCDE1234F)', 10),
-    'passport': (r'^[A-Z][0-9]{7}$', '8-character passport no. (e.g. A1234567)', 8),
-    'voter': (r'^[A-Z]{3}[0-9]{7}$', '10-character Voter ID (e.g. ABC1234567)', 10),
+    'pan': (
+      r'^[A-Z]{5}[0-9]{4}[A-Z]$',
+      '10-character PAN (e.g. ABCDE1234F)',
+      10,
+    ),
+    'passport': (
+      r'^[A-Z][0-9]{7}$',
+      '8-character passport no. (e.g. A1234567)',
+      8,
+    ),
+    'voter': (
+      r'^[A-Z]{3}[0-9]{7}$',
+      '10-character Voter ID (e.g. ABC1234567)',
+      10,
+    ),
   };
 
   /// "" / null → null (optional field left empty is valid).
@@ -42,7 +61,8 @@ class PartyRules {
 
   static String? phoneOptional(String? v) => check(v, phone, phoneMessage);
 
-  static String? emailOptional(String? v) => check(v, email, 'Enter a valid email address');
+  static String? emailOptional(String? v) =>
+      check(v, email, 'Enter a valid email address');
 
   /// Amount ≥ 0 (optional).
   static String? amountOptional(String? v, {double? max, String? maxMessage}) {
@@ -135,8 +155,18 @@ class PartyRules {
   }
 
   /// Options plus the saved value if it isn't one of them (so a dropdown never drops it).
-  static List<DropdownOption<String>> withSaved(List<DropdownOption<String>> options, String value, String fallbackLabel) {
+  static List<DropdownOption<String>> withSaved(
+    List<DropdownOption<String>> options,
+    String value,
+    String fallbackLabel,
+  ) {
     if (value.isEmpty || options.any((o) => o.value == value)) return options;
-    return [...options, DropdownOption(value: value, label: uuid.hasMatch(value) ? fallbackLabel : value)];
+    return [
+      ...options,
+      DropdownOption(
+        value: value,
+        label: uuid.hasMatch(value) ? fallbackLabel : value,
+      ),
+    ];
   }
 }

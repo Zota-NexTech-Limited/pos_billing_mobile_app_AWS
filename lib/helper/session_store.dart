@@ -13,7 +13,8 @@ class SessionStore {
   static AuthSessionModel? current;
 
   /// Fired when any API answers 401 (token expired / revoked) – the app goes back to login.
-  static final StreamController<void> _expired = StreamController<void>.broadcast();
+  static final StreamController<void> _expired =
+      StreamController<void>.broadcast();
   static Stream<void> get onExpired => _expired.stream;
   static void notifyExpired() {
     if (current != null) _expired.add(null);
@@ -34,7 +35,8 @@ class SessionStore {
   static Future<void> update(AuthSessionModel s) async {
     apply(s);
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.containsKey(_key)) await prefs.setString(_key, jsonEncode(s.toJson()));
+    if (prefs.containsKey(_key))
+      await prefs.setString(_key, jsonEncode(s.toJson()));
   }
 
   static Future<AuthSessionModel?> load() async {
@@ -42,7 +44,9 @@ class SessionStore {
     final raw = prefs.getString(_key);
     if (raw == null || raw.isEmpty) return null;
     try {
-      final s = AuthSessionModel.fromJson(Map<String, dynamic>.from(jsonDecode(raw) as Map));
+      final s = AuthSessionModel.fromJson(
+        Map<String, dynamic>.from(jsonDecode(raw) as Map),
+      );
       if (s.token.isEmpty) return null;
       apply(s);
       return s;

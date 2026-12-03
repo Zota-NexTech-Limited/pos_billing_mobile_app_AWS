@@ -25,7 +25,10 @@ class DoctorPickerSheet extends StatefulWidget {
   const DoctorPickerSheet({super.key, this.selectedId});
 
   static Future<DoctorPick?> show(BuildContext context, {String? selectedId}) {
-    return BillingSheet.show<DoctorPick>(context, builder: (_) => DoctorPickerSheet(selectedId: selectedId));
+    return BillingSheet.show<DoctorPick>(
+      context,
+      builder: (_) => DoctorPickerSheet(selectedId: selectedId),
+    );
   }
 
   @override
@@ -82,12 +85,16 @@ class _DoctorPickerSheetState extends State<DoctorPickerSheet> {
     if (!(formKey.currentState?.validate() ?? false) || saving) return;
     setState(() => saving = true);
     try {
-      final d = await repo.createDoctor(name: nameController.text.trim(), phone: phoneController.text.trim());
+      final d = await repo.createDoctor(
+        name: nameController.text.trim(),
+        phone: phoneController.text.trim(),
+      );
       if (!mounted) return;
       AppToast.success(context, 'Dr. ${d.name} added');
       Navigator.pop(context, DoctorPick(d));
     } on ApiException catch (e) {
-      if (mounted) AppToast.error(context, e.message, title: "Couldn't add doctor");
+      if (mounted)
+        AppToast.error(context, e.message, title: "Couldn't add doctor");
     } catch (_) {
       if (mounted) AppToast.error(context, 'Something went wrong');
     } finally {
@@ -105,10 +112,20 @@ class _DoctorPickerSheetState extends State<DoctorPickerSheet> {
       child: BillingSheet(
         title: adding ? 'New doctor' : 'Prescribing doctor',
         footer: adding
-            ? AppPrimaryButton(label: 'Save & select', icon: Icons.check_rounded, isLoading: saving, onPressed: save)
+            ? AppPrimaryButton(
+                label: 'Save & select',
+                icon: Icons.check_rounded,
+                isLoading: saving,
+                onPressed: save,
+              )
             : null,
         child: adding
-            ? AnimatedEntry(direction: AnimationDirection.right, duration: const Duration(milliseconds: 350), offset: 0.2, child: addForm())
+            ? AnimatedEntry(
+                direction: AnimationDirection.right,
+                duration: const Duration(milliseconds: 350),
+                offset: 0.2,
+                child: addForm(),
+              )
             : searchView(),
       ),
     );
@@ -134,15 +151,25 @@ class _DoctorPickerSheetState extends State<DoctorPickerSheet> {
         SizedBox(
           height: 3,
           child: searching
-              ? const LinearProgressIndicator(minHeight: 2, color: AppColors.primary, backgroundColor: Colors.transparent)
+              ? const LinearProgressIndicator(
+                  minHeight: 2,
+                  color: AppColors.primary,
+                  backgroundColor: Colors.transparent,
+                )
               : null,
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              AppSpacing.lg,
+            ),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
-              if (widget.selectedId != null && widget.selectedId!.isNotEmpty) ...[
+              if (widget.selectedId != null &&
+                  widget.selectedId!.isNotEmpty) ...[
                 _DoctorTile(
                   icon: Icons.close_rounded,
                   title: 'No doctor',
@@ -170,7 +197,11 @@ class _DoctorPickerSheetState extends State<DoctorPickerSheet> {
                   message: 'Type a name to find the prescribing doctor.',
                 )
               else if (!searching && results.isEmpty)
-                const SheetHint(icon: Icons.search_off_rounded, title: 'No doctor found', message: 'Add them as a new doctor.')
+                const SheetHint(
+                  icon: Icons.search_off_rounded,
+                  title: 'No doctor found',
+                  message: 'Add them as a new doctor.',
+                )
               else
                 for (final d in results) ...[
                   _DoctorTile(
@@ -191,7 +222,12 @@ class _DoctorPickerSheetState extends State<DoctorPickerSheet> {
 
   Widget addForm() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       child: Form(
         key: formKey,
         child: Column(
@@ -199,13 +235,28 @@ class _DoctorPickerSheetState extends State<DoctorPickerSheet> {
           children: [
             TextButton.icon(
               onPressed: saving ? null : () => setState(() => adding = false),
-              style: TextButton.styleFrom(foregroundColor: AppColors.primary, padding: EdgeInsets.zero),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                padding: EdgeInsets.zero,
+              ),
               icon: const Icon(Icons.arrow_back_rounded, size: 18),
-              label: const Text('Back to search', style: TextStyle(fontWeight: FontWeight.w700)),
+              label: const Text(
+                'Back to search',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
-            AppTextField(controller: nameController, label: 'Doctor Name', type: FieldType.name, isRequired: true),
+            AppTextField(
+              controller: nameController,
+              label: 'Doctor Name',
+              type: FieldType.name,
+              isRequired: true,
+            ),
             AppSpacing.gapMd,
-            AppTextField(controller: phoneController, label: 'Phone', type: FieldType.phone),
+            AppTextField(
+              controller: phoneController,
+              label: 'Phone',
+              type: FieldType.phone,
+            ),
           ],
         ),
       ),
@@ -233,7 +284,9 @@ class _DoctorTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected || highlight ? AppColors.accentLight : AppColors.cardBackground,
+      color: selected || highlight
+          ? AppColors.accentLight
+          : AppColors.cardBackground,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: InkWell(
         onTap: onTap,
@@ -242,7 +295,11 @@ class _DoctorTile extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: selected ? AppColors.primary : (highlight ? AppColors.secondary : AppColors.border)),
+            border: Border.all(
+              color: selected
+                  ? AppColors.primary
+                  : (highlight ? AppColors.secondary : AppColors.border),
+            ),
           ),
           child: Row(
             children: [
@@ -253,26 +310,48 @@ class _DoctorTile extends StatelessWidget {
                   color: highlight ? AppColors.primary : AppColors.navyLight,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, size: 19, color: highlight ? AppColors.iconOnPrimary : AppColors.primary),
+                child: Icon(
+                  icon,
+                  size: 19,
+                  color: highlight
+                      ? AppColors.iconOnPrimary
+                      : AppColors.primary,
+                ),
               ),
               AppSpacing.gapSm,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: highlight ? AppColors.accentDark : AppColors.textPrimary)),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: highlight
+                            ? AppColors.accentDark
+                            : AppColors.textPrimary,
+                      ),
+                    ),
                     if (subtitle.isNotEmpty)
-                      Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.iconDefault)),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.iconDefault,
+                        ),
+                      ),
                   ],
                 ),
               ),
-              if (selected) const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20),
+              if (selected)
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
             ],
           ),
         ),

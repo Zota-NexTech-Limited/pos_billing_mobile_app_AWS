@@ -6,11 +6,9 @@ sealed class GetWarehouseByCodeEvent extends Equatable {
   List<Object> get props => [];
 }
 
-
 ///********************************************************
 /// Get Warehouse By Code
 class FetchWarehouseByCodeEvent extends GetWarehouseByCodeEvent {
-
   final String warehouseCode;
 
   const FetchWarehouseByCodeEvent({required this.warehouseCode});

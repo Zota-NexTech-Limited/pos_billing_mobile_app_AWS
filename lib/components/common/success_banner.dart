@@ -8,12 +8,22 @@ class SuccessBanner extends StatelessWidget {
   final String? message;
   final VoidCallback? onClose;
 
-  const SuccessBanner({super.key, required this.title, this.message, this.onClose});
+  const SuccessBanner({
+    super.key,
+    required this.title,
+    this.message,
+    this.onClose,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.xxs, AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.xxs,
+        AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
         color: AppColors.success.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
@@ -21,16 +31,34 @@ class SuccessBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 24),
+          const Icon(
+            Icons.check_circle_rounded,
+            color: AppColors.success,
+            size: 24,
+          ),
           AppSpacing.gapSm,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.success)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.success,
+                  ),
+                ),
                 if (message != null) ...[
                   AppSpacing.gapXxs,
-                  Text(message!, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary, height: 1.35)),
+                  Text(
+                    message!,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.textPrimary,
+                      height: 1.35,
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -38,7 +66,11 @@ class SuccessBanner extends StatelessWidget {
           if (onClose != null)
             IconButton(
               onPressed: onClose,
-              icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.iconDefault),
+              icon: const Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: AppColors.iconDefault,
+              ),
             ),
         ],
       ),

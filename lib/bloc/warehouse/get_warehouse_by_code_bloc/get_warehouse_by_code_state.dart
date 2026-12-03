@@ -6,10 +6,7 @@ sealed class GetWarehouseByCodeState extends Equatable {
   List<Object> get props => [];
 }
 
-final class GetWarehouseByCodeInitial extends GetWarehouseByCodeState {
-
-}
-
+final class GetWarehouseByCodeInitial extends GetWarehouseByCodeState {}
 
 ///********************************************************
 /// Get Warehouse By Code
@@ -17,7 +14,6 @@ final class GetWarehouseByCodeInitial extends GetWarehouseByCodeState {
 /// responses for an older search text.
 
 class GetWarehouseByCodeLoadingState extends GetWarehouseByCodeState {
-
   final String warehouseCode;
 
   const GetWarehouseByCodeLoadingState({required this.warehouseCode});
@@ -27,22 +23,26 @@ class GetWarehouseByCodeLoadingState extends GetWarehouseByCodeState {
 }
 
 class GetWarehouseByCodeSuccessState extends GetWarehouseByCodeState {
-
   final String warehouseCode;
   final WarehouseModel warehouse;
 
-  const GetWarehouseByCodeSuccessState({required this.warehouseCode, required this.warehouse});
+  const GetWarehouseByCodeSuccessState({
+    required this.warehouseCode,
+    required this.warehouse,
+  });
 
   @override
   List<Object> get props => [warehouseCode, warehouse];
 }
 
 class GetWarehouseByCodeFailedState extends GetWarehouseByCodeState {
-
   final String warehouseCode;
   final String message;
 
-  const GetWarehouseByCodeFailedState({required this.warehouseCode, required this.message});
+  const GetWarehouseByCodeFailedState({
+    required this.warehouseCode,
+    required this.message,
+  });
 
   @override
   List<Object> get props => [warehouseCode, message];

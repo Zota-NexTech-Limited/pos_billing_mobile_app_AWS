@@ -17,14 +17,19 @@ class PartyFilterSheet extends StatefulWidget {
 
   const PartyFilterSheet({super.key, required this.initial});
 
-  static Future<PartyFilterSelection?> show(BuildContext context, PartyFilterSelection current) {
+  static Future<PartyFilterSelection?> show(
+    BuildContext context,
+    PartyFilterSelection current,
+  ) {
     return showModalBottomSheet<PartyFilterSelection>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: AppColors.cardBackground,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusXl)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusXl),
+        ),
       ),
       builder: (_) => PartyFilterSheet(initial: current),
     );
@@ -38,18 +43,30 @@ class _PartyFilterSheetState extends State<PartyFilterSheet> {
   late PartyFilterSelection selection = widget.initial;
 
   Future<void> pickFromDate() async {
-    final picked = await DatePickerHelper.pickFromDate(context, fromDate: selection.fromDate, toDate: selection.toDate);
-    if (picked != null) setState(() => selection = selection.copyWith(fromDate: picked));
+    final picked = await DatePickerHelper.pickFromDate(
+      context,
+      fromDate: selection.fromDate,
+      toDate: selection.toDate,
+    );
+    if (picked != null)
+      setState(() => selection = selection.copyWith(fromDate: picked));
   }
 
   Future<void> pickToDate() async {
-    final picked = await DatePickerHelper.pickToDate(context, fromDate: selection.fromDate, toDate: selection.toDate);
-    if (picked != null) setState(() => selection = selection.copyWith(toDate: picked));
+    final picked = await DatePickerHelper.pickToDate(
+      context,
+      fromDate: selection.fromDate,
+      toDate: selection.toDate,
+    );
+    if (picked != null)
+      setState(() => selection = selection.copyWith(toDate: picked));
   }
 
   void toggleStatus(CustomerStatusFilter s) {
     setState(() {
-      selection = selection.status == s ? selection.copyWith(clearStatus: true) : selection.copyWith(status: s);
+      selection = selection.status == s
+          ? selection.copyWith(clearStatus: true)
+          : selection.copyWith(status: s);
     });
   }
 
@@ -63,7 +80,12 @@ class _PartyFilterSheetState extends State<PartyFilterSheet> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +93,8 @@ class _PartyFilterSheetState extends State<PartyFilterSheet> {
             BottomSheetHeader(
               title: 'Filter by',
               actionLabel: selection.isEmpty ? null : 'Reset',
-              onAction: () => setState(() => selection = const PartyFilterSelection()),
+              onAction: () =>
+                  setState(() => selection = const PartyFilterSelection()),
             ),
             AppSpacing.gapSm,
             Flexible(
@@ -86,25 +109,34 @@ class _PartyFilterSheetState extends State<PartyFilterSheet> {
                       toDate: selection.toDate,
                       onFromTap: pickFromDate,
                       onToTap: pickToDate,
-                      onFromClear: () => setState(() => selection = selection.copyWith(clearFromDate: true)),
-                      onToClear: () => setState(() => selection = selection.copyWith(clearToDate: true)),
+                      onFromClear: () => setState(
+                        () =>
+                            selection = selection.copyWith(clearFromDate: true),
+                      ),
+                      onToClear: () => setState(
+                        () => selection = selection.copyWith(clearToDate: true),
+                      ),
                     ),
                     AppSpacing.gapLg,
                     const SectionTitle('Customer type'),
-                    ...CustomerStatusFilter.values.map((s) => SelectionTile(
-                          label: s.label,
-                          selected: selection.status == s,
-                          isRadio: true,
-                          onTap: () => toggleStatus(s),
-                        )),
+                    ...CustomerStatusFilter.values.map(
+                      (s) => SelectionTile(
+                        label: s.label,
+                        selected: selection.status == s,
+                        isRadio: true,
+                        onTap: () => toggleStatus(s),
+                      ),
+                    ),
                     AppSpacing.gapLg,
                     const SectionTitle('Business associations'),
-                    ...PartyFilterSelection.businessAssociationOptions.map((a) => SelectionTile(
-                          label: a,
-                          selected: selection.associations.contains(a),
-                          isRadio: false,
-                          onTap: () => toggleAssociation(a),
-                        )),
+                    ...PartyFilterSelection.businessAssociationOptions.map(
+                      (a) => SelectionTile(
+                        label: a,
+                        selected: selection.associations.contains(a),
+                        isRadio: false,
+                        onTap: () => toggleAssociation(a),
+                      ),
+                    ),
                   ],
                 ),
               ),

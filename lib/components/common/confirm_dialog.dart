@@ -50,10 +50,14 @@ class ConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isDestructive ? AppColors.error : AppColors.primary;
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd));
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+    );
     return Dialog(
       backgroundColor: AppColors.cardBackground,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
@@ -62,17 +66,32 @@ class ConfirmDialog extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.10), shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.10),
+                shape: BoxShape.circle,
+              ),
               child: Icon(icon, color: color, size: 28),
             ),
             AppSpacing.gapMd,
-            Text(title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
             AppSpacing.gapXs,
-            Text(message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13.5, color: AppColors.iconDefault, height: 1.4)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.iconDefault,
+                height: 1.4,
+              ),
+            ),
             AppSpacing.gapLg,
             Row(
               children: [
@@ -98,7 +117,10 @@ class ConfirmDialog extends StatelessWidget {
                     child: isDestructive
                         ? FilledButton(
                             onPressed: () => Navigator.pop(context, true),
-                            style: FilledButton.styleFrom(backgroundColor: color, shape: shape),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: color,
+                              shape: shape,
+                            ),
                             child: Text(confirmLabel),
                           )
                         : AppPrimaryButton(

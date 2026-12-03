@@ -64,36 +64,36 @@ class BillRow {
 
   /// Resume a saved draft line.
   factory BillRow.fromSaleLine(PosSaleLineModel l) => BillRow(
-        itemId: l.itemId,
-        itemCode: l.itemCode,
-        itemName: l.itemName,
-        genericName: l.genericName,
-        batchId: l.batchId,
-        batchNumber: l.batchNumber,
-        expiryDate: l.expiryDate,
-        locationId: l.locationId,
-        locationPath: l.locationPath,
-        uomGroupLineId: l.uomGroupLineId,
-        uomName: l.uomName,
-        hsnCode: l.hsnCode,
-        mfgName: l.manufacturerName,
-        schedule: l.itemSchedule,
-        availQty: null,
-        qty: l.quantity,
-        freeQty: l.freeQuantity,
-        price: l.unitPrice,
-        mrp: l.mrp,
-        discountPercentage: l.discountPercentage,
-        gstPercentage: l.gstPercentage,
-        priced: true,
-      );
+    itemId: l.itemId,
+    itemCode: l.itemCode,
+    itemName: l.itemName,
+    genericName: l.genericName,
+    batchId: l.batchId,
+    batchNumber: l.batchNumber,
+    expiryDate: l.expiryDate,
+    locationId: l.locationId,
+    locationPath: l.locationPath,
+    uomGroupLineId: l.uomGroupLineId,
+    uomName: l.uomName,
+    hsnCode: l.hsnCode,
+    mfgName: l.manufacturerName,
+    schedule: l.itemSchedule,
+    availQty: null,
+    qty: l.quantity,
+    freeQty: l.freeQuantity,
+    price: l.unitPrice,
+    mrp: l.mrp,
+    discountPercentage: l.discountPercentage,
+    gstPercentage: l.gstPercentage,
+    priced: true,
+  );
 
   LineAmounts get amounts => BillingCalc.lineAmounts(
-        qty: qty,
-        price: price,
-        discountPercentage: discountPercentage,
-        gstPercentage: gstPercentage,
-      );
+    qty: qty,
+    price: price,
+    discountPercentage: discountPercentage,
+    gstPercentage: gstPercentage,
+  );
 
   String get displayName => itemName.isNotEmpty ? itemName : itemCode;
 
@@ -103,7 +103,8 @@ class BillRow {
   }
 
   /// Same key the web app matches server lines with.
-  bool matches(PosSaleLineModel l) => l.itemId == itemId && l.batchId == batchId && l.locationId == locationId;
+  bool matches(PosSaleLineModel l) =>
+      l.itemId == itemId && l.batchId == batchId && l.locationId == locationId;
 
   /// POST /pos/sales/:id/save and PATCH /pos/sales/:id line shape.
   ///
@@ -144,32 +145,31 @@ class BillRow {
     required String locationPath,
     required double mrp,
     required double? availQty,
-  }) =>
-      BillRow(
-        uid: uid,
-        itemId: itemId,
-        itemCode: itemCode,
-        itemName: itemName,
-        genericName: genericName,
-        batchId: batchId,
-        batchNumber: batchNumber,
-        expiryDate: expiryDate,
-        locationId: locationId,
-        locationPath: locationPath,
-        uomGroupLineId: uomGroupLineId,
-        uomName: uomName,
-        hsnCode: hsnCode,
-        mfgName: mfgName,
-        schedule: schedule,
-        availQty: availQty,
-        qty: qty,
-        freeQty: freeQty,
-        price: price,
-        mrp: mrp > 0 ? mrp : this.mrp,
-        discountPercentage: discountPercentage,
-        gstPercentage: gstPercentage,
-        priced: false,
-      );
+  }) => BillRow(
+    uid: uid,
+    itemId: itemId,
+    itemCode: itemCode,
+    itemName: itemName,
+    genericName: genericName,
+    batchId: batchId,
+    batchNumber: batchNumber,
+    expiryDate: expiryDate,
+    locationId: locationId,
+    locationPath: locationPath,
+    uomGroupLineId: uomGroupLineId,
+    uomName: uomName,
+    hsnCode: hsnCode,
+    mfgName: mfgName,
+    schedule: schedule,
+    availQty: availQty,
+    qty: qty,
+    freeQty: freeQty,
+    price: price,
+    mrp: mrp > 0 ? mrp : this.mrp,
+    discountPercentage: discountPercentage,
+    gstPercentage: gstPercentage,
+    priced: false,
+  );
 }
 
 /// How the invoice discount was typed in.
@@ -212,7 +212,11 @@ class BillTotals {
   });
 
   /// Header Discount always becomes a % – typed in ₹ it's re-expressed as a share of the lines.
-  static double headerPercent(double linesTotal, double value, DiscountUnit unit) {
+  static double headerPercent(
+    double linesTotal,
+    double value,
+    DiscountUnit unit,
+  ) {
     if (unit == DiscountUnit.percent) return value;
     return linesTotal > 0 ? BillingCalc.round2(value / linesTotal * 100) : 0.0;
   }
@@ -250,7 +254,11 @@ class BillTotals {
       tax += a.tax;
     }
 
-    final invDisc = BillingCalc.round2(invoiceUnit == DiscountUnit.percent ? after * invoiceValue / 100 : invoiceValue);
+    final invDisc = BillingCalc.round2(
+      invoiceUnit == DiscountUnit.percent
+          ? after * invoiceValue / 100
+          : invoiceValue,
+    );
     final preRound = (after - invDisc) < 0 ? 0.0 : after - invDisc;
     final grand = preRound.roundToDouble();
     return BillTotals(
@@ -278,20 +286,20 @@ enum PaymentMode { cash, card, upi, credit }
 extension PaymentModeX on PaymentMode {
   /// Value sent as payment_mode.
   String get apiValue => switch (this) {
-        PaymentMode.cash => 'Cash',
-        PaymentMode.card => 'Card',
-        PaymentMode.upi => 'UPI',
-        PaymentMode.credit => 'Credit',
-      };
+    PaymentMode.cash => 'Cash',
+    PaymentMode.card => 'Card',
+    PaymentMode.upi => 'UPI',
+    PaymentMode.credit => 'Credit',
+  };
 
   String get label => apiValue;
 
   IconData get icon => switch (this) {
-        PaymentMode.cash => Icons.payments_rounded,
-        PaymentMode.card => Icons.credit_card_rounded,
-        PaymentMode.upi => Icons.qr_code_2_rounded,
-        PaymentMode.credit => Icons.account_balance_rounded,
-      };
+    PaymentMode.cash => Icons.payments_rounded,
+    PaymentMode.card => Icons.credit_card_rounded,
+    PaymentMode.upi => Icons.qr_code_2_rounded,
+    PaymentMode.credit => Icons.account_balance_rounded,
+  };
 
   /// Card / UPI can carry a reference number.
   bool get hasReference => this == PaymentMode.card || this == PaymentMode.upi;
@@ -302,11 +310,16 @@ class PaymentEntry {
   final double amount;
   final String reference;
 
-  const PaymentEntry({required this.mode, required this.amount, this.reference = ''});
+  const PaymentEntry({
+    required this.mode,
+    required this.amount,
+    this.reference = '',
+  });
 
   Map<String, dynamic> toJson({bool withReference = true}) => {
-        'payment_mode': mode.apiValue,
-        'amount': BillingCalc.round2(amount),
-        if (withReference && reference.trim().isNotEmpty) 'transaction_id': reference.trim(),
-      };
+    'payment_mode': mode.apiValue,
+    'amount': BillingCalc.round2(amount),
+    if (withReference && reference.trim().isNotEmpty)
+      'transaction_id': reference.trim(),
+  };
 }

@@ -21,7 +21,8 @@ class AccountingSectionScreen extends StatefulWidget {
   const AccountingSectionScreen({super.key, required this.party});
 
   @override
-  State<AccountingSectionScreen> createState() => _AccountingSectionScreenState();
+  State<AccountingSectionScreen> createState() =>
+      _AccountingSectionScreenState();
 }
 
 class _AccountingSectionScreenState extends State<AccountingSectionScreen> {
@@ -42,10 +43,18 @@ class _AccountingSectionScreenState extends State<AccountingSectionScreen> {
       error = null;
     });
     try {
-      final a = await PartySectionRepository.instance.accounting(widget.party.id ?? '') ?? const AccountingModel();
+      final a =
+          await PartySectionRepository.instance.accounting(
+            widget.party.id ?? '',
+          ) ??
+          const AccountingModel();
       var name = '';
       if (a.connectedPartyId.isNotEmpty) {
-        name = (await BillingRepository.instance.partyNames([a.connectedPartyId]))[a.connectedPartyId] ?? '';
+        name =
+            (await BillingRepository.instance.partyNames([
+              a.connectedPartyId,
+            ]))[a.connectedPartyId] ??
+            '';
       }
       if (mounted) {
         setState(() {
@@ -72,66 +81,73 @@ class _AccountingSectionScreenState extends State<AccountingSectionScreen> {
           AppHeaderBar(
             title: 'Accounting',
             subtitle: widget.party.displayName,
-            onBack: () => Navigator.pop(context, PartySectionStatus(isComplete: a?.isFilled ?? false)),
+            onBack: () => Navigator.pop(
+              context,
+              PartySectionStatus(isComplete: a?.isFilled ?? false),
+            ),
           ),
           Expanded(
             child: loading
                 ? const BillingFormSkeleton()
                 : error != null
-                    ? AppStateView(
-                        icon: Icons.cloud_off_rounded,
-                        iconColor: AppColors.error,
-                        title: "Couldn't load",
-                        message: error,
-                        actionLabel: 'Try again',
-                        onAction: load,
-                      )
-                    : ListView(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        children: [
-                          const AnimatedEntry(
-                            child: FormHint('Accounting details are managed by the accounts team and are read only here.',
-                                icon: Icons.lock_outline_rounded),
-                          ),
-                          AppSpacing.gapSm,
-                          AnimatedEntry(
-                            delay: const Duration(milliseconds: 80),
-                            child: FormSectionCard(
-                              title: 'Business partner',
-                              subtitle: 'Linked party for accounting',
-                              icon: Icons.handshake_outlined,
-                              children: [
-                                _ReadOnlyRow(
-                                  label: 'Business Partner',
-                                  value: partnerName.isNotEmpty
-                                      ? partnerName
-                                      : (a!.connectedPartyId.isEmpty ? 'Not linked' : 'Linked party'),
-                                ),
-                              ],
-                            ),
-                          ),
-                          AppSpacing.gapSm,
-                          AnimatedEntry(
-                            delay: const Duration(milliseconds: 160),
-                            child: FormSectionCard(
-                              title: 'Consolidation options',
-                              icon: Icons.layers_outlined,
-                              children: [
-                                _FlagRow(
-                                  label: 'Payment Consolidation',
-                                  hint: 'Combine payments across documents',
-                                  value: a?.paymentConsolidation ?? false,
-                                ),
-                                _FlagRow(
-                                  label: 'Delivery Consolidation',
-                                  hint: 'Combine deliveries across orders',
-                                  value: a?.deliveryConsolidation ?? false,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                ? AppStateView(
+                    icon: Icons.cloud_off_rounded,
+                    iconColor: AppColors.error,
+                    title: "Couldn't load",
+                    message: error,
+                    actionLabel: 'Try again',
+                    onAction: load,
+                  )
+                : ListView(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    children: [
+                      const AnimatedEntry(
+                        child: FormHint(
+                          'Accounting details are managed by the accounts team and are read only here.',
+                          icon: Icons.lock_outline_rounded,
+                        ),
                       ),
+                      AppSpacing.gapSm,
+                      AnimatedEntry(
+                        delay: const Duration(milliseconds: 80),
+                        child: FormSectionCard(
+                          title: 'Business partner',
+                          subtitle: 'Linked party for accounting',
+                          icon: Icons.handshake_outlined,
+                          children: [
+                            _ReadOnlyRow(
+                              label: 'Business Partner',
+                              value: partnerName.isNotEmpty
+                                  ? partnerName
+                                  : (a!.connectedPartyId.isEmpty
+                                        ? 'Not linked'
+                                        : 'Linked party'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      AppSpacing.gapSm,
+                      AnimatedEntry(
+                        delay: const Duration(milliseconds: 160),
+                        child: FormSectionCard(
+                          title: 'Consolidation options',
+                          icon: Icons.layers_outlined,
+                          children: [
+                            _FlagRow(
+                              label: 'Payment Consolidation',
+                              hint: 'Combine payments across documents',
+                              value: a?.paymentConsolidation ?? false,
+                            ),
+                            _FlagRow(
+                              label: 'Delivery Consolidation',
+                              hint: 'Combine deliveries across orders',
+                              value: a?.deliveryConsolidation ?? false,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -158,10 +174,24 @@ class _ReadOnlyRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label.toUpperCase(),
-              style: const TextStyle(fontSize: 10, letterSpacing: 0.6, color: AppColors.inputHint, fontWeight: FontWeight.w600)),
+          Text(
+            label.toUpperCase(),
+            style: const TextStyle(
+              fontSize: 10,
+              letterSpacing: 0.6,
+              color: AppColors.inputHint,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
         ],
       ),
     );
@@ -173,25 +203,49 @@ class _FlagRow extends StatelessWidget {
   final String hint;
   final bool value;
 
-  const _FlagRow({required this.label, required this.hint, required this.value});
+  const _FlagRow({
+    required this.label,
+    required this.hint,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(value ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-            color: value ? AppColors.primary : AppColors.iconDisabled),
+        Icon(
+          value
+              ? Icons.check_box_rounded
+              : Icons.check_box_outline_blank_rounded,
+          color: value ? AppColors.primary : AppColors.iconDisabled,
+        ),
         AppSpacing.gapSm,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-              Text(hint, style: const TextStyle(fontSize: 12, color: AppColors.iconDefault)),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              Text(
+                hint,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.iconDefault,
+                ),
+              ),
             ],
           ),
         ),
-        InfoChip(label: value ? 'On' : 'Off', style: value ? InfoChipStyle.primary : InfoChipStyle.secondary),
+        InfoChip(
+          label: value ? 'On' : 'Off',
+          style: value ? InfoChipStyle.primary : InfoChipStyle.secondary,
+        ),
       ],
     );
   }

@@ -16,28 +16,34 @@ class AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AuthenticationBloc, AuthenticationState>(
-      listenWhen: (prev, next) => next is UnauthenticatedState && prev is! UnauthenticatedState,
+      listenWhen: (prev, next) =>
+          next is UnauthenticatedState && prev is! UnauthenticatedState,
       listener: (context, state) {
         Navigator.of(context).popUntil((route) => route.isFirst);
         final message = (state as UnauthenticatedState).message;
-        if (message != null) AppToast.info(context, message, title: 'Signed out');
+        if (message != null)
+          AppToast.info(context, message, title: 'Signed out');
       },
       builder: (context, state) {
         final Widget child = switch (state) {
           AuthCheckingState() => const SplashScreen(key: ValueKey('splash')),
           AuthFailedState(:final title, :final message) => SplashScreen(
-              key: const ValueKey('splash-error'),
-              errorTitle: title,
-              errorMessage: message,
-              onRetry: () => context.read<AuthenticationBloc>().add(const AppStartedEvent()),
-              onBackToLogin: () => context.read<AuthenticationBloc>().add(const LogoutEvent()),
-            ),
+            key: const ValueKey('splash-error'),
+            errorTitle: title,
+            errorMessage: message,
+            onRetry: () =>
+                context.read<AuthenticationBloc>().add(const AppStartedEvent()),
+            onBackToLogin: () =>
+                context.read<AuthenticationBloc>().add(const LogoutEvent()),
+          ),
           UnauthenticatedState() => BlocProvider(
-              key: const ValueKey('login'),
-              create: (context) => LoginBloc(),
-              child: const LoginScreen(),
-            ),
-          AuthenticatedState(:final session) => DashboardScreen(key: ValueKey('dashboard-${session.token}')),
+            key: const ValueKey('login'),
+            create: (context) => LoginBloc(),
+            child: const LoginScreen(),
+          ),
+          AuthenticatedState(:final session) => DashboardScreen(
+            key: ValueKey('dashboard-${session.token}'),
+          ),
         };
         return AnimatedSwitcher(
           duration: const Duration(milliseconds: 350),

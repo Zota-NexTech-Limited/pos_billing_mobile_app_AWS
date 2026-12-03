@@ -69,7 +69,9 @@ class _PaymentSectionScreenState extends State<PaymentSectionScreen> {
       final id = widget.party.id ?? '';
       final saved = await repo.paymentTerm(id);
       original = saved?.toPayload();
-      final pt = saved ?? PaymentTermModel(priceListId: widget.party.priceListId ?? '');
+      final pt =
+          saved ??
+          PaymentTermModel(priceListId: widget.party.priceListId ?? '');
       final lists = await repo.priceLists(keepId: pt.priceListId);
       if (!mounted) return;
       setState(() {
@@ -93,7 +95,11 @@ class _PaymentSectionScreenState extends State<PaymentSectionScreen> {
   Future<void> save() async {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!(formKey.currentState?.validate() ?? false)) {
-      AppToast.error(context, 'Please fix the highlighted fields', title: 'Check details');
+      AppToast.error(
+        context,
+        'Please fix the highlighted fields',
+        title: 'Check details',
+      );
       return;
     }
     final pt = PaymentTermModel(
@@ -106,7 +112,11 @@ class _PaymentSectionScreenState extends State<PaymentSectionScreen> {
     );
     setState(() => saving = true);
     try {
-      final sent = await repo.savePaymentTerm(widget.party.id ?? '', pt, original: original);
+      final sent = await repo.savePaymentTerm(
+        widget.party.id ?? '',
+        pt,
+        original: original,
+      );
       if (!mounted) return;
       if (!sent) {
         AppToast.info(context, 'Nothing changed.', title: 'No changes');
@@ -116,7 +126,12 @@ class _PaymentSectionScreenState extends State<PaymentSectionScreen> {
       AppToast.success(context, 'Payment terms saved');
       Navigator.pop(context, PartySectionStatus(isComplete: pt.isFilled));
     } on ApiException catch (e) {
-      if (mounted) AppToast.error(context, e.message, title: "Couldn't save payment terms");
+      if (mounted)
+        AppToast.error(
+          context,
+          e.message,
+          title: "Couldn't save payment terms",
+        );
     } catch (_) {
       if (mounted) AppToast.error(context, 'Something went wrong');
     } finally {
@@ -148,7 +163,11 @@ class _PaymentSectionScreenState extends State<PaymentSectionScreen> {
         ],
       );
     }
-    final listOptions = PartyRules.withSaved(priceLists, priceList, 'Unknown price list');
+    final listOptions = PartyRules.withSaved(
+      priceLists,
+      priceList,
+      'Unknown price list',
+    );
     return SectionFormScaffold(
       title: 'Payment',
       subtitle: widget.party.displayName,
@@ -165,7 +184,11 @@ class _PaymentSectionScreenState extends State<PaymentSectionScreen> {
             AppDropdownField<String>(
               label: 'Payment Terms',
               value: paymentTerm.isEmpty ? null : paymentTerm,
-              options: PartyRules.withSaved(PartyRules.paymentTerms, paymentTerm, 'Other'),
+              options: PartyRules.withSaved(
+                PartyRules.paymentTerms,
+                paymentTerm,
+                'Other',
+              ),
               onChanged: (v) => setState(() => paymentTerm = v ?? ''),
             ),
             AppDropdownField<String>(
@@ -175,7 +198,8 @@ class _PaymentSectionScreenState extends State<PaymentSectionScreen> {
               options: listOptions,
               onChanged: (v) => setState(() => priceList = v ?? ''),
             ),
-            if (isBusiness) const FormHint('A business party must be assigned a price list.'),
+            if (isBusiness)
+              const FormHint('A business party must be assigned a price list.'),
           ],
         ),
         FormSectionCard(
@@ -201,13 +225,25 @@ class _PaymentSectionScreenState extends State<PaymentSectionScreen> {
                 controller: totalDiscount,
                 label: 'Total Discount %',
                 type: FieldType.amount,
-                prefix: const Icon(Icons.percent_rounded, size: 18, color: AppColors.inputPrefixIcon),
-                validator: (v) => PartyRules.amountOptional(v, max: 100, maxMessage: 'Enter a discount between 0 and 100'),
+                prefix: const Icon(
+                  Icons.percent_rounded,
+                  size: 18,
+                  color: AppColors.inputPrefixIcon,
+                ),
+                validator: (v) => PartyRules.amountOptional(
+                  v,
+                  max: 100,
+                  maxMessage: 'Enter a discount between 0 and 100',
+                ),
               ),
               AppDropdownField<String>(
                 label: 'Discount Group',
                 value: discountGroup.isEmpty ? null : discountGroup,
-                options: PartyRules.withSaved(PartyRules.discountGroups, discountGroup, 'Other discount group'),
+                options: PartyRules.withSaved(
+                  PartyRules.discountGroups,
+                  discountGroup,
+                  'Other discount group',
+                ),
                 onChanged: (v) => setState(() => discountGroup = v ?? ''),
               ),
             ),

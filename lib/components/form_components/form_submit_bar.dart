@@ -21,11 +21,20 @@ class FormSubmitBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         boxShadow: [
-          BoxShadow(color: AppColors.shadow.withValues(alpha: 0.18), blurRadius: 16, offset: const Offset(0, -4)),
+          BoxShadow(
+            color: AppColors.shadow.withValues(alpha: 0.18),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
         ],
       ),
       child: SafeArea(

@@ -10,7 +10,11 @@ class AdditionalInformationSection extends StatelessWidget {
   final PartyFormData data;
   final VoidCallback onChanged;
 
-  const AdditionalInformationSection({super.key, required this.data, required this.onChanged});
+  const AdditionalInformationSection({
+    super.key,
+    required this.data,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {

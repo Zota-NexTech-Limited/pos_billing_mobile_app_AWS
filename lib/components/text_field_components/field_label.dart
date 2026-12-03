@@ -14,10 +14,18 @@ class FieldLabel extends StatelessWidget {
       TextSpan(
         text: label,
         children: [
-          if (isRequired) const TextSpan(text: ' *', style: TextStyle(color: AppColors.error)),
+          if (isRequired)
+            const TextSpan(
+              text: ' *',
+              style: TextStyle(color: AppColors.error),
+            ),
         ],
       ),
-      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.inputLabel),
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: AppColors.inputLabel,
+      ),
     );
   }
 }

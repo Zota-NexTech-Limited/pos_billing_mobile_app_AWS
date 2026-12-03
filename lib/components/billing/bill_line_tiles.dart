@@ -45,11 +45,20 @@ class BillRowTile extends StatelessWidget {
 
   Widget _tile(LineAmounts a, bool overStock) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.xxs, AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.xxs,
+        AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: overStock ? AppColors.error.withValues(alpha: 0.5) : AppColors.border),
+        border: Border.all(
+          color: overStock
+              ? AppColors.error.withValues(alpha: 0.5)
+              : AppColors.border,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,19 +76,28 @@ class BillRowTile extends StatelessWidget {
                       row.displayName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                     const SizedBox(height: 3),
-                    _MetaLine(parts: [
-                      if (row.itemCode.isNotEmpty) row.itemCode,
-                      if (row.uomName.isNotEmpty) row.uomName,
-                    ]),
+                    _MetaLine(
+                      parts: [
+                        if (row.itemCode.isNotEmpty) row.itemCode,
+                        if (row.uomName.isNotEmpty) row.uomName,
+                      ],
+                    ),
                     const SizedBox(height: 5),
                     Row(
                       children: [
                         Flexible(
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.navyLight,
                               borderRadius: BorderRadius.circular(6),
@@ -88,17 +106,31 @@ class BillRowTile extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.inventory_2_outlined, size: 12, color: AppColors.primary),
+                                const Icon(
+                                  Icons.inventory_2_outlined,
+                                  size: 12,
+                                  color: AppColors.primary,
+                                ),
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
-                                    row.batchNumber.isEmpty ? 'Batch' : row.batchNumber,
+                                    row.batchNumber.isEmpty
+                                        ? 'Batch'
+                                        : row.batchNumber,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary),
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primary,
+                                    ),
                                   ),
                                 ),
-                                const Icon(Icons.arrow_drop_down_rounded, size: 16, color: AppColors.primary),
+                                const Icon(
+                                  Icons.arrow_drop_down_rounded,
+                                  size: 16,
+                                  color: AppColors.primary,
+                                ),
                               ],
                             ),
                           ),
@@ -110,7 +142,9 @@ class BillRowTile extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: row.isNearExpiry ? AppColors.warning : AppColors.inputHint,
+                              color: row.isNearExpiry
+                                  ? AppColors.warning
+                                  : AppColors.inputHint,
                             ),
                           ),
                         ],
@@ -123,7 +157,11 @@ class BillRowTile extends StatelessWidget {
                 onPressed: enabled ? onRemove : null,
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Remove',
-                icon: const Icon(Icons.delete_outline_rounded, size: 20, color: AppColors.iconError),
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 20,
+                  color: AppColors.iconError,
+                ),
               ),
             ],
           ),
@@ -140,24 +178,37 @@ class BillRowTile extends StatelessWidget {
                         children: [
                           Text(
                             '${Money.format(row.price)} × ${Money.qty(row.qty)}',
-                            style: const TextStyle(fontSize: 12.5, color: AppColors.iconDefault, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: AppColors.iconDefault,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           AppSpacing.gapXs,
                           InkWell(
                             onTap: enabled ? onEditDiscount : null,
                             borderRadius: BorderRadius.circular(6),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color: row.discountPercentage > 0 ? AppColors.goldLight : AppColors.inputFill,
+                                color: row.discountPercentage > 0
+                                    ? AppColors.goldLight
+                                    : AppColors.inputFill,
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                row.discountPercentage > 0 ? '−${Money.qty(row.discountPercentage)}%' : '+ Disc',
+                                row.discountPercentage > 0
+                                    ? '−${Money.qty(row.discountPercentage)}%'
+                                    : '+ Disc',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: row.discountPercentage > 0 ? AppColors.tertiary : AppColors.iconDefault,
+                                  color: row.discountPercentage > 0
+                                      ? AppColors.tertiary
+                                      : AppColors.iconDefault,
                                 ),
                               ),
                             ),
@@ -171,7 +222,10 @@ class BillRowTile extends StatelessWidget {
                             const SizedBox(
                               width: 10,
                               height: 10,
-                              child: CircularProgressIndicator(strokeWidth: 1.6, color: AppColors.primary),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 1.6,
+                                color: AppColors.primary,
+                              ),
                             ),
                             AppSpacing.gapXxs,
                           ],
@@ -215,7 +269,11 @@ class BillRowTile extends StatelessWidget {
             AppSpacing.gapXs,
             Text(
               'Only ${Money.qty(row.availQty!)} in stock for this batch',
-              style: const TextStyle(fontSize: 11.5, color: AppColors.error, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: AppColors.error,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ],
@@ -230,7 +288,12 @@ class SaleLineTile extends StatelessWidget {
   final int index;
   final bool isReturn;
 
-  const SaleLineTile({super.key, required this.line, required this.index, this.isReturn = false});
+  const SaleLineTile({
+    super.key,
+    required this.line,
+    required this.index,
+    this.isReturn = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -248,24 +311,39 @@ class SaleLineTile extends StatelessWidget {
               children: [
                 Text(
                   line.displayName,
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 3),
-                _MetaLine(parts: [
-                  if (line.batchNumber.isNotEmpty) 'Batch ${line.batchNumber}',
-                  if (line.expiryDate != null) 'Exp ${BillDateFormat.expiry(line.expiryDate)}',
-                  if (line.gstPercentage > 0) 'GST ${Money.qty(line.gstPercentage)}%',
-                ]),
+                _MetaLine(
+                  parts: [
+                    if (line.batchNumber.isNotEmpty)
+                      'Batch ${line.batchNumber}',
+                    if (line.expiryDate != null)
+                      'Exp ${BillDateFormat.expiry(line.expiryDate)}',
+                    if (line.gstPercentage > 0)
+                      'GST ${Money.qty(line.gstPercentage)}%',
+                  ],
+                ),
                 const SizedBox(height: 3),
                 Text(
                   [
                     isFree
                         ? 'Free × ${Money.qty(line.freeQuantity)}'
                         : '${Money.qty(line.quantity)} ${line.uomName.isEmpty ? '' : '${line.uomName} '}× ${Money.format(line.unitPrice)}',
-                    if (!isFree && line.freeQuantity > 0) '+${Money.qty(line.freeQuantity)} free',
-                    if (line.discountAmount > 0) '−${Money.format(line.discountAmount)}',
+                    if (!isFree && line.freeQuantity > 0)
+                      '+${Money.qty(line.freeQuantity)} free',
+                    if (line.discountAmount > 0)
+                      '−${Money.format(line.discountAmount)}',
                   ].join('   '),
-                  style: const TextStyle(fontSize: 12, color: AppColors.iconDefault, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.iconDefault,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),
@@ -276,7 +354,9 @@ class SaleLineTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: isFree ? AppColors.success : (isReturn ? AppColors.error : AppColors.textPrimary),
+              color: isFree
+                  ? AppColors.success
+                  : (isReturn ? AppColors.error : AppColors.textPrimary),
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -297,10 +377,17 @@ class _IndexBadge extends StatelessWidget {
       width: 24,
       height: 24,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(7)),
+      decoration: BoxDecoration(
+        color: AppColors.navyLight,
+        borderRadius: BorderRadius.circular(7),
+      ),
       child: Text(
         '${index + 1}',
-        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary),
+        style: const TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w800,
+          color: AppColors.primary,
+        ),
       ),
     );
   }

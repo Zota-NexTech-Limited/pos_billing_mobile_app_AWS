@@ -25,8 +25,14 @@ class CustomerPickerSheet extends StatefulWidget {
 
   const CustomerPickerSheet({super.key, this.selectedId});
 
-  static Future<CustomerPick?> show(BuildContext context, {String? selectedId}) {
-    return BillingSheet.show<CustomerPick>(context, builder: (_) => CustomerPickerSheet(selectedId: selectedId));
+  static Future<CustomerPick?> show(
+    BuildContext context, {
+    String? selectedId,
+  }) {
+    return BillingSheet.show<CustomerPick>(
+      context,
+      builder: (_) => CustomerPickerSheet(selectedId: selectedId),
+    );
   }
 
   @override
@@ -108,24 +114,32 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
     setState(() => saving = true);
     try {
       // No party_code – the backend generates it.
-      final r = await PartyDao().createParty(body: {
-        'party_type': partyType,
-        'first_name': isIndividual ? parts.first : '',
-        if (isIndividual && parts.length > 1) 'last_name': parts.skip(1).join(' '),
-        if (!isIndividual) 'company_name': name,
-        'phone_primary': phone,
-        'gst_registration_type': 'unregistered',
-        'opening_balance': 0,
-        'current_balance': 0,
-        'is_active': true,
-        'is_inter_company': false,
-        'created_by': AppSession.userId,
-        'updated_by': AppSession.userId,
-      });
+      final r = await PartyDao().createParty(
+        body: {
+          'party_type': partyType,
+          'first_name': isIndividual ? parts.first : '',
+          if (isIndividual && parts.length > 1)
+            'last_name': parts.skip(1).join(' '),
+          if (!isIndividual) 'company_name': name,
+          'phone_primary': phone,
+          'gst_registration_type': 'unregistered',
+          'opening_balance': 0,
+          'current_balance': 0,
+          'is_active': true,
+          'is_inter_company': false,
+          'created_by': AppSession.userId,
+          'updated_by': AppSession.userId,
+        },
+      );
       final json = BillingRepository.decode(r);
       final data = BillingRepository.dataMap(json);
       if (!BillingRepository.ok(r) || data == null || data['id'] == null) {
-        throw ApiException(BillingRepository.messageOf(json, 'Failed to add customer (${r.statusCode})'));
+        throw ApiException(
+          BillingRepository.messageOf(
+            json,
+            'Failed to add customer (${r.statusCode})',
+          ),
+        );
       }
       final party = PartyListModel.fromJson({
         'party_type': partyType,
@@ -141,7 +155,8 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
       AppToast.success(context, '${party.displayName} added');
       Navigator.pop(context, CustomerPick(party));
     } on ApiException catch (e) {
-      if (mounted) AppToast.error(context, e.message, title: "Couldn't add customer");
+      if (mounted)
+        AppToast.error(context, e.message, title: "Couldn't add customer");
     } catch (_) {
       if (mounted) AppToast.error(context, 'Something went wrong');
     } finally {
@@ -161,10 +176,20 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
         actionLabel: adding ? null : 'Refresh',
         onAction: adding ? null : () => load(refresh: true),
         footer: adding
-            ? AppPrimaryButton(label: 'Save & select', icon: Icons.person_add_alt_1_rounded, isLoading: saving, onPressed: saveCustomer)
+            ? AppPrimaryButton(
+                label: 'Save & select',
+                icon: Icons.person_add_alt_1_rounded,
+                isLoading: saving,
+                onPressed: saveCustomer,
+              )
             : null,
         child: adding
-            ? AnimatedEntry(direction: AnimationDirection.right, duration: const Duration(milliseconds: 350), offset: 0.2, child: addForm())
+            ? AnimatedEntry(
+                direction: AnimationDirection.right,
+                duration: const Duration(milliseconds: 350),
+                offset: 0.2,
+                child: addForm(),
+              )
             : pickerView(),
       ),
     );
@@ -195,7 +220,11 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
                   child: InkWell(
                     onTap: openAddForm,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                    child: const Icon(Icons.person_add_alt_1_rounded, color: AppColors.iconOnPrimary, size: 22),
+                    child: const Icon(
+                      Icons.person_add_alt_1_rounded,
+                      color: AppColors.iconOnPrimary,
+                      size: 22,
+                    ),
                   ),
                 ),
               ),
@@ -210,30 +239,58 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
 
   Widget listBody() {
     if (loading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
+      return const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+          strokeWidth: 2.4,
+        ),
+      );
     }
     if (error != null) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SheetHint(icon: Icons.cloud_off_rounded, title: "Couldn't load customers", message: 'Check your connection and try again.'),
-            AppPrimaryButton(label: 'Try again', icon: Icons.refresh_rounded, expand: false, height: 44, onPressed: () => load(refresh: true)),
+            const SheetHint(
+              icon: Icons.cloud_off_rounded,
+              title: "Couldn't load customers",
+              message: 'Check your connection and try again.',
+            ),
+            AppPrimaryButton(
+              label: 'Try again',
+              icon: Icons.refresh_rounded,
+              expand: false,
+              height: 44,
+              onPressed: () => load(refresh: true),
+            ),
           ],
         ),
       );
     }
     final list = visible;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
         _CustomerTile(
           leading: Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: AppColors.inputFill, shape: BoxShape.circle, border: Border.all(color: AppColors.border)),
-            child: const Icon(Icons.storefront_rounded, size: 20, color: AppColors.iconDefault),
+            decoration: BoxDecoration(
+              color: AppColors.inputFill,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.border),
+            ),
+            child: const Icon(
+              Icons.storefront_rounded,
+              size: 20,
+              color: AppColors.iconDefault,
+            ),
           ),
           title: 'Walk-in customer',
           subtitle: 'Bill without a customer',
@@ -246,8 +303,18 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
             padding: const EdgeInsets.only(top: AppSpacing.lg),
             child: Column(
               children: [
-                const SheetHint(icon: Icons.person_search_rounded, title: 'No customer found', message: 'Add them as a new customer in a few seconds.'),
-                AppPrimaryButton(label: 'Add new customer', icon: Icons.person_add_alt_1_rounded, expand: false, height: 44, onPressed: openAddForm),
+                const SheetHint(
+                  icon: Icons.person_search_rounded,
+                  title: 'No customer found',
+                  message: 'Add them as a new customer in a few seconds.',
+                ),
+                AppPrimaryButton(
+                  label: 'Add new customer',
+                  icon: Icons.person_add_alt_1_rounded,
+                  expand: false,
+                  height: 44,
+                  onPressed: openAddForm,
+                ),
               ],
             ),
           )
@@ -271,7 +338,12 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
 
   Widget addForm() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       child: Form(
         key: formKey,
         child: Column(
@@ -281,25 +353,47 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: saving ? null : () => setState(() => adding = false),
-                style: TextButton.styleFrom(foregroundColor: AppColors.primary, padding: EdgeInsets.zero),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  padding: EdgeInsets.zero,
+                ),
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                label: const Text('Back to list', style: TextStyle(fontWeight: FontWeight.w700)),
+                label: const Text(
+                  'Back to list',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
             ),
             SegmentedButton<String>(
               segments: const [
-                ButtonSegment(value: 'individual', label: Text('Individual'), icon: Icon(Icons.person_rounded)),
-                ButtonSegment(value: 'business', label: Text('Business'), icon: Icon(Icons.business_rounded)),
+                ButtonSegment(
+                  value: 'individual',
+                  label: Text('Individual'),
+                  icon: Icon(Icons.person_rounded),
+                ),
+                ButtonSegment(
+                  value: 'business',
+                  label: Text('Business'),
+                  icon: Icon(Icons.business_rounded),
+                ),
               ],
               selected: {partyType},
               onSelectionChanged: (s) => setState(() => partyType = s.first),
               showSelectedIcon: false,
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? AppColors.accentLight : AppColors.cardBackground),
+                  (states) => states.contains(WidgetState.selected)
+                      ? AppColors.accentLight
+                      : AppColors.cardBackground,
+                ),
                 foregroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textPrimary),
-                side: const WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
+                  (states) => states.contains(WidgetState.selected)
+                      ? AppColors.primary
+                      : AppColors.textPrimary,
+                ),
+                side: const WidgetStatePropertyAll(
+                  BorderSide(color: AppColors.border),
+                ),
               ),
             ),
             AppSpacing.gapMd,
@@ -350,7 +444,9 @@ class _CustomerTile extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.border,
+            ),
           ),
           child: Row(
             children: [
@@ -360,21 +456,38 @@ class _CustomerTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                     if (subtitle.isNotEmpty) ...[
                       const SizedBox(height: 2),
-                      Text(subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppColors.iconDefault, fontWeight: FontWeight.w500)),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.iconDefault,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ],
                   ],
                 ),
               ),
-              if (selected) const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20),
+              if (selected)
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
             ],
           ),
         ),

@@ -8,7 +8,12 @@ class StatItem {
   final IconData icon;
   final Color color;
 
-  const StatItem({required this.label, required this.value, required this.icon, this.color = AppColors.primary});
+  const StatItem({
+    required this.label,
+    required this.value,
+    required this.icon,
+    this.color = AppColors.primary,
+  });
 }
 
 /// Glass stat tiles shown inside the gradient header (Today's sales, bills, drafts …).
@@ -38,18 +43,27 @@ class _StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs + 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs + 2,
+      ),
       decoration: BoxDecoration(
         color: AppColors.textOnPrimary.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: AppColors.textOnPrimary.withValues(alpha: 0.18)),
+        border: Border.all(
+          color: AppColors.textOnPrimary.withValues(alpha: 0.18),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(item.icon, size: 14, color: AppColors.textOnPrimary.withValues(alpha: 0.85)),
+              Icon(
+                item.icon,
+                size: 14,
+                color: AppColors.textOnPrimary.withValues(alpha: 0.85),
+              ),
               AppSpacing.gapXxs,
               Expanded(
                 child: Text(
@@ -71,7 +85,11 @@ class _StatTile extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               item.value,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textOnPrimary),
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textOnPrimary,
+              ),
             ),
           ),
         ],
@@ -94,7 +112,12 @@ class ChoiceChipBar<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onSelected;
 
-  const ChoiceChipBar({super.key, required this.options, required this.selected, required this.onSelected});
+  const ChoiceChipBar({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +142,9 @@ class ChoiceChipBar<T> extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: isSel ? AppColors.primary : AppColors.border),
+                  border: Border.all(
+                    color: isSel ? AppColors.primary : AppColors.border,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -129,15 +154,22 @@ class ChoiceChipBar<T> extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: isSel ? AppColors.textOnPrimary : AppColors.textPrimary,
+                        color: isSel
+                            ? AppColors.textOnPrimary
+                            : AppColors.textPrimary,
                       ),
                     ),
                     if (o.count != null) ...[
                       const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
                         decoration: BoxDecoration(
-                          color: isSel ? AppColors.textOnPrimary.withValues(alpha: 0.22) : AppColors.inputFill,
+                          color: isSel
+                              ? AppColors.textOnPrimary.withValues(alpha: 0.22)
+                              : AppColors.inputFill,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -145,7 +177,9 @@ class ChoiceChipBar<T> extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: isSel ? AppColors.textOnPrimary : AppColors.iconDefault,
+                            color: isSel
+                                ? AppColors.textOnPrimary
+                                : AppColors.iconDefault,
                           ),
                         ),
                       ),

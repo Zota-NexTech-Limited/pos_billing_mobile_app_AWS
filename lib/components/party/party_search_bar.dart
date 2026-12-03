@@ -36,7 +36,9 @@ class PartySearchBar extends StatelessWidget {
         Expanded(
           child: AppSearchField(
             controller: controller,
-            hint: column == PartySearchColumn.all ? 'Search parties' : 'Search ${column.label.toLowerCase()}',
+            hint: column == PartySearchColumn.all
+                ? 'Search parties'
+                : 'Search ${column.label.toLowerCase()}',
             onChanged: onSearchChanged,
             onClear: onSearchCleared,
           ),

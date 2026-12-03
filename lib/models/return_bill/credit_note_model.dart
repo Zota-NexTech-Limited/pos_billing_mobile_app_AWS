@@ -42,7 +42,8 @@ class CreditNoteModel {
     this.billInvoice = '',
   });
 
-  factory CreditNoteModel.fromJson(Map<String, dynamic> json) => CreditNoteModel(
+  factory CreditNoteModel.fromJson(Map<String, dynamic> json) =>
+      CreditNoteModel(
         id: json['id']?.toString() ?? '',
         pcnNumber: json['pcn_number']?.toString() ?? '',
         posSaleId: json['pos_sale_id']?.toString() ?? '',
@@ -62,7 +63,8 @@ class CreditNoteModel {
   /// Statuses the backend uses for a voided return (POST /pos/credit-notes/:id/void).
   static const voidedStatuses = {'voided', 'void', 'cancelled', 'canceled'};
 
-  static bool isVoidedStatus(String status) => voidedStatuses.contains(status.trim().toLowerCase());
+  static bool isVoidedStatus(String status) =>
+      voidedStatuses.contains(status.trim().toLowerCase());
 
   bool get isVoided => isVoidedStatus(status);
 
@@ -85,7 +87,11 @@ class CreditNoteDetailModel {
   final List<PosSaleLineModel> lines;
   final List<SalePaymentModel> refunds;
 
-  const CreditNoteDetailModel({required this.note, required this.lines, required this.refunds});
+  const CreditNoteDetailModel({
+    required this.note,
+    required this.lines,
+    required this.refunds,
+  });
 }
 
 /// One line of the bill being returned (built from the original sale line).
@@ -136,40 +142,41 @@ class ReturnRow {
 
   /// Defaults to a full return of the billed quantity.
   factory ReturnRow.fromSaleLine(PosSaleLineModel l) => ReturnRow(
-        posSaleLineId: l.id,
-        itemId: l.itemId,
-        itemCode: l.itemCode,
-        itemName: l.itemName,
-        batchNumber: l.batchNumber,
-        expiryDate: l.expiryDate,
-        uomName: l.uomName,
-        locationId: l.locationId,
-        locationPath: l.locationPath,
-        billedQty: l.quantity,
-        billedFreeQty: l.freeQuantity,
-        price: l.unitPrice,
-        mrp: l.mrp,
-        discountAmount: l.discountAmount,
-        gstPercentage: l.gstPercentage,
-        lineTotal: l.totalAmount,
-        returnQty: l.quantity,
-        source: l,
-      );
+    posSaleLineId: l.id,
+    itemId: l.itemId,
+    itemCode: l.itemCode,
+    itemName: l.itemName,
+    batchNumber: l.batchNumber,
+    expiryDate: l.expiryDate,
+    uomName: l.uomName,
+    locationId: l.locationId,
+    locationPath: l.locationPath,
+    billedQty: l.quantity,
+    billedFreeQty: l.freeQuantity,
+    price: l.unitPrice,
+    mrp: l.mrp,
+    discountAmount: l.discountAmount,
+    gstPercentage: l.gstPercentage,
+    lineTotal: l.totalAmount,
+    returnQty: l.quantity,
+    source: l,
+  );
 
   String get displayName => itemName.isNotEmpty ? itemName : itemCode;
 
   bool get isSelected => returnQty > 0 || freeQty > 0;
 
   /// The backend only accepts lines it can trace back and put back into a location.
-  bool get canSubmit => isSelected && posSaleLineId.isNotEmpty && locationId.isNotEmpty;
+  bool get canSubmit =>
+      isSelected && posSaleLineId.isNotEmpty && locationId.isNotEmpty;
 
   Map<String, dynamic> toLineJson(String reason) => {
-        'pos_sale_line_id': posSaleLineId,
-        'quantity': returnQty,
-        'free_quantity': freeQty,
-        'location_id': locationId,
-        'reason': reason,
-      };
+    'pos_sale_line_id': posSaleLineId,
+    'quantity': returnQty,
+    'free_quantity': freeQty,
+    'location_id': locationId,
+    'reason': reason,
+  };
 }
 
 /// Refund total – mirrors the backend's createPosReturn exactly, otherwise it rejects the
@@ -192,7 +199,11 @@ class ReturnTotals {
     required this.itemCount,
   });
 
-  factory ReturnTotals.compute(List<ReturnRow> rows, {required double saleInvoiceDiscount, required double billNetTotal}) {
+  factory ReturnTotals.compute(
+    List<ReturnRow> rows, {
+    required double saleInvoiceDiscount,
+    required double billNetTotal,
+  }) {
     double subtotal = 0, lineDisc = 0, returnedNet = 0, count = 0;
     for (final r in rows) {
       if (r.returnQty <= 0 || r.billedQty <= 0) continue;

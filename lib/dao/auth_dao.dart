@@ -4,11 +4,16 @@ import 'package:pos_billing/dao/api_client.dart';
 /// Same auth APIs as the web app.
 class AuthDao {
   /// POST /auth/login – { email, password, warehouse_code? } (no auth header).
-  Future<http.Response> login({required String email, required String password, String? warehouseCode}) {
+  Future<http.Response> login({
+    required String email,
+    required String password,
+    String? warehouseCode,
+  }) {
     final body = {
       'email': email,
       'password': password,
-      if (warehouseCode != null && warehouseCode.isNotEmpty) 'warehouse_code': warehouseCode,
+      if (warehouseCode != null && warehouseCode.isNotEmpty)
+        'warehouse_code': warehouseCode,
     };
     return ApiClient.post(
       'login',

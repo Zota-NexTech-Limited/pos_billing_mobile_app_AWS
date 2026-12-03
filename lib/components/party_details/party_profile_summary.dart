@@ -30,10 +30,17 @@ class PartyProfileSummary extends StatelessWidget {
               width: 56,
               height: 56,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(color: AppColors.cardBackground, shape: BoxShape.circle),
+              decoration: const BoxDecoration(
+                color: AppColors.cardBackground,
+                shape: BoxShape.circle,
+              ),
               child: Text(
                 party.initials,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
               ),
             ),
             AppSpacing.gapSm,
@@ -45,11 +52,18 @@ class PartyProfileSummary extends StatelessWidget {
                     party.displayName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textOnPrimary),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textOnPrimary,
+                    ),
                   ),
                   AppSpacing.gapXxs,
                   Text(
-                    [party.partyCode, party.phonePrimary].where((e) => (e ?? '').isNotEmpty).join('  ·  '),
+                    [
+                      party.partyCode,
+                      party.phonePrimary,
+                    ].where((e) => (e ?? '').isNotEmpty).join('  ·  '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12.5, color: onPrimaryMuted),
@@ -58,8 +72,14 @@ class PartyProfileSummary extends StatelessWidget {
                   Wrap(
                     spacing: AppSpacing.xs,
                     children: [
-                      if (party.partyTypeLabel.isNotEmpty) _HeaderPill(text: party.partyTypeLabel),
-                      _HeaderPill(text: isActive ? 'Active' : 'Inactive', dotColor: isActive ? AppColors.success : AppColors.error),
+                      if (party.partyTypeLabel.isNotEmpty)
+                        _HeaderPill(text: party.partyTypeLabel),
+                      _HeaderPill(
+                        text: isActive ? 'Active' : 'Inactive',
+                        dotColor: isActive
+                            ? AppColors.success
+                            : AppColors.error,
+                      ),
                     ],
                   ),
                 ],
@@ -83,7 +103,10 @@ class _HeaderPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: 3,
+      ),
       decoration: BoxDecoration(
         color: AppColors.textOnPrimary.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(20),
@@ -103,7 +126,14 @@ class _HeaderPill extends StatelessWidget {
             ),
             AppSpacing.gapXxs,
           ],
-          Text(text, style: const TextStyle(fontSize: 11.5, color: AppColors.textOnPrimary, fontWeight: FontWeight.w600)),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 11.5,
+              color: AppColors.textOnPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );

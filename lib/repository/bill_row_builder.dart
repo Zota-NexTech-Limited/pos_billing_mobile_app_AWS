@@ -18,7 +18,11 @@ class _Unit {
   final String uomId;
   final String groupLineId;
   final String name;
-  const _Unit({required this.uomId, required this.groupLineId, required this.name});
+  const _Unit({
+    required this.uomId,
+    required this.groupLineId,
+    required this.name,
+  });
 }
 
 /// Turns "item + quantity" into bill rows – the web's commitDraftRow rules, shared by the item
@@ -39,9 +43,15 @@ class BillRowBuilder {
     List<BatchOptionModel> batches = const [],
   }) async {
     final ctx = await _prepare(item, qty);
-    final allocations = await repo.batchSelection(itemId: item.id, quantity: qty, uomId: ctx.unit.uomId);
+    final allocations = await repo.batchSelection(
+      itemId: item.id,
+      quantity: qty,
+      uomId: ctx.unit.uomId,
+    );
     if (allocations.isEmpty) {
-      throw ApiException('${item.displayName}: no batch could be picked automatically – choose a batch.');
+      throw ApiException(
+        '${item.displayName}: no batch could be picked automatically – choose a batch.',
+      );
     }
 
     final rows = <BillRow>[];
@@ -50,10 +60,18 @@ class BillRowBuilder {
       double remaining = qty;
       for (final a in allocations) {
         if (remaining <= 0) break;
-        final take = a.allocatedQuantityInUom < remaining ? a.allocatedQuantityInUom : remaining;
+        final take = a.allocatedQuantityInUom < remaining
+            ? a.allocatedQuantityInUom
+            : remaining;
         if (take <= 0) continue;
-        final info = await _batchInfo(a.batchId, batches, fallbackExpiry: a.expiryDate);
-        rows.add(_row(ctx, a.batchId, info, a.locationId, take, discount, a.available));
+        final info = await _batchInfo(
+          a.batchId,
+          batches,
+          fallbackExpiry: a.expiryDate,
+        );
+        rows.add(
+          _row(ctx, a.batchId, info, a.locationId, take, discount, a.available),
+        );
         remaining -= take;
       }
       _checkLocations(rows);
@@ -61,8 +79,14 @@ class BillRowBuilder {
     }
 
     final a = allocations.first;
-    final info = await _batchInfo(a.batchId, batches, fallbackExpiry: a.expiryDate);
-    rows.add(_row(ctx, a.batchId, info, a.locationId, qty, discount, a.available));
+    final info = await _batchInfo(
+      a.batchId,
+      batches,
+      fallbackExpiry: a.expiryDate,
+    );
+    rows.add(
+      _row(ctx, a.batchId, info, a.locationId, qty, discount, a.available),
+    );
     _checkLocations(rows);
     return BuiltRows(rows, shortBy: firstCovers < qty ? qty - firstCovers : 0);
   }
@@ -76,17 +100,29 @@ class BillRowBuilder {
   }) async {
     final ctx = await _prepare(item, qty);
     final loc = await repo.batchLocation(item.id, batchId);
-    if (loc == null || loc.locationId.isEmpty) throw const ApiException('No location holds stock of this batch.');
-    if (loc.available <= 0) throw const ApiException('The selected batch has no available stock – pick another batch.');
+    if (loc == null || loc.locationId.isEmpty)
+      throw const ApiException('No location holds stock of this batch.');
+    if (loc.available <= 0)
+      throw const ApiException(
+        'The selected batch has no available stock – pick another batch.',
+      );
     final info = await _batchInfo(batchId, batches);
-    return BuiltRows([_row(ctx, batchId, info, loc.locationId, qty, discount, loc.available)]);
+    return BuiltRows([
+      _row(ctx, batchId, info, loc.locationId, qty, discount, loc.available),
+    ]);
   }
 
   /// Same line, another batch – the location (and its stock) follows the batch.
-  Future<BillRow> changeBatch(BillRow row, String batchId, {List<BatchOptionModel> batches = const []}) async {
+  Future<BillRow> changeBatch(
+    BillRow row,
+    String batchId, {
+    List<BatchOptionModel> batches = const [],
+  }) async {
     final loc = await repo.batchLocation(row.itemId, batchId);
-    if (loc == null || loc.locationId.isEmpty) throw const ApiException('No location holds stock of this batch.');
-    if (loc.available <= 0) throw const ApiException('This batch has no available stock.');
+    if (loc == null || loc.locationId.isEmpty)
+      throw const ApiException('No location holds stock of this batch.');
+    if (loc.available <= 0)
+      throw const ApiException('This batch has no available stock.');
     final info = await _batchInfo(batchId, batches);
     final locations = await repo.locationPaths();
     return row.withBatch(
@@ -106,27 +142,52 @@ class BillRowBuilder {
     if (qty <= 0) throw const ApiException('Enter a quantity');
     final stock = await repo.availableQty(item.id);
     if (stock != null && stock <= 0) {
-      throw ApiException("${item.displayName} has no available stock – it can't be added to the bill.");
+      throw ApiException(
+        "${item.displayName} has no available stock – it can't be added to the bill.",
+      );
     }
     final detail = await repo.item(item.id);
     final unit = await _resolveUnit(item, detail);
     final locations = await repo.locationPaths();
-    final mfgId = item.manufacturerId.isNotEmpty ? item.manufacturerId : (detail?.manufacturerId ?? '');
+    final mfgId = item.manufacturerId.isNotEmpty
+        ? item.manufacturerId
+        : (detail?.manufacturerId ?? '');
     var mfg = await repo.manufacturerName(mfgId);
-    if (mfg.isEmpty) mfg = item.mfgBy.isNotEmpty ? item.mfgBy : (detail?.mfgBy ?? '');
-    return _Ctx(item: item, detail: detail, unit: unit, locations: locations, mfgName: mfg);
+    if (mfg.isEmpty)
+      mfg = item.mfgBy.isNotEmpty ? item.mfgBy : (detail?.mfgBy ?? '');
+    return _Ctx(
+      item: item,
+      detail: detail,
+      unit: unit,
+      locations: locations,
+      mfgName: mfg,
+    );
   }
 
-  Future<_Unit> _resolveUnit(ItemSearchModel it, ItemSearchModel? detail) async {
-    final groupId = it.uomGroupId.isNotEmpty ? it.uomGroupId : (detail?.uomGroupId ?? '');
-    if (groupId.isEmpty) throw ApiException('${it.displayName} has no unit group set up in Product Info.');
+  Future<_Unit> _resolveUnit(
+    ItemSearchModel it,
+    ItemSearchModel? detail,
+  ) async {
+    final groupId = it.uomGroupId.isNotEmpty
+        ? it.uomGroupId
+        : (detail?.uomGroupId ?? '');
+    if (groupId.isEmpty)
+      throw ApiException(
+        '${it.displayName} has no unit group set up in Product Info.',
+      );
     final lines = await repo.uomGroupLines(groupId);
     final names = await repo.uomNames();
 
-    var uomId = it.baseUomId.isNotEmpty ? it.baseUomId : (detail?.baseUomId ?? '');
-    final uomName = it.uomName.isNotEmpty ? it.uomName : (detail?.uomName ?? '');
+    var uomId = it.baseUomId.isNotEmpty
+        ? it.baseUomId
+        : (detail?.baseUomId ?? '');
+    final uomName = it.uomName.isNotEmpty
+        ? it.uomName
+        : (detail?.uomName ?? '');
     if (uomId.isEmpty && uomName.isNotEmpty) {
-      final match = names.entries.where((e) => e.value.toLowerCase() == uomName.toLowerCase());
+      final match = names.entries.where(
+        (e) => e.value.toLowerCase() == uomName.toLowerCase(),
+      );
       if (match.isNotEmpty) uomId = match.first.key;
     }
     UomGroupLineModel? line;
@@ -134,34 +195,62 @@ class BillRowBuilder {
       if (l.uomId == uomId) line = l;
     }
     if (line == null && lines.length == 1) line = lines.first;
-    if (line == null) throw ApiException('${it.displayName} has no valid unit – check its unit group in Product Info.');
-    return _Unit(uomId: line.uomId, groupLineId: line.id, name: names[line.uomId] ?? uomName);
+    if (line == null)
+      throw ApiException(
+        '${it.displayName} has no valid unit – check its unit group in Product Info.',
+      );
+    return _Unit(
+      uomId: line.uomId,
+      groupLineId: line.id,
+      name: names[line.uomId] ?? uomName,
+    );
   }
 
-  Future<BatchInfoModel> _batchInfo(String batchId, List<BatchOptionModel> batches, {DateTime? fallbackExpiry}) async {
+  Future<BatchInfoModel> _batchInfo(
+    String batchId,
+    List<BatchOptionModel> batches, {
+    DateTime? fallbackExpiry,
+  }) async {
     for (final b in batches) {
       if (b.id == batchId && b.batchNumber.isNotEmpty) {
-        return BatchInfoModel(batchNumber: b.batchNumber, expiryDate: b.expiryDate ?? fallbackExpiry, mrp: b.mrp);
+        return BatchInfoModel(
+          batchNumber: b.batchNumber,
+          expiryDate: b.expiryDate ?? fallbackExpiry,
+          mrp: b.mrp,
+        );
       }
     }
     final info = await repo.batchInfo(batchId);
-    return info ?? BatchInfoModel(batchNumber: '', expiryDate: fallbackExpiry, mrp: 0);
+    return info ??
+        BatchInfoModel(batchNumber: '', expiryDate: fallbackExpiry, mrp: 0);
   }
 
   void _checkLocations(List<BillRow> rows) {
     if (rows.any((r) => r.locationId.isEmpty)) {
-      throw const ApiException("This item has no stock location – it can't be billed.");
+      throw const ApiException(
+        "This item has no stock location – it can't be billed.",
+      );
     }
   }
 
-  BillRow _row(_Ctx c, String batchId, BatchInfoModel info, String locationId, double qty, double discount, double? avail) {
+  BillRow _row(
+    _Ctx c,
+    String batchId,
+    BatchInfoModel info,
+    String locationId,
+    double qty,
+    double discount,
+    double? avail,
+  ) {
     final it = c.item;
     final d = c.detail;
     return BillRow(
       itemId: it.id,
       itemCode: it.itemCode.isNotEmpty ? it.itemCode : (d?.itemCode ?? ''),
       itemName: it.itemName.isNotEmpty ? it.itemName : (d?.itemName ?? ''),
-      genericName: it.genericName.isNotEmpty ? it.genericName : (d?.genericName ?? ''),
+      genericName: it.genericName.isNotEmpty
+          ? it.genericName
+          : (d?.genericName ?? ''),
       batchId: batchId,
       batchNumber: info.batchNumber,
       expiryDate: info.expiryDate,
@@ -188,5 +277,11 @@ class _Ctx {
   final Map<String, String> locations;
   final String mfgName;
 
-  const _Ctx({required this.item, required this.detail, required this.unit, required this.locations, required this.mfgName});
+  const _Ctx({
+    required this.item,
+    required this.detail,
+    required this.unit,
+    required this.locations,
+    required this.mfgName,
+  });
 }

@@ -10,7 +10,12 @@ class QuickAction {
   /// Shown, but greyed out (e.g. Other Stores – disabled on the web too).
   final bool disabled;
 
-  const QuickAction({required this.icon, required this.label, this.onTap, this.disabled = false});
+  const QuickAction({
+    required this.icon,
+    required this.label,
+    this.onTap,
+    this.disabled = false,
+  });
 }
 
 /// The web billing toolbar, mobile style:
@@ -23,7 +28,10 @@ class BillQuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
@@ -61,7 +69,9 @@ class _ActionButton extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: disabled ? AppColors.inputFill : AppColors.cardBackground,
+                  color: disabled
+                      ? AppColors.inputFill
+                      : AppColors.cardBackground,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                   border: Border.all(color: AppColors.border),
                 ),
@@ -73,7 +83,13 @@ class _ActionButton extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: disabled ? AppColors.iconDisabled : AppColors.iconDefault),
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  color: disabled
+                      ? AppColors.iconDisabled
+                      : AppColors.iconDefault,
+                ),
               ),
             ],
           ),

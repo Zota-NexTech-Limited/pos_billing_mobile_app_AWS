@@ -26,12 +26,30 @@ class DateRangeField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: AppDateField(hint: 'From date', value: fromDate, onTap: onFromTap, onClear: onFromClear)),
+        Expanded(
+          child: AppDateField(
+            hint: 'From date',
+            value: fromDate,
+            onTap: onFromTap,
+            onClear: onFromClear,
+          ),
+        ),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          child: Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.iconDisabled),
+          child: Icon(
+            Icons.arrow_forward_rounded,
+            size: 16,
+            color: AppColors.iconDisabled,
+          ),
         ),
-        Expanded(child: AppDateField(hint: 'To date', value: toDate, onTap: onToTap, onClear: onToClear)),
+        Expanded(
+          child: AppDateField(
+            hint: 'To date',
+            value: toDate,
+            onTap: onToTap,
+            onClear: onToClear,
+          ),
+        ),
       ],
     );
   }

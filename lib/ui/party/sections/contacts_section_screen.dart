@@ -28,7 +28,8 @@ class ContactsSectionScreen extends StatelessWidget {
       section: PartySection.contacts,
       party: party,
       addLabel: 'Add contact',
-      emptyMessage: 'Add the people you deal with at this party – name, phone, email and address.',
+      emptyMessage:
+          'Add the people you deal with at this party – name, phone, email and address.',
       load: () => repo.contacts(id),
       card: (c) => RecordCardData(
         title: c.name.isEmpty ? 'Contact' : c.name,
@@ -38,12 +39,17 @@ class ContactsSectionScreen extends StatelessWidget {
           c.addressLine,
         ],
         isDefault: c.isDefault,
-        chips: [if (c.hasAddress) const InfoChip(label: 'Address', icon: Icons.location_on_outlined)],
+        chips: [
+          if (c.hasAddress)
+            const InfoChip(label: 'Address', icon: Icons.location_on_outlined),
+        ],
       ),
       isDefault: (c) => c.isDefault,
       openForm: (ctx, c, all) => Navigator.push<bool>(
         ctx,
-        SlidePageRoute(page: ContactFormScreen(party: party, contact: c, all: all)),
+        SlidePageRoute(
+          page: ContactFormScreen(party: party, contact: c, all: all),
+        ),
       ),
       delete: (c) => repo.deleteContact(id, c),
       setDefault: (c, all) => repo.setDefaultContact(id, c, all),
@@ -56,15 +62,22 @@ class ContactFormScreen extends StatefulWidget {
   final ContactPersonModel? contact;
   final List<ContactPersonModel> all;
 
-  const ContactFormScreen({super.key, required this.party, required this.contact, required this.all});
+  const ContactFormScreen({
+    super.key,
+    required this.party,
+    required this.contact,
+    required this.all,
+  });
 
   @override
   State<ContactFormScreen> createState() => _ContactFormScreenState();
 }
 
-class _ContactFormScreenState extends State<ContactFormScreen> with PincodeLookupMixin {
+class _ContactFormScreenState extends State<ContactFormScreen>
+    with PincodeLookupMixin {
   final formKey = GlobalKey<FormState>();
-  late final ContactPersonModel c = widget.contact ?? ContactPersonModel(isDefault: widget.all.isEmpty);
+  late final ContactPersonModel c =
+      widget.contact ?? ContactPersonModel(isDefault: widget.all.isEmpty);
   late final name = TextEditingController(text: c.name);
   late final designation = TextEditingController(text: c.designation);
   late final phone = TextEditingController(text: c.phone);
@@ -94,7 +107,18 @@ class _ContactFormScreenState extends State<ContactFormScreen> with PincodeLooku
 
   @override
   void dispose() {
-    for (final t in [name, designation, phone, email, pincode, address, city, district, state, country]) {
+    for (final t in [
+      name,
+      designation,
+      phone,
+      email,
+      pincode,
+      address,
+      city,
+      district,
+      state,
+      country,
+    ]) {
       t.dispose();
     }
     super.dispose();
@@ -103,7 +127,11 @@ class _ContactFormScreenState extends State<ContactFormScreen> with PincodeLooku
   Future<void> save() async {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!(formKey.currentState?.validate() ?? false)) {
-      AppToast.error(context, 'Please fix the highlighted fields', title: 'Check details');
+      AppToast.error(
+        context,
+        'Please fix the highlighted fields',
+        title: 'Check details',
+      );
       return;
     }
     c
@@ -120,8 +148,13 @@ class _ContactFormScreenState extends State<ContactFormScreen> with PincodeLooku
       ..isDefault = isDefault;
     setState(() => saving = true);
     try {
-      final sent = await PartySectionRepository.instance
-          .saveContact(widget.party.id ?? '', c, widget.all, original: original, originalAddress: originalAddress);
+      final sent = await PartySectionRepository.instance.saveContact(
+        widget.party.id ?? '',
+        c,
+        widget.all,
+        original: original,
+        originalAddress: originalAddress,
+      );
       if (!mounted) return;
       if (!sent) {
         AppToast.info(context, 'Nothing changed.', title: 'No changes');
@@ -131,7 +164,8 @@ class _ContactFormScreenState extends State<ContactFormScreen> with PincodeLooku
       AppToast.success(context, '${c.name} saved');
       Navigator.pop(context, true);
     } on ApiException catch (e) {
-      if (mounted) AppToast.error(context, e.message, title: "Couldn't save contact");
+      if (mounted)
+        AppToast.error(context, e.message, title: "Couldn't save contact");
     } catch (_) {
       if (mounted) AppToast.error(context, 'Something went wrong');
     } finally {
@@ -161,15 +195,34 @@ class _ContactFormScreenState extends State<ContactFormScreen> with PincodeLooku
               isRequired: true,
               validator: (v) => PartyRules.requiredName(v, 'Full name'),
             ),
-            AppTextField(controller: designation, label: 'Designation', hint: 'e.g. Purchase manager'),
-            AppTextField(controller: phone, label: 'Phone', type: FieldType.phone, validator: PartyRules.phoneOptional),
-            AppTextField(controller: email, label: 'Email', type: FieldType.email, validator: PartyRules.emailOptional),
-            DefaultToggle(value: isDefault, onChanged: (v) => setState(() => isDefault = v), hint: 'Main contact for this party'),
+            AppTextField(
+              controller: designation,
+              label: 'Designation',
+              hint: 'e.g. Purchase manager',
+            ),
+            AppTextField(
+              controller: phone,
+              label: 'Phone',
+              type: FieldType.phone,
+              validator: PartyRules.phoneOptional,
+            ),
+            AppTextField(
+              controller: email,
+              label: 'Email',
+              type: FieldType.email,
+              validator: PartyRules.emailOptional,
+            ),
+            DefaultToggle(
+              value: isDefault,
+              onChanged: (v) => setState(() => isDefault = v),
+              hint: 'Main contact for this party',
+            ),
           ],
         ),
         FormSectionCard(
           title: 'Address',
-          subtitle: 'Optional – City, District, State and Country fill in from the pincode',
+          subtitle:
+              'Optional – City, District, State and Country fill in from the pincode',
           icon: Icons.location_on_outlined,
           children: [
             AppTextField(
@@ -186,14 +239,35 @@ class _ContactFormScreenState extends State<ContactFormScreen> with PincodeLooku
                 country.text = info?.country ?? '';
               }),
             ),
-            AppTextField(controller: address, label: 'Address', type: FieldType.multiline, hint: 'House / street / area'),
-            FieldPair(
-              AppTextField(controller: city, label: 'City', type: FieldType.locked),
-              AppTextField(controller: district, label: 'District', type: FieldType.locked),
+            AppTextField(
+              controller: address,
+              label: 'Address',
+              type: FieldType.multiline,
+              hint: 'House / street / area',
             ),
             FieldPair(
-              AppTextField(controller: state, label: 'State', type: FieldType.locked),
-              AppTextField(controller: country, label: 'Country', type: FieldType.locked),
+              AppTextField(
+                controller: city,
+                label: 'City',
+                type: FieldType.locked,
+              ),
+              AppTextField(
+                controller: district,
+                label: 'District',
+                type: FieldType.locked,
+              ),
+            ),
+            FieldPair(
+              AppTextField(
+                controller: state,
+                label: 'State',
+                type: FieldType.locked,
+              ),
+              AppTextField(
+                controller: country,
+                label: 'Country',
+                type: FieldType.locked,
+              ),
             ),
           ],
         ),

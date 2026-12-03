@@ -46,12 +46,20 @@ class PartyCard extends StatelessWidget {
                           party.displayName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
                         ),
                         AppSpacing.gapXxs,
                         Text(
                           party.partyCode ?? '',
-                          style: const TextStyle(fontSize: 12, color: AppColors.inputHint, fontWeight: FontWeight.w500),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.inputHint,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ],
                     ),
@@ -69,11 +77,17 @@ class PartyCard extends StatelessWidget {
                     if (party.partyTypeLabel.isNotEmpty)
                       InfoChip(
                         label: party.partyTypeLabel,
-                        icon: party.partyType == 'business' ? Icons.business_rounded : Icons.person_rounded,
+                        icon: party.partyType == 'business'
+                            ? Icons.business_rounded
+                            : Icons.person_rounded,
                         style: InfoChipStyle.primary,
                       ),
                     if (party.partyCategoryLabel.isNotEmpty)
-                      InfoChip(label: party.partyCategoryLabel, icon: Icons.sell_outlined, style: InfoChipStyle.tertiary),
+                      InfoChip(
+                        label: party.partyCategoryLabel,
+                        icon: Icons.sell_outlined,
+                        style: InfoChipStyle.tertiary,
+                      ),
                     ...party.businessTypes.map((t) => InfoChip(label: t)),
                   ],
                 ),
@@ -83,9 +97,19 @@ class PartyCard extends StatelessWidget {
               AppSpacing.gapSm,
               Row(
                 children: [
-                  Expanded(child: LabeledValue(label: 'Active from', value: DateHelper.format(party.activeFromDate))),
+                  Expanded(
+                    child: LabeledValue(
+                      label: 'Active from',
+                      value: DateHelper.format(party.activeFromDate),
+                    ),
+                  ),
                   AppSpacing.gapSm,
-                  Expanded(child: LabeledValue(label: 'Last activity', value: DateHelper.format(party.lastActivityDate))),
+                  Expanded(
+                    child: LabeledValue(
+                      label: 'Last activity',
+                      value: DateHelper.format(party.lastActivityDate),
+                    ),
+                  ),
                 ],
               ),
               AppSpacing.gapSm,
@@ -94,11 +118,18 @@ class PartyCard extends StatelessWidget {
                   Expanded(
                     child: LabeledValue(
                       label: 'Phone',
-                      value: (party.phonePrimary ?? '').isEmpty ? '—' : party.phonePrimary!,
+                      value: (party.phonePrimary ?? '').isEmpty
+                          ? '—'
+                          : party.phonePrimary!,
                     ),
                   ),
                   AppSpacing.gapSm,
-                  Expanded(child: LabeledValue(label: 'Store', value: _shortId(party.storeId))),
+                  Expanded(
+                    child: LabeledValue(
+                      label: 'Store',
+                      value: _shortId(party.storeId),
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -109,7 +140,9 @@ class PartyCard extends StatelessWidget {
   }
 
   bool get _hasChips =>
-      party.partyTypeLabel.isNotEmpty || party.partyCategoryLabel.isNotEmpty || party.businessTypes.isNotEmpty;
+      party.partyTypeLabel.isNotEmpty ||
+      party.partyCategoryLabel.isNotEmpty ||
+      party.businessTypes.isNotEmpty;
 
   /// API sends only store_id (uuid) – show a short form until store name is available.
   String _shortId(String? id) {

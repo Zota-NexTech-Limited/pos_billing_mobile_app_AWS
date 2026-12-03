@@ -23,17 +23,37 @@ class ApiClient {
   static Future<http.Response> get(String name, Uri url, {bool auth = true}) =>
       send(name, 'GET', url, auth: auth);
 
-  static Future<http.Response> post(String name, Uri url, Map<String, dynamic> body,
-          {bool auth = true, Map<String, dynamic>? loggedBody, bool logResponseBody = true}) =>
-      send(name, 'POST', url, body: body, auth: auth, loggedBody: loggedBody, logResponseBody: logResponseBody);
+  static Future<http.Response> post(
+    String name,
+    Uri url,
+    Map<String, dynamic> body, {
+    bool auth = true,
+    Map<String, dynamic>? loggedBody,
+    bool logResponseBody = true,
+  }) => send(
+    name,
+    'POST',
+    url,
+    body: body,
+    auth: auth,
+    loggedBody: loggedBody,
+    logResponseBody: logResponseBody,
+  );
 
-  static Future<http.Response> patch(String name, Uri url, Map<String, dynamic> body) =>
-      send(name, 'PATCH', url, body: body);
+  static Future<http.Response> patch(
+    String name,
+    Uri url,
+    Map<String, dynamic> body,
+  ) => send(name, 'PATCH', url, body: body);
 
-  static Future<http.Response> put(String name, Uri url, Map<String, dynamic> body) =>
-      send(name, 'PUT', url, body: body);
+  static Future<http.Response> put(
+    String name,
+    Uri url,
+    Map<String, dynamic> body,
+  ) => send(name, 'PUT', url, body: body);
 
-  static Future<http.Response> delete(String name, Uri url) => send(name, 'DELETE', url);
+  static Future<http.Response> delete(String name, Uri url) =>
+      send(name, 'DELETE', url);
 
   /// [loggedBody] replaces [body] in the debug log (e.g. login, with the password masked);
   /// [logResponseBody] = false keeps a response that carries a token out of the log.
@@ -48,7 +68,10 @@ class ApiClient {
   }) async {
     final headers = auth ? Config.authHeaders() : Config.headers();
     final encoded = body == null ? null : jsonEncode(body);
-    if (body != null) _log('$name  Request body : ${loggedBody == null ? encoded : jsonEncode(loggedBody)}');
+    if (body != null)
+      _log(
+        '$name  Request body : ${loggedBody == null ? encoded : jsonEncode(loggedBody)}',
+      );
 
     final client = CustomHttpClient.client;
     final http.Response response = switch (method) {

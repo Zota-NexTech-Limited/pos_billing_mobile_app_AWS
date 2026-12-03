@@ -50,7 +50,8 @@ class _BillingScreenState extends State<BillingScreen> {
   int limit = 50;
   int offset = 0;
   bool loading = false;
-  bool refreshing = false;      // first page (re)loading – no next-page calls meanwhile
+  bool refreshing =
+      false; // first page (re)loading – no next-page calls meanwhile
   bool hasReachedEnd = false;
   String? loadMoreError;
 
@@ -91,7 +92,8 @@ class _BillingScreenState extends State<BillingScreen> {
 
   /// Switched to this tab → reload, so bills / returns made elsewhere show straight away.
   void onTabActivated() {
-    if (TabActivation.current.value == TabActivation.billing && mounted) callEvent();
+    if (TabActivation.current.value == TabActivation.billing && mounted)
+      callEvent();
   }
 
   @override
@@ -103,7 +105,8 @@ class _BillingScreenState extends State<BillingScreen> {
   }
 
   void onScroll() {
-    if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 300) {
+    if (scrollController.position.pixels >=
+        scrollController.position.maxScrollExtent - 300) {
       loadMore();
     }
   }
@@ -115,7 +118,10 @@ class _BillingScreenState extends State<BillingScreen> {
     await Navigator.push(
       context,
       SlidePageRoute(
-        page: BlocProvider(create: (context) => BillingBloc(), child: const NewBillScreen()),
+        page: BlocProvider(
+          create: (context) => BillingBloc(),
+          child: const NewBillScreen(),
+        ),
       ),
     );
     if (mounted) callEvent();
@@ -123,10 +129,18 @@ class _BillingScreenState extends State<BillingScreen> {
 
   Future<void> openBill(PosSaleModel bill) async {
     final Widget page = bill.orderStatus == BillOrderStatus.draft
-        ? BlocProvider(create: (context) => BillingBloc(), child: NewBillScreen(saleId: bill.id))
-        : BlocProvider(create: (context) => BillingBloc(), child: BillDetailScreen(saleId: bill.id));
+        ? BlocProvider(
+            create: (context) => BillingBloc(),
+            child: NewBillScreen(saleId: bill.id),
+          )
+        : BlocProvider(
+            create: (context) => BillingBloc(),
+            child: BillDetailScreen(saleId: bill.id),
+          );
     final changed = await Navigator.push(context, SlidePageRoute(page: page));
-    if (mounted && (changed == true || bill.orderStatus == BillOrderStatus.draft)) callEvent();
+    if (mounted &&
+        (changed == true || bill.orderStatus == BillOrderStatus.draft))
+      callEvent();
   }
 
   ///****************************************************
@@ -148,7 +162,8 @@ class _BillingScreenState extends State<BillingScreen> {
         billList.addAll(state.bills.where((e) => seen.add(e.id)));
         refreshing = false;
         loading = false;
-        hasReachedEnd = state.isLastPage; // fewer than a page back -> end of list
+        hasReachedEnd =
+            state.isLastPage; // fewer than a page back -> end of list
         isError = false;
         isLoading = false;
       });
@@ -168,12 +183,13 @@ class _BillingScreenState extends State<BillingScreen> {
   /// Filtering (client side over loaded pages)
 
   bool _matchesFilter(PosSaleModel b, BillFilter f) => switch (f) {
-        BillFilter.all => true,
-        BillFilter.completed => b.orderStatus == BillOrderStatus.completed && !b.isReturned,
-        BillFilter.draft => b.orderStatus == BillOrderStatus.draft,
-        BillFilter.returned => b.isReturned,
-        BillFilter.cancelled => b.orderStatus == BillOrderStatus.cancelled,
-      };
+    BillFilter.all => true,
+    BillFilter.completed =>
+      b.orderStatus == BillOrderStatus.completed && !b.isReturned,
+    BillFilter.draft => b.orderStatus == BillOrderStatus.draft,
+    BillFilter.returned => b.isReturned,
+    BillFilter.cancelled => b.orderStatus == BillOrderStatus.cancelled,
+  };
 
   List<PosSaleModel> get visibleBills {
     final q = searchController.text.trim().toLowerCase();
@@ -187,8 +203,8 @@ class _BillingScreenState extends State<BillingScreen> {
     }).toList();
   }
 
-  int _count(BillFilter f) => billList.where((b) => _matchesFilter(b, f)).length;
-
+  int _count(BillFilter f) =>
+      billList.where((b) => _matchesFilter(b, f)).length;
 
   @override
   Widget build(BuildContext context) {
@@ -202,10 +218,17 @@ class _BillingScreenState extends State<BillingScreen> {
             children: [
               AppHeaderBar(
                 title: 'Billing',
-                subtitle: isLoading ? 'Loading…' : '${billList.length} bills loaded',
+                subtitle: isLoading
+                    ? 'Loading…'
+                    : '${billList.length} bills loaded',
                 leadingIcon: Icons.receipt_long_rounded,
                 actions: [
-                  HeaderActionButton(icon: Icons.add_rounded, tooltip: 'New bill', filled: true, onTap: openNewBill),
+                  HeaderActionButton(
+                    icon: Icons.add_rounded,
+                    tooltip: 'New bill',
+                    filled: true,
+                    onTap: openNewBill,
+                  ),
                   const AccountButton(),
                 ],
                 bottom: AppSearchField(
@@ -220,17 +243,36 @@ class _BillingScreenState extends State<BillingScreen> {
                 selected: filter,
                 onSelected: (f) => setState(() => filter = f),
                 options: [
-                  ChipOption(value: BillFilter.all, label: 'All', count: billList.length),
-                  ChipOption(value: BillFilter.completed, label: 'Completed', count: _count(BillFilter.completed)),
-                  ChipOption(value: BillFilter.draft, label: 'Drafts', count: _count(BillFilter.draft)),
-                  ChipOption(value: BillFilter.returned, label: 'Returned', count: _count(BillFilter.returned)),
+                  ChipOption(
+                    value: BillFilter.all,
+                    label: 'All',
+                    count: billList.length,
+                  ),
+                  ChipOption(
+                    value: BillFilter.completed,
+                    label: 'Completed',
+                    count: _count(BillFilter.completed),
+                  ),
+                  ChipOption(
+                    value: BillFilter.draft,
+                    label: 'Drafts',
+                    count: _count(BillFilter.draft),
+                  ),
+                  ChipOption(
+                    value: BillFilter.returned,
+                    label: 'Returned',
+                    count: _count(BillFilter.returned),
+                  ),
                   //ChipOption(value: BillFilter.cancelled, label: 'Cancelled', count: _count(BillFilter.cancelled)),
                 ],
               ),
               Expanded(
                 child: RefreshIndicator(
                   color: AppColors.primary,
-                  onRefresh: () => Future.delayed(const Duration(milliseconds: 200), callEvent),
+                  onRefresh: () => Future.delayed(
+                    const Duration(milliseconds: 200),
+                    callEvent,
+                  ),
                   child: listContent(),
                 ),
               ),
@@ -260,7 +302,9 @@ class _BillingScreenState extends State<BillingScreen> {
       return ScrollableStateView(
         icon: Icons.receipt_long_outlined,
         title: billList.isEmpty ? 'No bills yet' : 'No bills found',
-        message: billList.isEmpty ? 'Tap “New bill” to create your first bill.' : 'Try a different search or filter.',
+        message: billList.isEmpty
+            ? 'Tap “New bill” to create your first bill.'
+            : 'Try a different search or filter.',
       );
     }
 
@@ -268,7 +312,12 @@ class _BillingScreenState extends State<BillingScreen> {
     return ListView.separated(
       controller: scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.bottomNavSpace),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.bottomNavSpace,
+      ),
       itemCount: list.length + 1,
       separatorBuilder: (_, _) => AppSpacing.gapSm,
       itemBuilder: (context, index) {

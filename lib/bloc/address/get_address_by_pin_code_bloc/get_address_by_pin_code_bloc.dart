@@ -8,7 +8,8 @@ import 'package:pos_billing/helper/app_log.dart';
 part 'get_address_by_pin_code_event.dart';
 part 'get_address_by_pin_code_state.dart';
 
-class GetAddressByPinCodeBloc extends Bloc<GetAddressByPinCodeEvent, GetAddressByPinCodeState> {
+class GetAddressByPinCodeBloc
+    extends Bloc<GetAddressByPinCodeEvent, GetAddressByPinCodeState> {
   late AddressDao addressDao;
   GetAddressByPinCodeBloc() : super(GetAddressByPinCodeInitial()) {
     addressDao = AddressDao();
@@ -18,40 +19,62 @@ class GetAddressByPinCodeBloc extends Bloc<GetAddressByPinCodeEvent, GetAddressB
   }
 
   Future<void> mapFetchAddressByPinCodeEvent(
-      FetchAddressByPinCodeEvent event, Emitter<GetAddressByPinCodeState> emit) async {
+    FetchAddressByPinCodeEvent event,
+    Emitter<GetAddressByPinCodeState> emit,
+  ) async {
     try {
       emit(const FetchAddressByPinCodeLoadingState());
 
-      var response = await addressDao.getAddressByPincode(pinCode: event.pinCode);
+      var response = await addressDao.getAddressByPincode(
+        pinCode: event.pinCode,
+      );
 
       List jsonDecoded = jsonDecode(response.body);
-      if (jsonDecoded[0]["Status"] == "Success" && jsonDecoded[0]["PostOffice"] != null) {
+      if (jsonDecoded[0]["Status"] == "Success" &&
+          jsonDecoded[0]["PostOffice"] != null) {
         List<String> areaList = [];
         List<String> stateList = [];
         List<String> cityList = [];
         List<String> regionList = [];
-        stateList.add(jsonDecoded[0]["PostOffice"][0]["State"]?.toString() ?? "");
-        cityList.add(jsonDecoded[0]["PostOffice"][0]["District"]?.toString() ?? "");
-        regionList.add(jsonDecoded[0]["PostOffice"][0]["Region"]?.toString() ?? "");
+        stateList.add(
+          jsonDecoded[0]["PostOffice"][0]["State"]?.toString() ?? "",
+        );
+        cityList.add(
+          jsonDecoded[0]["PostOffice"][0]["District"]?.toString() ?? "",
+        );
+        regionList.add(
+          jsonDecoded[0]["PostOffice"][0]["Region"]?.toString() ?? "",
+        );
         for (int i = 0; i < jsonDecoded[0]["PostOffice"].length; i++) {
           areaList.add(jsonDecoded[0]["PostOffice"][i]["Name"].toString());
         }
 
-        emit(FetchAddressByPinCodeSuccessState(
-          pinCode: event.pinCode,
-          areaList: areaList,
-          cityList: cityList,
-          stateList: stateList,
-          regionList: regionList,
-        ));
+        emit(
+          FetchAddressByPinCodeSuccessState(
+            pinCode: event.pinCode,
+            areaList: areaList,
+            cityList: cityList,
+            stateList: stateList,
+            regionList: regionList,
+          ),
+        );
       } else {
-        String message = jsonDecoded[0]["Message"]?.toString() ?? "Invalid pincode";
+        String message =
+            jsonDecoded[0]["Message"]?.toString() ?? "Invalid pincode";
         AppLog.d("The failure reason: $message");
-        emit(FetchAddressByPinCodeFailedState(message: message == "No records found" ? "Invalid pincode" : message));
+        emit(
+          FetchAddressByPinCodeFailedState(
+            message: message == "No records found"
+                ? "Invalid pincode"
+                : message,
+          ),
+        );
       }
     } catch (error) {
       AppLog.d("The error of FetchAddressByPinCode : $error");
-      emit(const FetchAddressByPinCodeFailedState(message: "Something went wrong"));
+      emit(
+        const FetchAddressByPinCodeFailedState(message: "Something went wrong"),
+      );
     }
   }
 }

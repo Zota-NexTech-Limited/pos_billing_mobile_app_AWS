@@ -28,7 +28,8 @@ class CheckboxGroupField extends StatelessWidget {
       key: ValueKey(selected.length),
       initialValue: selected,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      validator: (v) => Validators.selection(v, isRequired: isRequired, fieldName: label),
+      validator: (v) =>
+          Validators.selection(v, isRequired: isRequired, fieldName: label),
       builder: (state) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -38,21 +39,29 @@ class CheckboxGroupField extends StatelessWidget {
           Wrap(
             spacing: AppSpacing.xs,
             children: options
-                .map((o) => SelectionTile(
-                      label: o,
-                      selected: selected.contains(o),
-                      isRadio: false,
-                      compact: true,
-                      onTap: () {
-                        final next = {...selected};
-                        next.contains(o) ? next.remove(o) : next.add(o);
-                        onChanged(next);
-                      },
-                    ))
+                .map(
+                  (o) => SelectionTile(
+                    label: o,
+                    selected: selected.contains(o),
+                    isRadio: false,
+                    compact: true,
+                    onTap: () {
+                      final next = {...selected};
+                      next.contains(o) ? next.remove(o) : next.add(o);
+                      onChanged(next);
+                    },
+                  ),
+                )
                 .toList(),
           ),
           if (state.hasError)
-            Text(state.errorText!, style: const TextStyle(color: AppColors.inputErrorText, fontSize: 12)),
+            Text(
+              state.errorText!,
+              style: const TextStyle(
+                color: AppColors.inputErrorText,
+                fontSize: 12,
+              ),
+            ),
         ],
       ),
     );

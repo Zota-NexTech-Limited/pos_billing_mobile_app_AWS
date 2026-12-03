@@ -26,7 +26,12 @@ class AlternativesSheet extends StatefulWidget {
   final List<AltTarget> itemsOnBill;
   final Set<String> itemIdsOnBill;
 
-  const AlternativesSheet({super.key, this.target, this.itemsOnBill = const [], this.itemIdsOnBill = const {}});
+  const AlternativesSheet({
+    super.key,
+    this.target,
+    this.itemsOnBill = const [],
+    this.itemIdsOnBill = const {},
+  });
 
   static Future<ItemSearchModel?> show(
     BuildContext context, {
@@ -36,7 +41,11 @@ class AlternativesSheet extends StatefulWidget {
   }) {
     return BillingSheet.show<ItemSearchModel>(
       context,
-      builder: (_) => AlternativesSheet(target: target, itemsOnBill: itemsOnBill, itemIdsOnBill: itemIdsOnBill),
+      builder: (_) => AlternativesSheet(
+        target: target,
+        itemsOnBill: itemsOnBill,
+        itemIdsOnBill: itemIdsOnBill,
+      ),
     );
   }
 
@@ -89,11 +98,13 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
     });
     try {
       final list = await repo.alternatives(t.itemId);
-      if (mounted && target?.itemId == t.itemId) setState(() => alternatives = list);
+      if (mounted && target?.itemId == t.itemId)
+        setState(() => alternatives = list);
     } on ApiException catch (e) {
       if (mounted) setState(() => error = e.message);
     } catch (_) {
-      if (mounted) setState(() => error = 'Failed to load alternatives for this item');
+      if (mounted)
+        setState(() => error = 'Failed to load alternatives for this item');
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -152,46 +163,88 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
         SizedBox(
           height: 3,
           child: searching
-              ? const LinearProgressIndicator(minHeight: 2, color: AppColors.primary, backgroundColor: Colors.transparent)
+              ? const LinearProgressIndicator(
+                  minHeight: 2,
+                  color: AppColors.primary,
+                  backgroundColor: Colors.transparent,
+                )
               : null,
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              AppSpacing.lg,
+            ),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
-              if (searchController.text.trim().length < 2 && widget.itemsOnBill.isNotEmpty) ...[
-                const Text('ITEMS ON THIS BILL',
-                    style: TextStyle(fontSize: 11.5, letterSpacing: 0.6, color: AppColors.iconDefault, fontWeight: FontWeight.w700)),
+              if (searchController.text.trim().length < 2 &&
+                  widget.itemsOnBill.isNotEmpty) ...[
+                const Text(
+                  'ITEMS ON THIS BILL',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    letterSpacing: 0.6,
+                    color: AppColors.iconDefault,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 AppSpacing.gapXs,
                 Wrap(
                   spacing: AppSpacing.xs,
                   runSpacing: AppSpacing.xs,
                   children: widget.itemsOnBill
-                      .map((i) => ActionChip(
-                            label: Text(i.label),
-                            avatar: const Icon(Icons.swap_horiz_rounded, size: 16, color: AppColors.primary),
-                            labelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-                            backgroundColor: AppColors.cardBackground,
-                            side: const BorderSide(color: AppColors.border),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                            onPressed: () => setTarget(i),
-                          ))
+                      .map(
+                        (i) => ActionChip(
+                          label: Text(i.label),
+                          avatar: const Icon(
+                            Icons.swap_horiz_rounded,
+                            size: 16,
+                            color: AppColors.primary,
+                          ),
+                          labelStyle: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                          backgroundColor: AppColors.cardBackground,
+                          side: const BorderSide(color: AppColors.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          onPressed: () => setTarget(i),
+                        ),
+                      )
                       .toList(),
                 ),
               ],
-              if (searchController.text.trim().length < 2 && widget.itemsOnBill.isEmpty)
+              if (searchController.text.trim().length < 2 &&
+                  widget.itemsOnBill.isEmpty)
                 const SheetHint(
                   icon: Icons.swap_horiz_rounded,
                   title: 'Find substitutes',
-                  message: 'Search a medicine to see items with the same molecule.',
+                  message:
+                      'Search a medicine to see items with the same molecule.',
                 ),
               for (final r in searchResults) ...[
                 _ItemTile(
                   title: r.displayName,
-                  subtitle: [r.itemCode, if (r.genericName.isNotEmpty) r.genericName].join('  ·  '),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.iconDefault),
-                  onTap: () => setTarget(AltTarget(r.id, r.itemCode.isNotEmpty ? r.itemCode : r.itemName)),
+                  subtitle: [
+                    r.itemCode,
+                    if (r.genericName.isNotEmpty) r.genericName,
+                  ].join('  ·  '),
+                  trailing: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.iconDefault,
+                  ),
+                  onTap: () => setTarget(
+                    AltTarget(
+                      r.id,
+                      r.itemCode.isNotEmpty ? r.itemCode : r.itemName,
+                    ),
+                  ),
                 ),
                 AppSpacing.gapXs,
               ],
@@ -203,14 +256,30 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
   }
 
   Widget alternativesView() {
-    if (loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
+    if (loading)
+      return const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+          strokeWidth: 2.4,
+        ),
+      );
     if (error != null) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SheetHint(icon: Icons.cloud_off_rounded, title: "Couldn't load alternatives", message: error!),
-            AppPrimaryButton(label: 'Try again', icon: Icons.refresh_rounded, expand: false, height: 44, onPressed: load),
+            SheetHint(
+              icon: Icons.cloud_off_rounded,
+              title: "Couldn't load alternatives",
+              message: error!,
+            ),
+            AppPrimaryButton(
+              label: 'Try again',
+              icon: Icons.refresh_rounded,
+              expand: false,
+              height: 44,
+              onPressed: load,
+            ),
           ],
         ),
       );
@@ -223,7 +292,12 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       itemCount: alternatives.length,
       separatorBuilder: (_, _) => AppSpacing.gapXs,
       itemBuilder: (context, i) {
@@ -234,16 +308,25 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
         final out = stock != null && stock <= 0;
         return _ItemTile(
           title: it.displayName,
-          subtitle: [it.itemCode, if (it.genericName.isNotEmpty) it.genericName].join('  ·  '),
+          subtitle: [
+            it.itemCode,
+            if (it.genericName.isNotEmpty) it.genericName,
+          ].join('  ·  '),
           extra: Wrap(
             spacing: AppSpacing.xs,
             children: [
               InfoChip(
-                label: stock == null ? 'Stock —' : (out ? 'Out of stock' : '${Money.qty(stock)} in stock'),
+                label: stock == null
+                    ? 'Stock —'
+                    : (out ? 'Out of stock' : '${Money.qty(stock)} in stock'),
                 icon: Icons.inventory_rounded,
                 style: out ? InfoChipStyle.secondary : InfoChipStyle.primary,
               ),
-              if (it.unitPrice > 0) InfoChip(label: Money.format(it.unitPrice), style: InfoChipStyle.tertiary),
+              if (it.unitPrice > 0)
+                InfoChip(
+                  label: Money.format(it.unitPrice),
+                  style: InfoChipStyle.tertiary,
+                ),
             ],
           ),
           trailing: onBill
@@ -253,9 +336,14 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     visualDensity: VisualDensity.compact,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusSm)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                    ),
                   ),
-                  child: const Text('Use', style: TextStyle(fontWeight: FontWeight.w700)),
+                  child: const Text(
+                    'Use',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
         );
       },
@@ -270,7 +358,13 @@ class _ItemTile extends StatelessWidget {
   final Widget trailing;
   final VoidCallback? onTap;
 
-  const _ItemTile({required this.title, required this.subtitle, required this.trailing, this.extra, this.onTap});
+  const _ItemTile({
+    required this.title,
+    required this.subtitle,
+    required this.trailing,
+    this.extra,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -291,20 +385,40 @@ class _ItemTile extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(10)),
-                child: const Icon(Icons.medication_rounded, size: 20, color: AppColors.primary),
+                decoration: BoxDecoration(
+                  color: AppColors.navyLight,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.medication_rounded,
+                  size: 20,
+                  color: AppColors.primary,
+                ),
               ),
               AppSpacing.gapSm,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11.5, color: AppColors.inputHint, fontWeight: FontWeight.w600)),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.inputHint,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     if (extra != null) ...[AppSpacing.gapXs, extra!],
                   ],
                 ),

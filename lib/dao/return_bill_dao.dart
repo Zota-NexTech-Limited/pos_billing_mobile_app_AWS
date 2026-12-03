@@ -22,17 +22,34 @@ class ReturnBillDao {
   }
 
   /// GET /pos/credit-notes/:id → { creditNote, lines, refunds }
-  Future<http.Response> getCreditNoteById({required String id, required String warehouseId}) {
-    return ApiClient.get('getCreditNoteById', ApiClient.uri('/pos/credit-notes/$id', {'warehouse_id': warehouseId}));
+  Future<http.Response> getCreditNoteById({
+    required String id,
+    required String warehouseId,
+  }) {
+    return ApiClient.get(
+      'getCreditNoteById',
+      ApiClient.uri('/pos/credit-notes/$id', {'warehouse_id': warehouseId}),
+    );
   }
 
   /// POST /pos/credit-notes
   Future<http.Response> createCreditNote({required Map<String, dynamic> body}) {
-    return ApiClient.post('createCreditNote', ApiClient.uri('/pos/credit-notes'), body);
+    return ApiClient.post(
+      'createCreditNote',
+      ApiClient.uri('/pos/credit-notes'),
+      body,
+    );
   }
 
   /// POST /pos/credit-notes/:id/void
-  Future<http.Response> voidCreditNote({required String id, required Map<String, dynamic> body}) {
-    return ApiClient.post('voidCreditNote', ApiClient.uri('/pos/credit-notes/$id/void'), body);
+  Future<http.Response> voidCreditNote({
+    required String id,
+    required Map<String, dynamic> body,
+  }) {
+    return ApiClient.post(
+      'voidCreditNote',
+      ApiClient.uri('/pos/credit-notes/$id/void'),
+      body,
+    );
   }
 }

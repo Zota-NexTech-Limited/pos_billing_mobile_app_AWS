@@ -8,7 +8,12 @@ class ProgressSummaryBar extends StatelessWidget {
   final int total;
   final String suffix;
 
-  const ProgressSummaryBar({super.key, required this.done, required this.total, this.suffix = 'complete'});
+  const ProgressSummaryBar({
+    super.key,
+    required this.done,
+    required this.total,
+    this.suffix = 'complete',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +30,12 @@ class ProgressSummaryBar extends StatelessWidget {
               builder: (_, value, _) => LinearProgressIndicator(
                 value: value,
                 minHeight: 6,
-                backgroundColor: AppColors.textOnPrimary.withValues(alpha: 0.22),
-                valueColor: const AlwaysStoppedAnimation(AppColors.textOnPrimary),
+                backgroundColor: AppColors.textOnPrimary.withValues(
+                  alpha: 0.22,
+                ),
+                valueColor: const AlwaysStoppedAnimation(
+                  AppColors.textOnPrimary,
+                ),
               ),
             ),
           ),
@@ -35,11 +44,17 @@ class ProgressSummaryBar extends StatelessWidget {
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: '$done', style: const TextStyle(fontWeight: FontWeight.w700)),
+              TextSpan(
+                text: '$done',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               TextSpan(text: ' of $total $suffix'),
             ],
           ),
-          style: TextStyle(fontSize: 12.5, color: AppColors.textOnPrimary.withValues(alpha: 0.9)),
+          style: TextStyle(
+            fontSize: 12.5,
+            color: AppColors.textOnPrimary.withValues(alpha: 0.9),
+          ),
         ),
       ],
     );

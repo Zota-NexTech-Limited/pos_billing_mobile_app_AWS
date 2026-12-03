@@ -7,7 +7,11 @@ class BottomNavItemData {
   final IconData icon;
   final IconData activeIcon;
 
-  const BottomNavItemData({required this.label, required this.icon, required this.activeIcon});
+  const BottomNavItemData({
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+  });
 }
 
 /// One tab (icon + label). The moving pill behind it is drawn by AppBottomNavBar;
@@ -46,7 +50,8 @@ class BottomNavItem extends StatelessWidget {
               curve: Curves.easeOutBack,
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
-                transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+                transitionBuilder: (child, anim) =>
+                    ScaleTransition(scale: anim, child: child),
                 child: Icon(
                   isSelected ? data.activeIcon : data.icon,
                   key: ValueKey(isSelected),
@@ -64,7 +69,11 @@ class BottomNavItem extends StatelessWidget {
                 color: color,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
-              child: Text(data.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text(
+                data.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),

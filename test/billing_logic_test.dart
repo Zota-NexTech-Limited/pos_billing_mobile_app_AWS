@@ -10,7 +10,12 @@ import 'package:pos_billing/models/return_bill/credit_note_model.dart';
 void main() {
   group('BillingCalc.lineAmounts (tax-inclusive prices)', () {
     test('discount first, then GST is backed out of the net', () {
-      final a = BillingCalc.lineAmounts(qty: 2, price: 50, discountPercentage: 10, gstPercentage: 12);
+      final a = BillingCalc.lineAmounts(
+        qty: 2,
+        price: 50,
+        discountPercentage: 10,
+        gstPercentage: 12,
+      );
       expect(a.gross, 100.0);
       expect(a.discount, 10.0);
       expect(a.total, 90.0);
@@ -22,7 +27,12 @@ void main() {
     });
 
     test('odd paisa of GST goes to SGST', () {
-      final a = BillingCalc.lineAmounts(qty: 1, price: 1.05, discountPercentage: 0, gstPercentage: 5);
+      final a = BillingCalc.lineAmounts(
+        qty: 1,
+        price: 1.05,
+        discountPercentage: 0,
+        gstPercentage: 5,
+      );
       expect(a.taxable, 1.0);
       expect(a.tax, 0.05);
       expect(a.cgst, 0.02);
@@ -30,20 +40,35 @@ void main() {
     });
 
     test('no GST: taxable equals the net', () {
-      final a = BillingCalc.lineAmounts(qty: 3, price: 10, discountPercentage: 0, gstPercentage: 0);
+      final a = BillingCalc.lineAmounts(
+        qty: 3,
+        price: 10,
+        discountPercentage: 0,
+        gstPercentage: 0,
+      );
       expect(a.total, 30.0);
       expect(a.taxable, 30.0);
       expect(a.tax, 0.0);
     });
 
     test('a discount above 100% never makes the line negative', () {
-      final a = BillingCalc.lineAmounts(qty: 1, price: 100, discountPercentage: 150, gstPercentage: 12);
+      final a = BillingCalc.lineAmounts(
+        qty: 1,
+        price: 100,
+        discountPercentage: 150,
+        gstPercentage: 12,
+      );
       expect(a.total, 0.0);
       expect(a.tax, 0.0);
     });
 
     test('zero quantity has no per-unit price', () {
-      final a = BillingCalc.lineAmounts(qty: 0, price: 100, discountPercentage: 0, gstPercentage: 12);
+      final a = BillingCalc.lineAmounts(
+        qty: 0,
+        price: 100,
+        discountPercentage: 0,
+        gstPercentage: 12,
+      );
       expect(a.finalPrice, 0.0);
     });
   });
@@ -73,43 +98,63 @@ void main() {
   });
 
   group('ReturnTotals (must match the backend or the refund is rejected)', () {
-    ReturnRow row({required double billed, required double returned, double price = 50, double discount = 10}) => ReturnRow(
-          posSaleLineId: 'line-1',
-          itemId: 'item-1',
-          itemCode: 'I-1',
-          itemName: 'Item',
-          batchNumber: 'B1',
-          expiryDate: null,
-          uomName: 'Strip',
-          locationId: 'loc-1',
-          locationPath: 'A/1',
-          billedQty: billed,
-          billedFreeQty: 0,
-          price: price,
-          mrp: price,
-          discountAmount: discount,
-          gstPercentage: 12,
-          lineTotal: billed * price - discount,
-          returnQty: returned,
-        );
+    ReturnRow row({
+      required double billed,
+      required double returned,
+      double price = 50,
+      double discount = 10,
+    }) => ReturnRow(
+      posSaleLineId: 'line-1',
+      itemId: 'item-1',
+      itemCode: 'I-1',
+      itemName: 'Item',
+      batchNumber: 'B1',
+      expiryDate: null,
+      uomName: 'Strip',
+      locationId: 'loc-1',
+      locationPath: 'A/1',
+      billedQty: billed,
+      billedFreeQty: 0,
+      price: price,
+      mrp: price,
+      discountAmount: discount,
+      gstPercentage: 12,
+      lineTotal: billed * price - discount,
+      returnQty: returned,
+    );
 
-    test('line discount and invoice discount are pro-rated, total rounded to the rupee', () {
-      final t = ReturnTotals.compute([row(billed: 2, returned: 1)], saleInvoiceDiscount: 9, billNetTotal: 90);
-      expect(t.subtotal, 50.0);
-      expect(t.lineDiscount, 5.0);
-      expect(t.invoiceDiscount, 4.5);
-      expect(t.total, 41.0); // 40.50 → nearest rupee
-      expect(t.itemCount, 1.0);
-    });
+    test(
+      'line discount and invoice discount are pro-rated, total rounded to the rupee',
+      () {
+        final t = ReturnTotals.compute(
+          [row(billed: 2, returned: 1)],
+          saleInvoiceDiscount: 9,
+          billNetTotal: 90,
+        );
+        expect(t.subtotal, 50.0);
+        expect(t.lineDiscount, 5.0);
+        expect(t.invoiceDiscount, 4.5);
+        expect(t.total, 41.0); // 40.50 → nearest rupee
+        expect(t.itemCount, 1.0);
+      },
+    );
 
     test('rows not being returned are ignored', () {
-      final t = ReturnTotals.compute([row(billed: 2, returned: 0)], saleInvoiceDiscount: 0, billNetTotal: 90);
+      final t = ReturnTotals.compute(
+        [row(billed: 2, returned: 0)],
+        saleInvoiceDiscount: 0,
+        billNetTotal: 90,
+      );
       expect(t.total, 0.0);
       expect(t.itemCount, 0.0);
     });
 
     test('a full return refunds the full line', () {
-      final t = ReturnTotals.compute([row(billed: 2, returned: 2)], saleInvoiceDiscount: 0, billNetTotal: 90);
+      final t = ReturnTotals.compute(
+        [row(billed: 2, returned: 2)],
+        saleInvoiceDiscount: 0,
+        billNetTotal: 90,
+      );
       expect(t.total, 90.0);
     });
 
@@ -120,7 +165,11 @@ void main() {
   });
 
   group('Status mapping', () {
-    PosSaleModel sale(String status) => PosSaleModel.fromJson({'id': 's1', 'status': status, 'total_amount': '100.00'});
+    PosSaleModel sale(String status) => PosSaleModel.fromJson({
+      'id': 's1',
+      'status': status,
+      'total_amount': '100.00',
+    });
 
     test('bill statuses', () {
       expect(sale('draft').orderStatus, BillOrderStatus.draft);
@@ -145,7 +194,9 @@ void main() {
 
   group('JwtHelper', () {
     String token(Map<String, dynamic> claims) {
-      final body = base64Url.encode(utf8.encode(jsonEncode(claims))).replaceAll('=', '');
+      final body = base64Url
+          .encode(utf8.encode(jsonEncode(claims)))
+          .replaceAll('=', '');
       return 'Bearer header.$body.signature';
     }
 

@@ -14,7 +14,9 @@ class QRScannerScreen extends StatefulWidget {
   static Future<String?> scan(BuildContext context) async {
     String? result;
     await Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute(builder: (_) => QRScannerScreen(scannedCode: (code) => result = code)),
+      MaterialPageRoute(
+        builder: (_) => QRScannerScreen(scannedCode: (code) => result = code),
+      ),
     );
     return result;
   }
@@ -41,7 +43,10 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('Scan Barcode', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: const Text(
+          'Scan Barcode',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.iconOnPrimary,
       ),

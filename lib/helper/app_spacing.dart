@@ -30,7 +30,12 @@ class AppSpacing {
   // Common paddings
   static const EdgeInsets screen = EdgeInsets.symmetric(horizontal: md);
   static const EdgeInsets card = EdgeInsets.all(md);
-  static const EdgeInsets list = EdgeInsets.fromLTRB(md, md, md, bottomNavSpace);
+  static const EdgeInsets list = EdgeInsets.fromLTRB(
+    md,
+    md,
+    md,
+    bottomNavSpace,
+  );
 
   // Gaps
   static const SizedBox gapXxs = SizedBox(width: xxs, height: xxs);

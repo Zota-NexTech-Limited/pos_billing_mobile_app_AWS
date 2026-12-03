@@ -27,7 +27,9 @@ class AppPrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null || isLoading;
     final radius = BorderRadius.circular(AppSpacing.radiusMd);
-    final textColor = enabled ? AppColors.buttonPrimaryText : AppColors.buttonDisabledText;
+    final textColor = enabled
+        ? AppColors.buttonPrimaryText
+        : AppColors.buttonDisabledText;
 
     return SizedBox(
       width: expand ? double.infinity : null,
@@ -60,13 +62,26 @@ class AppPrimaryButton extends StatelessWidget {
                     ? SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: textColor),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: textColor,
+                        ),
                       )
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (icon != null) ...[Icon(icon, size: 18, color: textColor), AppSpacing.gapXs],
-                          Text(label, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: textColor)),
+                          if (icon != null) ...[
+                            Icon(icon, size: 18, color: textColor),
+                            AppSpacing.gapXs,
+                          ],
+                          Text(
+                            label,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                              color: textColor,
+                            ),
+                          ),
                         ],
                       ),
               ),

@@ -47,9 +47,10 @@ class _PartyScreenState extends State<PartyScreen> {
   /// Pagination
   int limit = 100;
   int offset = 0;
-  bool loading = false;        // next page is loading
-  bool refreshing = false;      // first page (re)loading – no next-page calls meanwhile
-  bool hasReachedEnd = false;  // count < limit -> no more pages
+  bool loading = false; // next page is loading
+  bool refreshing =
+      false; // first page (re)loading – no next-page calls meanwhile
+  bool hasReachedEnd = false; // count < limit -> no more pages
   String? loadMoreError;
 
   /// Search / filter
@@ -92,7 +93,8 @@ class _PartyScreenState extends State<PartyScreen> {
 
   /// Switched to this tab → reload, so bills / returns made elsewhere show straight away.
   void onTabActivated() {
-    if (TabActivation.current.value == TabActivation.party && mounted) callEvent();
+    if (TabActivation.current.value == TabActivation.party && mounted)
+      callEvent();
   }
 
   @override
@@ -104,7 +106,8 @@ class _PartyScreenState extends State<PartyScreen> {
   }
 
   void onScroll() {
-    if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 300) {
+    if (scrollController.position.pixels >=
+        scrollController.position.maxScrollExtent - 300) {
       loadMore();
     }
   }
@@ -160,7 +163,8 @@ class _PartyScreenState extends State<PartyScreen> {
         partyList.addAll(state.partyList.where((e) => seen.add(e.id)));
         refreshing = false;
         loading = false;
-        hasReachedEnd = state.isLastPage; // fewer than a page back -> end of list
+        hasReachedEnd =
+            state.isLastPage; // fewer than a page back -> end of list
         isError = false;
         isLoading = false;
       });
@@ -189,7 +193,9 @@ class _PartyScreenState extends State<PartyScreen> {
               /// Fixed header – doesn't scroll with the list
               AppHeaderBar(
                 title: 'Parties',
-                subtitle: isLoading ? 'Loading…' : '${partyList.length} parties loaded',
+                subtitle: isLoading
+                    ? 'Loading…'
+                    : '${partyList.length} parties loaded',
                 leadingIcon: Icons.groups_2_rounded,
                 actions: [
                   HeaderActionButton(
@@ -217,15 +223,20 @@ class _PartyScreenState extends State<PartyScreen> {
               ActiveFilterBar(
                 count: filterSelection.count,
                 onEdit: openFilter,
-                onClear: () => setState(() => filterSelection = const PartyFilterSelection()),
+                onClear: () => setState(
+                  () => filterSelection = const PartyFilterSelection(),
+                ),
               ),
               Expanded(
                 child: RefreshIndicator(
                   color: AppColors.primary,
                   onRefresh: () {
-                    return Future.delayed(const Duration(milliseconds: 200), () {
-                      callEvent();
-                    });
+                    return Future.delayed(
+                      const Duration(milliseconds: 200),
+                      () {
+                        callEvent();
+                      },
+                    );
                   },
                   child: listContent(),
                 ),

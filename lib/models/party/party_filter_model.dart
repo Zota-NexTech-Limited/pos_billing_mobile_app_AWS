@@ -45,7 +45,9 @@ class PartyFilterSelection {
   });
 
   int get count =>
-      (fromDate == null && toDate == null ? 0 : 1) + (status == null ? 0 : 1) + associations.length;
+      (fromDate == null && toDate == null ? 0 : 1) +
+      (status == null ? 0 : 1) +
+      associations.length;
 
   bool get isEmpty => count == 0;
 

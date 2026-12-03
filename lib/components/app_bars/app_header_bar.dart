@@ -15,6 +15,7 @@ class AppHeaderBar extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData? leadingIcon;
+
   /// When set, a back button is shown instead of [leadingIcon].
   final VoidCallback? onBack;
   final List<Widget> actions;
@@ -35,7 +36,9 @@ class AppHeaderBar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: AppGradients.appBar,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppSpacing.radiusXl)),
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(AppSpacing.radiusXl),
+        ),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.25),
@@ -45,33 +48,60 @@ class AppHeaderBar extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppSpacing.radiusXl)),
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(AppSpacing.radiusXl),
+        ),
         child: Stack(
           children: [
             // soft decorative circles
-            const Positioned(top: -40, right: -30, child: _Bubble(size: 140, alpha: 0.07)),
-            const Positioned(bottom: -50, left: -40, child: _Bubble(size: 120, alpha: 0.05)),
+            const Positioned(
+              top: -40,
+              right: -30,
+              child: _Bubble(size: 140, alpha: 0.07),
+            ),
+            const Positioned(
+              bottom: -50,
+              left: -40,
+              child: _Bubble(size: 120, alpha: 0.05),
+            ),
             SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
                       children: [
                         if (onBack != null) ...[
-                          HeaderActionButton(icon: Icons.arrow_back_rounded, onTap: onBack!, tooltip: 'Back'),
+                          HeaderActionButton(
+                            icon: Icons.arrow_back_rounded,
+                            onTap: onBack!,
+                            tooltip: 'Back',
+                          ),
                           AppSpacing.gapSm,
                         ] else if (leadingIcon != null) ...[
                           Container(
                             width: 44,
                             height: 44,
                             decoration: BoxDecoration(
-                              color: AppColors.textOnPrimary.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                              color: AppColors.textOnPrimary.withValues(
+                                alpha: 0.12,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.radiusMd,
+                              ),
                             ),
-                            child: Icon(leadingIcon, color: AppColors.iconOnPrimary, size: 22),
+                            child: Icon(
+                              leadingIcon,
+                              color: AppColors.iconOnPrimary,
+                              size: 22,
+                            ),
                           ),
                           AppSpacing.gapSm,
                         ],
@@ -97,7 +127,9 @@ class AppHeaderBar extends StatelessWidget {
                                     subtitle!,
                                     key: ValueKey(subtitle),
                                     style: TextStyle(
-                                      color: AppColors.textOnPrimary.withValues(alpha: 0.75),
+                                      color: AppColors.textOnPrimary.withValues(
+                                        alpha: 0.75,
+                                      ),
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -113,10 +145,7 @@ class AppHeaderBar extends StatelessWidget {
                         ],
                       ],
                     ),
-                    if (bottom != null) ...[
-                      AppSpacing.gapMd,
-                      bottom!,
-                    ],
+                    if (bottom != null) ...[AppSpacing.gapMd, bottom!],
                   ],
                 ),
               ),

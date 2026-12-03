@@ -41,13 +41,21 @@ class AppSearchField extends StatelessWidget {
           isDense: true,
           hintText: hint,
           hintStyle: const TextStyle(color: AppColors.inputHint, fontSize: 14),
-          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.inputPrefixIcon, size: 20),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            color: AppColors.inputPrefixIcon,
+            size: 20,
+          ),
           suffixIcon: ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (_, value, _) => value.text.isEmpty
                 ? const SizedBox.shrink()
                 : IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.inputSuffixIcon),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: AppColors.inputSuffixIcon,
+                    ),
                     onPressed: onClear,
                   ),
           ),
@@ -63,7 +71,7 @@ class AppSearchField extends StatelessWidget {
   }
 
   OutlineInputBorder _border(Color c, [double w = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        borderSide: BorderSide(color: c, width: w),
-      );
+    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+    borderSide: BorderSide(color: c, width: w),
+  );
 }

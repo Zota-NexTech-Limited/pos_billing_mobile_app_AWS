@@ -17,10 +17,21 @@ class AddressSheet extends StatefulWidget {
   final String partyId;
   final String partyName;
 
-  const AddressSheet({super.key, required this.partyId, required this.partyName});
+  const AddressSheet({
+    super.key,
+    required this.partyId,
+    required this.partyName,
+  });
 
-  static Future<void> show(BuildContext context, {required String partyId, required String partyName}) {
-    return BillingSheet.show<void>(context, builder: (_) => AddressSheet(partyId: partyId, partyName: partyName));
+  static Future<void> show(
+    BuildContext context, {
+    required String partyId,
+    required String partyName,
+  }) {
+    return BillingSheet.show<void>(
+      context,
+      builder: (_) => AddressSheet(partyId: partyId, partyName: partyName),
+    );
   }
 
   @override
@@ -116,7 +127,8 @@ class _AddressSheetState extends State<AddressSheet> {
       setState(() => adding = false);
       load();
     } on ApiException catch (e) {
-      if (mounted) AppToast.error(context, e.message, title: "Couldn't add address");
+      if (mounted)
+        AppToast.error(context, e.message, title: "Couldn't add address");
     } catch (_) {
       if (mounted) AppToast.error(context, 'Something went wrong');
     } finally {
@@ -150,33 +162,72 @@ class _AddressSheetState extends State<AddressSheet> {
         actionLabel: adding ? 'Cancel' : null,
         onAction: adding ? () => setState(() => adding = false) : null,
         footer: adding
-            ? AppPrimaryButton(label: 'Save address', icon: Icons.check_rounded, isLoading: saving, onPressed: save)
-            : AppPrimaryButton(label: 'Add address', icon: Icons.add_location_alt_rounded, onPressed: openForm),
+            ? AppPrimaryButton(
+                label: 'Save address',
+                icon: Icons.check_rounded,
+                isLoading: saving,
+                onPressed: save,
+              )
+            : AppPrimaryButton(
+                label: 'Add address',
+                icon: Icons.add_location_alt_rounded,
+                onPressed: openForm,
+              ),
         child: adding
-            ? AnimatedEntry(direction: AnimationDirection.right, duration: const Duration(milliseconds: 350), offset: 0.2, child: form())
+            ? AnimatedEntry(
+                direction: AnimationDirection.right,
+                duration: const Duration(milliseconds: 350),
+                offset: 0.2,
+                child: form(),
+              )
             : listView(),
       ),
     );
   }
 
   Widget listView() {
-    if (loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
+    if (loading)
+      return const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+          strokeWidth: 2.4,
+        ),
+      );
     if (error != null) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SheetHint(icon: Icons.cloud_off_rounded, title: "Couldn't load addresses", message: error!),
-            AppPrimaryButton(label: 'Try again', icon: Icons.refresh_rounded, expand: false, height: 44, onPressed: load),
+            SheetHint(
+              icon: Icons.cloud_off_rounded,
+              title: "Couldn't load addresses",
+              message: error!,
+            ),
+            AppPrimaryButton(
+              label: 'Try again',
+              icon: Icons.refresh_rounded,
+              expand: false,
+              height: 44,
+              onPressed: load,
+            ),
           ],
         ),
       );
     }
     if (addresses.isEmpty) {
-      return const SheetHint(icon: Icons.location_off_outlined, title: 'No addresses yet', message: 'Add a billing or shipping address for this customer.');
+      return const SheetHint(
+        icon: Icons.location_off_outlined,
+        title: 'No addresses yet',
+        message: 'Add a billing or shipping address for this customer.',
+      );
     }
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       itemCount: addresses.length,
       separatorBuilder: (_, _) => AppSpacing.gapSm,
       itemBuilder: (context, i) {
@@ -186,36 +237,71 @@ class _AddressSheetState extends State<AddressSheet> {
           decoration: BoxDecoration(
             color: AppColors.cardBackground,
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(color: a.isDefault ? AppColors.primary : AppColors.border, width: a.isDefault ? 1.4 : 1),
+            border: Border.all(
+              color: a.isDefault ? AppColors.primary : AppColors.border,
+              width: a.isDefault ? 1.4 : 1,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(a.isBilling ? Icons.receipt_long_rounded : Icons.local_shipping_outlined, size: 18, color: AppColors.primary),
+                  Icon(
+                    a.isBilling
+                        ? Icons.receipt_long_rounded
+                        : Icons.local_shipping_outlined,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
                   AppSpacing.gapXs,
                   Expanded(
                     child: Text(
                       a.label.isNotEmpty ? a.label : '${a.typeLabel} address',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
-                  InfoChip(label: a.typeLabel, style: a.isBilling ? InfoChipStyle.primary : InfoChipStyle.tertiary),
+                  InfoChip(
+                    label: a.typeLabel,
+                    style: a.isBilling
+                        ? InfoChipStyle.primary
+                        : InfoChipStyle.tertiary,
+                  ),
                   if (a.isDefault) ...[
                     AppSpacing.gapXxs,
-                    const InfoChip(label: 'Default', icon: Icons.star_rounded, style: InfoChipStyle.primary),
+                    const InfoChip(
+                      label: 'Default',
+                      icon: Icons.star_rounded,
+                      style: InfoChipStyle.primary,
+                    ),
                   ],
                 ],
               ),
               AppSpacing.gapXs,
-              Text(a.fullAddress.isEmpty ? '—' : a.fullAddress,
-                  style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.4)),
+              Text(
+                a.fullAddress.isEmpty ? '—' : a.fullAddress,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textPrimary,
+                  height: 1.4,
+                ),
+              ),
               if (a.gstin.isNotEmpty || a.pan.isNotEmpty) ...[
                 AppSpacing.gapXs,
                 Text(
-                  [if (a.gstin.isNotEmpty) 'GSTIN ${a.gstin}', if (a.pan.isNotEmpty) 'PAN ${a.pan}'].join('  ·  '),
-                  style: const TextStyle(fontSize: 12, color: AppColors.iconDefault, fontWeight: FontWeight.w600),
+                  [
+                    if (a.gstin.isNotEmpty) 'GSTIN ${a.gstin}',
+                    if (a.pan.isNotEmpty) 'PAN ${a.pan}',
+                  ].join('  ·  '),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.iconDefault,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
               if (!a.isDefault) ...[
@@ -225,13 +311,27 @@ class _AddressSheetState extends State<AddressSheet> {
                   child: settingDefaultId == a.id
                       ? const Padding(
                           padding: EdgeInsets.all(AppSpacing.xs),
-                          child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
+                          child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primary,
+                            ),
+                          ),
                         )
                       : TextButton.icon(
-                          onPressed: settingDefaultId == null ? () => makeDefault(a) : null,
-                          style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+                          onPressed: settingDefaultId == null
+                              ? () => makeDefault(a)
+                              : null,
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                          ),
                           icon: const Icon(Icons.star_border_rounded, size: 18),
-                          label: Text('Set as default ${a.typeLabel.toLowerCase()}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                          label: Text(
+                            'Set as default ${a.typeLabel.toLowerCase()}',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
                         ),
                 ),
               ],
@@ -244,7 +344,12 @@ class _AddressSheetState extends State<AddressSheet> {
 
   Widget form() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       child: Form(
         key: formKey,
         child: Column(
@@ -252,44 +357,88 @@ class _AddressSheetState extends State<AddressSheet> {
           children: [
             SegmentedButton<String>(
               segments: const [
-                ButtonSegment(value: 'billing', label: Text('Billing'), icon: Icon(Icons.receipt_long_rounded)),
-                ButtonSegment(value: 'shipping', label: Text('Shipping'), icon: Icon(Icons.local_shipping_outlined)),
+                ButtonSegment(
+                  value: 'billing',
+                  label: Text('Billing'),
+                  icon: Icon(Icons.receipt_long_rounded),
+                ),
+                ButtonSegment(
+                  value: 'shipping',
+                  label: Text('Shipping'),
+                  icon: Icon(Icons.local_shipping_outlined),
+                ),
               ],
               selected: {type},
               showSelectedIcon: false,
               onSelectionChanged: (s) => setState(() => type = s.first),
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? AppColors.accentLight : AppColors.cardBackground),
+                  (states) => states.contains(WidgetState.selected)
+                      ? AppColors.accentLight
+                      : AppColors.cardBackground,
+                ),
                 foregroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textPrimary),
-                side: const WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
+                  (states) => states.contains(WidgetState.selected)
+                      ? AppColors.primary
+                      : AppColors.textPrimary,
+                ),
+                side: const WidgetStatePropertyAll(
+                  BorderSide(color: AppColors.border),
+                ),
               ),
             ),
             AppSpacing.gapMd,
-            AppTextField(controller: label, label: 'Label', hint: 'Home, Clinic …'),
+            AppTextField(
+              controller: label,
+              label: 'Label',
+              hint: 'Home, Clinic …',
+            ),
             AppSpacing.gapMd,
-            AppTextField(controller: line, label: 'Address', isRequired: true, hint: 'House / street'),
+            AppTextField(
+              controller: line,
+              label: 'Address',
+              isRequired: true,
+              hint: 'House / street',
+            ),
             AppSpacing.gapMd,
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: AppTextField(controller: area, label: 'Area')),
+                Expanded(
+                  child: AppTextField(controller: area, label: 'Area'),
+                ),
                 AppSpacing.gapSm,
-                Expanded(child: AppTextField(controller: landmark, label: 'Landmark')),
+                Expanded(
+                  child: AppTextField(controller: landmark, label: 'Landmark'),
+                ),
               ],
             ),
             AppSpacing.gapMd,
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: AppTextField(controller: town, label: 'Town / Village')),
+                Expanded(
+                  child: AppTextField(
+                    controller: town,
+                    label: 'Town / Village',
+                  ),
+                ),
                 AppSpacing.gapSm,
-                Expanded(child: AppTextField(controller: pincode, label: 'Pincode', type: FieldType.pincode)),
+                Expanded(
+                  child: AppTextField(
+                    controller: pincode,
+                    label: 'Pincode',
+                    type: FieldType.pincode,
+                  ),
+                ),
               ],
             ),
             AppSpacing.gapMd,
-            AppTextField(controller: gstin, label: 'GSTIN', type: FieldType.gst),
+            AppTextField(
+              controller: gstin,
+              label: 'GSTIN',
+              type: FieldType.gst,
+            ),
             AppSpacing.gapMd,
             AppTextField(controller: pan, label: 'PAN', type: FieldType.pan),
           ],

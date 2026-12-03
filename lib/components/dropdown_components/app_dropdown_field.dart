@@ -43,27 +43,45 @@ class AppDropdownField<T> extends StatelessWidget {
           initialValue: safeValue,
           isExpanded: true,
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: (v) => Validators.selection(v, isRequired: isRequired, fieldName: label),
+          validator: (v) =>
+              Validators.selection(v, isRequired: isRequired, fieldName: label),
           onChanged: enabled ? onChanged : null,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.iconDefault),
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: AppColors.iconDefault,
+          ),
           dropdownColor: AppColors.dropdownBackground,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           style: AppInputDecoration.inputText,
-          decoration: AppInputDecoration.build(hint: hint ?? 'Select $label', locked: !enabled),
+          decoration: AppInputDecoration.build(
+            hint: hint ?? 'Select $label',
+            locked: !enabled,
+          ),
           menuMaxHeight: 320,
           // closed field: plain text
           selectedItemBuilder: (_) => options
-              .map((o) => Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(o.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ))
+              .map(
+                (o) => Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    o.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              )
               .toList(),
           // open menu: selected item bold on a peach highlight
           items: options
-              .map((o) => DropdownMenuItem<T>(
-                    value: o.value,
-                    child: _MenuItem(label: o.label, selected: o.value == safeValue),
-                  ))
+              .map(
+                (o) => DropdownMenuItem<T>(
+                  value: o.value,
+                  child: _MenuItem(
+                    label: o.label,
+                    selected: o.value == safeValue,
+                  ),
+                ),
+              )
               .toList(),
         ),
       ],
@@ -81,7 +99,10 @@ class _MenuItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs + 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs + 2,
+      ),
       decoration: BoxDecoration(
         color: selected ? AppColors.dropdownSelected : Colors.transparent,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),

@@ -43,7 +43,9 @@ class ReturnCard extends StatelessWidget {
                     child: Icon(
                       Icons.assignment_return_rounded,
                       size: 20,
-                      color: voided ? AppColors.iconDisabled : AppColors.iconPrimary,
+                      color: voided
+                          ? AppColors.iconDisabled
+                          : AppColors.iconPrimary,
                     ),
                   ),
                   AppSpacing.gapSm,
@@ -58,8 +60,12 @@ class ReturnCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: voided ? AppColors.iconDefault : AppColors.primary,
-                            decoration: voided ? TextDecoration.lineThrough : null,
+                            color: voided
+                                ? AppColors.iconDefault
+                                : AppColors.primary,
+                            decoration: voided
+                                ? TextDecoration.lineThrough
+                                : null,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -67,7 +73,11 @@ class ReturnCard extends StatelessWidget {
                           note.displayCustomer,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -81,7 +91,9 @@ class ReturnCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w800,
-                          color: voided ? AppColors.iconDisabled : AppColors.error,
+                          color: voided
+                              ? AppColors.iconDisabled
+                              : AppColors.error,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -97,16 +109,26 @@ class ReturnCard extends StatelessWidget {
               Row(
                 children: [
                   InfoChip(
-                    label: note.billInvoice.isEmpty ? 'Bill —' : note.billInvoice,
+                    label: note.billInvoice.isEmpty
+                        ? 'Bill —'
+                        : note.billInvoice,
                     icon: Icons.receipt_long_outlined,
                     style: InfoChipStyle.primary,
                   ),
                   const Spacer(),
-                  const Icon(Icons.schedule_rounded, size: 13, color: AppColors.inputHint),
+                  const Icon(
+                    Icons.schedule_rounded,
+                    size: 13,
+                    color: AppColors.inputHint,
+                  ),
                   AppSpacing.gapXxs,
                   Text(
                     BillDateFormat.dateTime(note.created),
-                    style: const TextStyle(fontSize: 11.5, color: AppColors.inputHint, fontWeight: FontWeight.w500),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.inputHint,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -116,7 +138,11 @@ class ReturnCard extends StatelessWidget {
                   '“${note.reason}”',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.iconDefault, fontStyle: FontStyle.italic),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.iconDefault,
+                    fontStyle: FontStyle.italic,
+                  ),
                 ),
               ],
             ],

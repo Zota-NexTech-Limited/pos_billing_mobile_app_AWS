@@ -26,7 +26,10 @@ class SelectionTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.xxs),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.xs,
+          horizontal: AppSpacing.xxs,
+        ),
         child: Row(
           mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
           children: [
@@ -37,13 +40,23 @@ class SelectionTile extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: isRadio ? BoxShape.circle : BoxShape.rectangle,
                 borderRadius: isRadio ? null : BorderRadius.circular(6),
-                color: selected && !isRadio ? AppColors.selectionActive : AppColors.cardBackground,
+                color: selected && !isRadio
+                    ? AppColors.selectionActive
+                    : AppColors.cardBackground,
                 border: Border.all(
-                  color: selected ? AppColors.selectionActive : AppColors.selectionInactive,
+                  color: selected
+                      ? AppColors.selectionActive
+                      : AppColors.selectionInactive,
                   width: selected && isRadio ? 6.5 : 1.5,
                 ),
               ),
-              child: selected && !isRadio ? const Icon(Icons.check_rounded, size: 16, color: AppColors.selectionCheck) : null,
+              child: selected && !isRadio
+                  ? const Icon(
+                      Icons.check_rounded,
+                      size: 16,
+                      color: AppColors.selectionCheck,
+                    )
+                  : null,
             ),
             AppSpacing.gapSm,
             Flexible(

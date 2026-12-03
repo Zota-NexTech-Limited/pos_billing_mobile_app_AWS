@@ -28,26 +28,39 @@ class AppDropdownSelector<T> extends StatelessWidget {
       color: AppColors.dropdownBackground,
       elevation: 8,
       shadowColor: AppColors.shadow.withValues(alpha: 0.4),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      ),
       itemBuilder: (_) => items
-          .map((e) => PopupMenuItem<T>(
-                value: e,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        labelOf(e),
-                        style: TextStyle(
-                          color: e == value ? AppColors.primary : AppColors.dropdownText,
-                          fontSize: 14,
-                          fontWeight: e == value ? FontWeight.w600 : FontWeight.w400,
-                        ),
+          .map(
+            (e) => PopupMenuItem<T>(
+              value: e,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      labelOf(e),
+                      style: TextStyle(
+                        color: e == value
+                            ? AppColors.primary
+                            : AppColors.dropdownText,
+                        fontSize: 14,
+                        fontWeight: e == value
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
-                    if (e == value) const Icon(Icons.check_rounded, size: 18, color: AppColors.primary),
-                  ],
-                ),
-              ))
+                  ),
+                  if (e == value)
+                    const Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
+                ],
+              ),
+            ),
+          )
           .toList(),
       child: Container(
         width: width,
@@ -60,17 +73,29 @@ class AppDropdownSelector<T> extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.view_column_outlined, size: 18, color: AppColors.iconDefault),
+            const Icon(
+              Icons.view_column_outlined,
+              size: 18,
+              color: AppColors.iconDefault,
+            ),
             AppSpacing.gapXxs,
             Expanded(
               child: Text(
                 labelOf(value),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-            const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.iconDefault, size: 20),
+            const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: AppColors.iconDefault,
+              size: 20,
+            ),
           ],
         ),
       ),

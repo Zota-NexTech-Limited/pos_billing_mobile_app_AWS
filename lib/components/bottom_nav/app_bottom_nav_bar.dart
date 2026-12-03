@@ -28,7 +28,12 @@ class AppBottomNavBar extends StatelessWidget {
       top: false,
       child: Container(
         height: _height + AppSpacing.xs * 2,
-        margin: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+        margin: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.sm,
+        ),
         padding: const EdgeInsets.all(AppSpacing.xs),
         decoration: BoxDecoration(
           color: AppColors.cardBackground,
@@ -61,7 +66,8 @@ class AppBottomNavBar extends StatelessWidget {
                     tween: Tween(begin: 0.82, end: 1),
                     duration: _duration,
                     curve: Curves.elasticOut,
-                    builder: (_, scaleX, child) => Transform.scale(scaleX: scaleX, child: child),
+                    builder: (_, scaleX, child) =>
+                        Transform.scale(scaleX: scaleX, child: child),
                     child: Container(
                       decoration: BoxDecoration(
                         gradient: AppGradients.button,

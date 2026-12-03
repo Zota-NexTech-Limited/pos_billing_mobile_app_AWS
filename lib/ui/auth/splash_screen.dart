@@ -13,7 +13,13 @@ class SplashScreen extends StatelessWidget {
   final VoidCallback? onRetry;
   final VoidCallback? onBackToLogin;
 
-  const SplashScreen({super.key, this.errorTitle, this.errorMessage, this.onRetry, this.onBackToLogin});
+  const SplashScreen({
+    super.key,
+    this.errorTitle,
+    this.errorMessage,
+    this.onRetry,
+    this.onBackToLogin,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,28 +30,52 @@ class SplashScreen extends StatelessWidget {
         decoration: const BoxDecoration(gradient: AppGradients.appBar),
         child: Stack(
           children: [
-            const Positioned(top: -60, right: -50, child: _Bubble(size: 220, alpha: 0.08)),
-            const Positioned(bottom: -80, left: -60, child: _Bubble(size: 260, alpha: 0.06)),
+            const Positioned(
+              top: -60,
+              right: -50,
+              child: _Bubble(size: 220, alpha: 0.08),
+            ),
+            const Positioned(
+              bottom: -80,
+              left: -60,
+              child: _Bubble(size: 260, alpha: 0.06),
+            ),
             SafeArea(
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const AppLogoBadge(size: 84),
                       AppSpacing.gapMd,
-                      const Text('POS Billing',
-                          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.textOnPrimary)),
+                      const Text(
+                        'POS Billing',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textOnPrimary,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text('Billing · Returns · Parties',
-                          style: TextStyle(fontSize: 13, color: AppColors.textOnPrimary.withValues(alpha: 0.8))),
+                      Text(
+                        'Billing · Returns · Parties',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textOnPrimary.withValues(alpha: 0.8),
+                        ),
+                      ),
                       const SizedBox(height: 40),
                       if (!isError)
                         const SizedBox(
                           width: 26,
                           height: 26,
-                          child: CircularProgressIndicator(strokeWidth: 2.6, color: AppColors.textOnPrimary),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.6,
+                            color: AppColors.textOnPrimary,
+                          ),
                         )
                       else
                         AnimatedEntry(
@@ -53,8 +83,18 @@ class SplashScreen extends StatelessWidget {
                             padding: const EdgeInsets.all(AppSpacing.lg),
                             decoration: BoxDecoration(
                               color: AppColors.cardBackground,
-                              borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-                              boxShadow: [BoxShadow(color: AppColors.shadow.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 10))],
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.radiusXl,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.shadow.withValues(
+                                    alpha: 0.3,
+                                  ),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
                             ),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -62,26 +102,56 @@ class SplashScreen extends StatelessWidget {
                                 Container(
                                   width: 56,
                                   height: 56,
-                                  decoration: BoxDecoration(color: AppColors.error.withValues(alpha: 0.1), shape: BoxShape.circle),
-                                  child: const Icon(Icons.cloud_off_rounded, color: AppColors.error, size: 28),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.error.withValues(
+                                      alpha: 0.1,
+                                    ),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.cloud_off_rounded,
+                                    color: AppColors.error,
+                                    size: 28,
+                                  ),
                                 ),
                                 AppSpacing.gapSm,
-                                Text(errorTitle!,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                                Text(
+                                  errorTitle!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
                                 if ((errorMessage ?? '').isNotEmpty) ...[
                                   AppSpacing.gapXs,
-                                  Text(errorMessage!,
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(fontSize: 13.5, color: AppColors.iconDefault, height: 1.4)),
+                                  Text(
+                                    errorMessage!,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      color: AppColors.iconDefault,
+                                      height: 1.4,
+                                    ),
+                                  ),
                                 ],
                                 AppSpacing.gapLg,
-                                AppPrimaryButton(label: 'Retry', icon: Icons.refresh_rounded, onPressed: onRetry),
+                                AppPrimaryButton(
+                                  label: 'Retry',
+                                  icon: Icons.refresh_rounded,
+                                  onPressed: onRetry,
+                                ),
                                 AppSpacing.gapXs,
                                 TextButton(
                                   onPressed: onBackToLogin,
-                                  child: const Text('Back to login',
-                                      style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                                  child: const Text(
+                                    'Back to login',
+                                    style: TextStyle(
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -113,9 +183,19 @@ class AppLogoBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(size * 0.28),
-        boxShadow: [BoxShadow(color: AppColors.primaryGradientEnd.withValues(alpha: 0.35), blurRadius: 20, offset: const Offset(0, 8))],
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryGradientEnd.withValues(alpha: 0.35),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
-      child: Icon(Icons.receipt_long_rounded, size: size * 0.5, color: AppColors.primary),
+      child: Icon(
+        Icons.receipt_long_rounded,
+        size: size * 0.5,
+        color: AppColors.primary,
+      ),
     );
   }
 }
@@ -128,8 +208,11 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.textOnPrimary.withValues(alpha: alpha)),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: AppColors.textOnPrimary.withValues(alpha: alpha),
+    ),
+  );
 }

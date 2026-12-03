@@ -40,12 +40,23 @@ class BillBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusXl)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusXl),
+        ),
         boxShadow: [
-          BoxShadow(color: AppColors.shadow.withValues(alpha: 0.20), blurRadius: 18, offset: const Offset(0, -4)),
+          BoxShadow(
+            color: AppColors.shadow.withValues(alpha: 0.20),
+            blurRadius: 18,
+            offset: const Offset(0, -4),
+          ),
         ],
       ),
       child: SafeArea(
@@ -60,27 +71,46 @@ class BillBottomBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(caption.toUpperCase(),
-                          style: const TextStyle(
-                              fontSize: 10.5, letterSpacing: 0.6, color: AppColors.inputHint, fontWeight: FontWeight.w700)),
+                      Text(
+                        caption.toUpperCase(),
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          letterSpacing: 0.6,
+                          color: AppColors.inputHint,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
                         transitionBuilder: (child, anim) => FadeTransition(
                           opacity: anim,
                           child: SlideTransition(
-                            position: Tween(begin: const Offset(0, 0.3), end: Offset.zero).animate(anim),
+                            position: Tween(
+                              begin: const Offset(0, 0.3),
+                              end: Offset.zero,
+                            ).animate(anim),
                             child: child,
                           ),
                         ),
                         child: Text(
                           Money.format(amount),
                           key: ValueKey(amount),
-                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: amountColor),
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: amountColor,
+                          ),
                         ),
                       ),
                       if (subtitle != null)
-                        Text(subtitle!,
-                            style: const TextStyle(fontSize: 11.5, color: AppColors.iconDefault, fontWeight: FontWeight.w500)),
+                        Text(
+                          subtitle!,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.iconDefault,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -93,15 +123,30 @@ class BillBottomBar extends StatelessWidget {
                         foregroundColor: AppColors.buttonSecondaryText,
                         backgroundColor: AppColors.buttonSecondary,
                         side: BorderSide.none,
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusMd,
+                          ),
+                        ),
                       ),
                       child: secondaryLoading
                           ? const SizedBox(
                               width: 18,
                               height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.buttonSecondaryText))
-                          : Text(secondaryLabel!, style: const TextStyle(fontWeight: FontWeight.w700)),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.buttonSecondaryText,
+                              ),
+                            )
+                          : Text(
+                              secondaryLabel!,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                     ),
                   ),
                   AppSpacing.gapXs,
@@ -149,7 +194,13 @@ class HeroAmountCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppGradients.appBar,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.28), blurRadius: 20, offset: const Offset(0, 8))],
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.28),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
@@ -170,27 +221,57 @@ class HeroAmountCard extends StatelessWidget {
             Positioned(
               right: 18,
               bottom: 14,
-              child: Icon(icon, size: 56, color: AppColors.textOnPrimary.withValues(alpha: 0.14)),
+              child: Icon(
+                icon,
+                size: 56,
+                color: AppColors.textOnPrimary.withValues(alpha: 0.14),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md + 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textOnPrimary)),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textOnPrimary,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(subtitle,
-                      style: TextStyle(fontSize: 12, color: AppColors.textOnPrimary.withValues(alpha: 0.8))),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textOnPrimary.withValues(alpha: 0.8),
+                    ),
+                  ),
                   AppSpacing.gapMd,
-                  Text(caption,
-                      style: TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textOnPrimary.withValues(alpha: 0.85))),
-                  Text(Money.format(amount),
-                      style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: AppColors.textOnPrimary)),
+                  Text(
+                    caption,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textOnPrimary.withValues(alpha: 0.85),
+                    ),
+                  ),
+                  Text(
+                    Money.format(amount),
+                    style: const TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textOnPrimary,
+                    ),
+                  ),
                   if (badges.isNotEmpty) ...[
                     AppSpacing.gapSm,
-                    Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: badges),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: badges,
+                    ),
                   ],
                 ],
               ),

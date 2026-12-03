@@ -45,7 +45,11 @@ class AddressInformationSection extends StatelessWidget {
             AppSpacing.gapXs,
             const Text(
               'Region, State and City come from the pincode (locked). Area is pre-filled and editable.',
-              style: TextStyle(fontSize: 12, color: AppColors.iconDefault, height: 1.4),
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.iconDefault,
+                height: 1.4,
+              ),
             ),
           ],
         ),
@@ -58,18 +62,40 @@ class AddressInformationSection extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: AppTextField(controller: data.stateController, label: 'State', type: FieldType.locked)),
+            Expanded(
+              child: AppTextField(
+                controller: data.stateController,
+                label: 'State',
+                type: FieldType.locked,
+              ),
+            ),
             AppSpacing.gapSm,
-            Expanded(child: AppTextField(controller: data.cityController, label: 'City', type: FieldType.locked)),
+            Expanded(
+              child: AppTextField(
+                controller: data.cityController,
+                label: 'City',
+                type: FieldType.locked,
+              ),
+            ),
           ],
         ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: AppTextField(controller: data.regionController, label: 'Region', type: FieldType.locked)),
+            Expanded(
+              child: AppTextField(
+                controller: data.regionController,
+                label: 'Region',
+                type: FieldType.locked,
+              ),
+            ),
             AppSpacing.gapSm,
             Expanded(
-              child: AppTextField(controller: data.latitudeController, label: 'Latitude', type: FieldType.latitude),
+              child: AppTextField(
+                controller: data.latitudeController,
+                label: 'Latitude',
+                type: FieldType.latitude,
+              ),
             ),
           ],
         ),

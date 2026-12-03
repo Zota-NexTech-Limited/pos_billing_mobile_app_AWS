@@ -21,7 +21,13 @@ class PartyFormOptions {
     DropdownOption(value: 'group_2', label: 'Group 2'),
   ];
 
-  static const businessAssociations = ['E-commerce', 'Vendor', 'Corporate', 'Store', 'Inter Company Vendor'];
+  static const businessAssociations = [
+    'E-commerce',
+    'Vendor',
+    'Corporate',
+    'Store',
+    'Inter Company Vendor',
+  ];
 
   static const acquiredSources = [
     DropdownOption(value: 'referral', label: 'Referral'),

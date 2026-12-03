@@ -14,7 +14,8 @@ class PartySearchHelper {
   }) {
     final q = query.trim().toLowerCase();
     return parties.where((p) {
-      if (!DateHelper.isWithinRange(p.activeFromDate, fromDate, toDate)) return false;
+      if (!DateHelper.isWithinRange(p.activeFromDate, fromDate, toDate))
+        return false;
       if (q.isEmpty) return true;
       return _valuesFor(p, column).any((v) => v.toLowerCase().contains(q));
     }).toList();

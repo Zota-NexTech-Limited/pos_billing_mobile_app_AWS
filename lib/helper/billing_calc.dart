@@ -34,8 +34,12 @@ class BillingCalc {
     final gross = round2(qty * price);
     final discAmt = round2(gross * discountPercentage / 100);
     final net = round2((gross - discAmt) < 0 ? 0.0 : gross - discAmt);
-    final approxTaxable = gstPercentage > 0 ? round2(net / (1 + gstPercentage / 100)) : net;
-    final cgst = gstPercentage > 0 ? round2(approxTaxable * (gstPercentage / 2) / 100) : 0.0;
+    final approxTaxable = gstPercentage > 0
+        ? round2(net / (1 + gstPercentage / 100))
+        : net;
+    final cgst = gstPercentage > 0
+        ? round2(approxTaxable * (gstPercentage / 2) / 100)
+        : 0.0;
     final sgst = cgst;
     final tax = round2(cgst + sgst);
     final taxable = round2(net - tax);
@@ -76,13 +80,22 @@ class LineAmounts {
 
 /// ₹ formatting (Indian grouping: ₹1,23,456.00).
 class Money {
-  static final NumberFormat _full = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 2);
-  static final NumberFormat _whole = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
+  static final NumberFormat _full = NumberFormat.currency(
+    locale: 'en_IN',
+    symbol: '₹',
+    decimalDigits: 2,
+  );
+  static final NumberFormat _whole = NumberFormat.currency(
+    locale: 'en_IN',
+    symbol: '₹',
+    decimalDigits: 0,
+  );
 
   static String format(double v) => _full.format(v);
 
   /// No paise when the amount is whole (₹120 instead of ₹120.00) – for big headline numbers.
-  static String smart(double v) => v == v.roundToDouble() ? _whole.format(v) : _full.format(v);
+  static String smart(double v) =>
+      v == v.roundToDouble() ? _whole.format(v) : _full.format(v);
 
   /// ₹1.2K / ₹3.4L / ₹1.1Cr – for small stat tiles.
   static String compact(double v) {
@@ -95,7 +108,8 @@ class Money {
   }
 
   /// 2 → "2", 2.5 → "2.5" (quantities).
-  static String qty(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+  static String qty(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
 }
 
 class BillDateFormat {
@@ -104,8 +118,10 @@ class BillDateFormat {
   static final DateFormat _expiry = DateFormat('MM/yy');
   static final DateFormat _api = DateFormat('yyyy-MM-dd');
 
-  static String dateTime(DateTime? d) => d == null ? '—' : _dateTime.format(d.toLocal());
-  static String date(DateTime? d) => d == null ? '—' : _date.format(d.toLocal());
+  static String dateTime(DateTime? d) =>
+      d == null ? '—' : _dateTime.format(d.toLocal());
+  static String date(DateTime? d) =>
+      d == null ? '—' : _date.format(d.toLocal());
   static String expiry(DateTime? d) => d == null ? '—' : _expiry.format(d);
   static String api(DateTime d) => _api.format(d);
 

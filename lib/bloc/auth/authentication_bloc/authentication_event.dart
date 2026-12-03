@@ -6,18 +6,15 @@ sealed class AuthenticationEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-
 ///********************************************************
 /// App opened – restore the saved session (GET /auth/me + active store)
 class AppStartedEvent extends AuthenticationEvent {
   const AppStartedEvent();
 }
 
-
 ///********************************************************
 /// Login succeeded
 class LoggedInEvent extends AuthenticationEvent {
-
   final AuthSessionModel session;
 
   /// "Keep me signed in"
@@ -29,13 +26,11 @@ class LoggedInEvent extends AuthenticationEvent {
   List<Object?> get props => [session.token, persist];
 }
 
-
 ///********************************************************
 /// User tapped Log out
 class LogoutEvent extends AuthenticationEvent {
   const LogoutEvent();
 }
-
 
 ///********************************************************
 /// An API answered 401

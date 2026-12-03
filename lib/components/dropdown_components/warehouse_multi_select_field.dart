@@ -44,7 +44,9 @@ class WarehouseMultiSelectField extends StatelessWidget {
       useSafeArea: true,
       backgroundColor: AppColors.cardBackground,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusXl)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusXl),
+        ),
       ),
       // bloc provided for the sheet, same as providing while navigating
       builder: (_) => BlocProvider(
@@ -67,7 +69,8 @@ class WarehouseMultiSelectField extends StatelessWidget {
           key: ValueKey(selected.length),
           initialValue: selected,
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: (v) => Validators.selection(v, isRequired: isRequired, fieldName: label),
+          validator: (v) =>
+              Validators.selection(v, isRequired: isRequired, fieldName: label),
           builder: (state) => InkWell(
             onTap: isLoading ? null : () => _open(context),
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
@@ -76,17 +79,27 @@ class WarehouseMultiSelectField extends StatelessWidget {
               decoration: AppInputDecoration.build(
                 hint: hint,
                 errorText: state.errorText,
-                prefix: const Icon(Icons.warehouse_outlined, size: 20, color: AppColors.inputPrefixIcon),
+                prefix: const Icon(
+                  Icons.warehouse_outlined,
+                  size: 20,
+                  color: AppColors.inputPrefixIcon,
+                ),
                 suffix: isLoading
                     ? const Padding(
                         padding: EdgeInsets.all(14),
                         child: SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.primary,
+                          ),
                         ),
                       )
-                    : const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.iconDefault),
+                    : const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: AppColors.iconDefault,
+                      ),
               ),
               child: selected.isEmpty
                   ? null
@@ -94,10 +107,14 @@ class WarehouseMultiSelectField extends StatelessWidget {
                       spacing: AppSpacing.xs,
                       runSpacing: AppSpacing.xs,
                       children: selected
-                          .map((w) => _WarehouseChip(
-                                warehouse: w,
-                                onRemove: () => onChanged(selected.where((e) => e.id != w.id).toList()),
-                              ))
+                          .map(
+                            (w) => _WarehouseChip(
+                              warehouse: w,
+                              onRemove: () => onChanged(
+                                selected.where((e) => e.id != w.id).toList(),
+                              ),
+                            ),
+                          )
                           .toList(),
                     ),
             ),
@@ -118,7 +135,11 @@ class _WarehouseChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return InputChip(
       label: Text(warehouse.displayCode),
-      labelStyle: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600),
+      labelStyle: const TextStyle(
+        fontSize: 12,
+        color: AppColors.primary,
+        fontWeight: FontWeight.w600,
+      ),
       backgroundColor: AppColors.navyLight,
       side: BorderSide.none,
       visualDensity: VisualDensity.compact,
@@ -180,7 +201,9 @@ class _WarehouseSearchSheetState extends State<_WarehouseSearchSheet> {
     });
     if (query.length < minSearchLength) return;
     debounce = Timer(debounceDuration, () {
-      getWarehouseByCodeBloc.add(FetchWarehouseByCodeEvent(warehouseCode: query));
+      getWarehouseByCodeBloc.add(
+        FetchWarehouseByCodeEvent(warehouseCode: query),
+      );
     });
   }
 
@@ -194,17 +217,23 @@ class _WarehouseSearchSheetState extends State<_WarehouseSearchSheet> {
     });
   }
 
-  void onWarehouseStateChanged(BuildContext context, GetWarehouseByCodeState state) {
+  void onWarehouseStateChanged(
+    BuildContext context,
+    GetWarehouseByCodeState state,
+  ) {
     // ignore responses for an older search text
-    if (state is GetWarehouseByCodeLoadingState && state.warehouseCode == query) {
+    if (state is GetWarehouseByCodeLoadingState &&
+        state.warehouseCode == query) {
       setState(() => isSearching = true);
-    } else if (state is GetWarehouseByCodeSuccessState && state.warehouseCode == query) {
+    } else if (state is GetWarehouseByCodeSuccessState &&
+        state.warehouseCode == query) {
       setState(() {
         isSearching = false;
         result = state.warehouse;
         errorMessage = null;
       });
-    } else if (state is GetWarehouseByCodeFailedState && state.warehouseCode == query) {
+    } else if (state is GetWarehouseByCodeFailedState &&
+        state.warehouseCode == query) {
       setState(() {
         isSearching = false;
         result = null;
@@ -217,7 +246,9 @@ class _WarehouseSearchSheetState extends State<_WarehouseSearchSheet> {
 
   void toggle(WarehouseModel w) {
     setState(() {
-      isSelected(w) ? selected.removeWhere((e) => e.id == w.id) : selected.add(w);
+      isSelected(w)
+          ? selected.removeWhere((e) => e.id == w.id)
+          : selected.add(w);
     });
   }
 
@@ -263,10 +294,20 @@ class _WarehouseSearchSheetState extends State<_WarehouseSearchSheet> {
                       Text(
                         'SELECTED (${selected.length})',
                         style: const TextStyle(
-                            fontSize: 11.5, letterSpacing: 0.6, fontWeight: FontWeight.w700, color: AppColors.iconDefault),
+                          fontSize: 11.5,
+                          letterSpacing: 0.6,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.iconDefault,
+                        ),
                       ),
                       AppSpacing.gapXs,
-                      ...selected.map((w) => _WarehouseRow(warehouse: w, selected: true, onTap: () => toggle(w))),
+                      ...selected.map(
+                        (w) => _WarehouseRow(
+                          warehouse: w,
+                          selected: true,
+                          onTap: () => toggle(w),
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -288,20 +329,41 @@ class _WarehouseSearchSheetState extends State<_WarehouseSearchSheet> {
       return const Padding(
         padding: EdgeInsets.all(AppSpacing.md),
         child: Center(
-          child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.primary)),
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.4,
+              color: AppColors.primary,
+            ),
+          ),
         ),
       );
     }
     if (errorMessage != null) {
-      return _Hint(icon: Icons.search_off_rounded, text: errorMessage!, color: AppColors.error);
+      return _Hint(
+        icon: Icons.search_off_rounded,
+        text: errorMessage!,
+        color: AppColors.error,
+      );
     }
     if (result != null) {
-      return _WarehouseRow(warehouse: result!, selected: isSelected(result!), onTap: () => toggle(result!));
+      return _WarehouseRow(
+        warehouse: result!,
+        selected: isSelected(result!),
+        onTap: () => toggle(result!),
+      );
     }
     if (query.isNotEmpty && query.length < minSearchLength) {
-      return const _Hint(icon: Icons.keyboard_rounded, text: 'Keep typing the warehouse code…');
+      return const _Hint(
+        icon: Icons.keyboard_rounded,
+        text: 'Keep typing the warehouse code…',
+      );
     }
-    return const _Hint(icon: Icons.warehouse_outlined, text: 'Search a warehouse by its code and tap to select.');
+    return const _Hint(
+      icon: Icons.warehouse_outlined,
+      text: 'Search a warehouse by its code and tap to select.',
+    );
   }
 }
 
@@ -310,23 +372,39 @@ class _WarehouseRow extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const _WarehouseRow({required this.warehouse, required this.selected, required this.onTap});
+  const _WarehouseRow({
+    required this.warehouse,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = [warehouse.warehouseName, warehouse.location].where((e) => (e ?? '').isNotEmpty).join(' · ');
+    final subtitle = [
+      warehouse.warehouseName,
+      warehouse.location,
+    ].where((e) => (e ?? '').isNotEmpty).join(' · ');
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.xs),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       decoration: BoxDecoration(
         color: selected ? AppColors.navyLight : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: selected ? AppColors.primary.withValues(alpha: 0.35) : AppColors.border),
+        border: Border.all(
+          color: selected
+              ? AppColors.primary.withValues(alpha: 0.35)
+              : AppColors.border,
+        ),
       ),
       child: Row(
         children: [
           Expanded(
-            child: SelectionTile(label: warehouse.displayCode, selected: selected, isRadio: false, onTap: onTap),
+            child: SelectionTile(
+              label: warehouse.displayCode,
+              selected: selected,
+              isRadio: false,
+              onTap: onTap,
+            ),
           ),
           if (subtitle.isNotEmpty)
             Flexible(
@@ -337,7 +415,10 @@ class _WarehouseRow extends StatelessWidget {
                   maxLines: 2,
                   textAlign: TextAlign.right,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.iconDefault),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.iconDefault,
+                  ),
                 ),
               ),
             ),
@@ -352,7 +433,11 @@ class _Hint extends StatelessWidget {
   final String text;
   final Color color;
 
-  const _Hint({required this.icon, required this.text, this.color = AppColors.iconDefault});
+  const _Hint({
+    required this.icon,
+    required this.text,
+    this.color = AppColors.iconDefault,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -362,7 +447,9 @@ class _Hint extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: color),
           AppSpacing.gapXs,
-          Expanded(child: Text(text, style: TextStyle(fontSize: 13, color: color))),
+          Expanded(
+            child: Text(text, style: TextStyle(fontSize: 13, color: color)),
+          ),
         ],
       ),
     );

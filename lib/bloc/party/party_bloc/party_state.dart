@@ -6,10 +6,7 @@ sealed class PartyState extends Equatable {
   List<Object> get props => [];
 }
 
-final class PartyInitial extends PartyState {
-
-}
-
+final class PartyInitial extends PartyState {}
 
 ///********************************************************
 /// Get Party List
@@ -22,7 +19,6 @@ class GetPartyListLoadingState extends PartyState {
 }
 
 class GetPartyListSuccessState extends PartyState {
-
   final List<PartyListModel> partyList;
   final int limit;
   final int offset;
@@ -43,7 +39,6 @@ class GetPartyListSuccessState extends PartyState {
 }
 
 class GetPartyListFailedState extends PartyState {
-
   final String message;
 
   const GetPartyListFailedState({required this.message});
@@ -51,7 +46,6 @@ class GetPartyListFailedState extends PartyState {
   @override
   List<Object> get props => [message];
 }
-
 
 ///********************************************************
 /// Create Party
@@ -64,7 +58,6 @@ class CreatePartyLoadingState extends PartyState {
 }
 
 class CreatePartySuccessState extends PartyState {
-
   final PartyListModel? party;
   final String message;
 
@@ -75,7 +68,6 @@ class CreatePartySuccessState extends PartyState {
 }
 
 class CreatePartyFailedState extends PartyState {
-
   final String message;
 
   const CreatePartyFailedState({required this.message});
@@ -83,7 +75,6 @@ class CreatePartyFailedState extends PartyState {
   @override
   List<Object> get props => [message];
 }
-
 
 ///********************************************************
 /// Get Party By Code
@@ -96,7 +87,6 @@ class GetPartyByCodeLoadingState extends PartyState {
 }
 
 class GetPartyByCodeSuccessState extends PartyState {
-
   final PartyListModel party;
 
   const GetPartyByCodeSuccessState({required this.party});
@@ -106,7 +96,6 @@ class GetPartyByCodeSuccessState extends PartyState {
 }
 
 class GetPartyByCodeFailedState extends PartyState {
-
   final String message;
 
   const GetPartyByCodeFailedState({required this.message});
@@ -114,7 +103,6 @@ class GetPartyByCodeFailedState extends PartyState {
   @override
   List<Object> get props => [message];
 }
-
 
 ///********************************************************
 /// Update Party
@@ -127,7 +115,6 @@ class UpdatePartyLoadingState extends PartyState {
 }
 
 class UpdatePartySuccessState extends PartyState {
-
   final PartyListModel? party;
   final String message;
 
@@ -138,7 +125,6 @@ class UpdatePartySuccessState extends PartyState {
 }
 
 class UpdatePartyFailedState extends PartyState {
-
   final String message;
 
   const UpdatePartyFailedState({required this.message});

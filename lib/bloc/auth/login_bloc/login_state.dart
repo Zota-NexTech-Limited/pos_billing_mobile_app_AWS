@@ -13,7 +13,6 @@ class LoginLoadingState extends LoginState {
 }
 
 class LoginSuccessState extends LoginState {
-
   final AuthSessionModel session;
 
   const LoginSuccessState({required this.session});
@@ -23,7 +22,6 @@ class LoginSuccessState extends LoginState {
 }
 
 class LoginFailedState extends LoginState {
-
   final String message;
 
   const LoginFailedState({required this.message});

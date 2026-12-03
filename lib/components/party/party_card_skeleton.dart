@@ -54,17 +54,21 @@ class _PartyCardSkeleton extends StatelessWidget {
             ],
           ),
           AppSpacing.gapSm,
-          Row(children: [
-            SkeletonBox(width: 70, height: 22),
-            AppSpacing.gapXs,
-            SkeletonBox(width: 60, height: 22),
-          ]),
+          Row(
+            children: [
+              SkeletonBox(width: 70, height: 22),
+              AppSpacing.gapXs,
+              SkeletonBox(width: 60, height: 22),
+            ],
+          ),
           AppSpacing.gapSm,
-          Row(children: [
-            Expanded(child: SkeletonBox(width: double.infinity, height: 28)),
-            AppSpacing.gapSm,
-            Expanded(child: SkeletonBox(width: double.infinity, height: 28)),
-          ]),
+          Row(
+            children: [
+              Expanded(child: SkeletonBox(width: double.infinity, height: 28)),
+              AppSpacing.gapSm,
+              Expanded(child: SkeletonBox(width: double.infinity, height: 28)),
+            ],
+          ),
         ],
       ),
     );

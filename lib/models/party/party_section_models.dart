@@ -13,8 +13,9 @@ void _put(Map<String, dynamic> m, String key, String value) {
 
 DateTime? _date(String v) => v.isEmpty ? null : DateTime.tryParse(v);
 
-String apiDate(DateTime? d) =>
-    d == null ? '' : '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+String apiDate(DateTime? d) => d == null
+    ? ''
+    : '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 ///****************************************************
 /// Contact person – /parties/:id/contact-persons
@@ -51,14 +52,19 @@ class ContactPersonModel {
     this.country = '',
   });
 
-  factory ContactPersonModel.fromJson(Map<String, dynamic> j, Map<String, PartyAddressFullModel> addressById) {
+  factory ContactPersonModel.fromJson(
+    Map<String, dynamic> j,
+    Map<String, PartyAddressFullModel> addressById,
+  ) {
     final a = addressById[_s(j['address_id'])];
     return ContactPersonModel(
       id: _s(j['id']),
       addressId: a?.id ?? '',
       name: _s(j['name']),
       designation: _s(j['designation']),
-      phone: _s(j['phone']).replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^91(?=\d{10}$)'), ''),
+      phone: _s(j['phone'])
+          .replaceAll(RegExp(r'\D'), '')
+          .replaceFirst(RegExp(r'^91(?=\d{10}$)'), ''),
       email: _s(j['email']),
       isDefault: _b(j['is_default']),
       pincode: a?.pincode ?? '',
@@ -72,18 +78,23 @@ class ContactPersonModel {
 
   bool get hasAddress => pincode.isNotEmpty || address.trim().isNotEmpty;
 
-  String get addressLine =>
-      [address, city, district, state, pincode].where((e) => e.trim().isNotEmpty).join(', ');
+  String get addressLine => [
+    address,
+    city,
+    district,
+    state,
+    pincode,
+  ].where((e) => e.trim().isNotEmpty).join(', ');
 
   Map<String, dynamic> addressPayload() => {
-        'address_type': 'contact',
-        'address_line': address.trim().isEmpty ? null : address.trim(),
-        'pincode': pincode.isEmpty ? null : pincode,
-        'district': district.isEmpty ? null : district,
-        'city': city.isEmpty ? null : city,
-        'state': state.isEmpty ? null : state,
-        'country': country.isEmpty ? null : country,
-      };
+    'address_type': 'contact',
+    'address_line': address.trim().isEmpty ? null : address.trim(),
+    'pincode': pincode.isEmpty ? null : pincode,
+    'district': district.isEmpty ? null : district,
+    'city': city.isEmpty ? null : city,
+    'state': state.isEmpty ? null : state,
+    'country': country.isEmpty ? null : country,
+  };
 
   Map<String, dynamic> toPayload({String? addressId}) {
     final m = <String, dynamic>{'name': name.trim(), 'is_default': isDefault};
@@ -115,17 +126,18 @@ class BankAccountModel {
   });
 
   factory BankAccountModel.fromJson(Map<String, dynamic> j) => BankAccountModel(
-        id: _s(j['id']),
-        bankName: _s(j['bank_name']),
-        accountNumber: _s(j['account_no']),
-        branch: _s(j['branch']),
-        ifscCode: _s(j['ifsc_code']).toUpperCase(),
-        isDefault: _b(j['is_default']),
-      );
+    id: _s(j['id']),
+    bankName: _s(j['bank_name']),
+    accountNumber: _s(j['account_no']),
+    branch: _s(j['branch']),
+    ifscCode: _s(j['ifsc_code']).toUpperCase(),
+    isDefault: _b(j['is_default']),
+  );
 
   /// •••• 1234
-  String get maskedAccount =>
-      accountNumber.length <= 4 ? accountNumber : '•••• ${accountNumber.substring(accountNumber.length - 4)}';
+  String get maskedAccount => accountNumber.length <= 4
+      ? accountNumber
+      : '•••• ${accountNumber.substring(accountNumber.length - 4)}';
 
   Map<String, dynamic> toPayload() {
     final m = <String, dynamic>{'is_default': isDefault};
@@ -157,26 +169,36 @@ class PaymentTermModel {
   });
 
   factory PaymentTermModel.fromJson(Map<String, dynamic> j) => PaymentTermModel(
-        paymentTerm: _s(j['payment_term']),
-        creditLimit: _s(j['credit_limit']),
-        commitmentLimit: _s(j['commitment_limit']),
-        totalDiscountPct: _s(j['total_discount_pct']),
-        discountGroupId: _s(j['discount_group_id']),
-        priceListId: _s(j['price_list_id']),
-      );
+    paymentTerm: _s(j['payment_term']),
+    creditLimit: _s(j['credit_limit']),
+    commitmentLimit: _s(j['commitment_limit']),
+    totalDiscountPct: _s(j['total_discount_pct']),
+    discountGroupId: _s(j['discount_group_id']),
+    priceListId: _s(j['price_list_id']),
+  );
 
-  bool get isFilled =>
-      [paymentTerm, creditLimit, commitmentLimit, totalDiscountPct, discountGroupId, priceListId].any((e) => e.isNotEmpty);
+  bool get isFilled => [
+    paymentTerm,
+    creditLimit,
+    commitmentLimit,
+    totalDiscountPct,
+    discountGroupId,
+    priceListId,
+  ].any((e) => e.isNotEmpty);
 
   /// discount_group_id / price_list_id are only sent when they are real ids (same as web).
   Map<String, dynamic> toPayload() {
-    final uuid = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', caseSensitive: false);
+    final uuid = RegExp(
+      r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+      caseSensitive: false,
+    );
     final m = <String, dynamic>{};
     _put(m, 'payment_term', paymentTerm);
     _put(m, 'credit_limit', creditLimit);
     _put(m, 'commitment_limit', commitmentLimit);
     _put(m, 'total_discount_pct', totalDiscountPct);
-    if (uuid.hasMatch(discountGroupId)) m['discount_group_id'] = discountGroupId;
+    if (uuid.hasMatch(discountGroupId))
+      m['discount_group_id'] = discountGroupId;
     if (uuid.hasMatch(priceListId)) m['price_list_id'] = priceListId;
     return m;
   }
@@ -189,15 +211,22 @@ class AccountingModel {
   final bool paymentConsolidation;
   final bool deliveryConsolidation;
 
-  const AccountingModel({this.connectedPartyId = '', this.paymentConsolidation = false, this.deliveryConsolidation = false});
+  const AccountingModel({
+    this.connectedPartyId = '',
+    this.paymentConsolidation = false,
+    this.deliveryConsolidation = false,
+  });
 
   factory AccountingModel.fromJson(Map<String, dynamic> j) => AccountingModel(
-        connectedPartyId: _s(j['connected_party_id']),
-        paymentConsolidation: _b(j['payment_consolidation']),
-        deliveryConsolidation: _b(j['delivery_consolidation']),
-      );
+    connectedPartyId: _s(j['connected_party_id']),
+    paymentConsolidation: _b(j['payment_consolidation']),
+    deliveryConsolidation: _b(j['delivery_consolidation']),
+  );
 
-  bool get isFilled => connectedPartyId.isNotEmpty || paymentConsolidation || deliveryConsolidation;
+  bool get isFilled =>
+      connectedPartyId.isNotEmpty ||
+      paymentConsolidation ||
+      deliveryConsolidation;
 }
 
 ///****************************************************
@@ -252,12 +281,17 @@ class PartyAddressFullModel {
     final n = _s(name);
     if (n.isNotEmpty) return n;
     final id = _s(legacyId);
-    return RegExp(r'^[0-9a-f-]{36}$', caseSensitive: false).hasMatch(id) ? '' : id;
+    return RegExp(r'^[0-9a-f-]{36}$', caseSensitive: false).hasMatch(id)
+        ? ''
+        : id;
   }
 
-  factory PartyAddressFullModel.fromJson(Map<String, dynamic> j) => PartyAddressFullModel(
+  factory PartyAddressFullModel.fromJson(Map<String, dynamic> j) =>
+      PartyAddressFullModel(
         id: _s(j['id']),
-        addressType: _s(j['address_type']).isEmpty ? 'billing' : _s(j['address_type']),
+        addressType: _s(j['address_type']).isEmpty
+            ? 'billing'
+            : _s(j['address_type']),
         label: _s(j['label']),
         street: _s(j['address_line']),
         area: _s(j['area']),
@@ -283,17 +317,39 @@ class PartyAddressFullModel {
   String get typeLabel => isBilling ? 'Pay To (Billing)' : 'Ship To (Shipping)';
 
   String get fullAddress {
-    final parts = [street, area, landmark, townOrVillage, city, district, state].where((p) => p.trim().isNotEmpty).join(', ');
+    final parts = [
+      street,
+      area,
+      landmark,
+      townOrVillage,
+      city,
+      district,
+      state,
+    ].where((p) => p.trim().isNotEmpty).join(', ');
     return pincode.isEmpty ? parts : '$parts – $pincode';
   }
 
   /// Same place = same street/area/landmark/town/city/district/state/country/pincode.
-  String get placeKey => [street, area, landmark, townOrVillage, city, district, state, country, pincode]
-      .map((v) => v.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' '))
-      .join('|');
+  String get placeKey =>
+      [
+            street,
+            area,
+            landmark,
+            townOrVillage,
+            city,
+            district,
+            state,
+            country,
+            pincode,
+          ]
+          .map((v) => v.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' '))
+          .join('|');
 
   Map<String, dynamic> toPayload() {
-    final m = <String, dynamic>{'address_type': addressType, 'is_default': isDefault};
+    final m = <String, dynamic>{
+      'address_type': addressType,
+      'is_default': isDefault,
+    };
     _put(m, 'label', label);
     _put(m, 'address_line', street);
     _put(m, 'area', area);
@@ -355,23 +411,27 @@ class PatientInfoModel {
   });
 
   factory PatientInfoModel.fromJson(Map<String, dynamic> j) => PatientInfoModel(
-        id: _s(j['id']),
-        patientName: _s(j['patient_name']),
-        gender: _s(j['gender']),
-        abhaNumber: _s(j['abha_number']),
-        bloodGroup: _s(j['blood_group']),
-        dob: _s(j['dob']).length >= 10 ? _s(j['dob']).substring(0, 10) : _s(j['dob']),
-        weight: _s(j['weight']),
-        height: _s(j['height']),
-        primaryDoctor: _s(j['primary_doctor']),
-        idProofType: _s(j['id_proof_type']),
-        idProofNumber: _s(j['id_proof_number']),
-        medicalHistory: _s(j['medical_history']),
-        allergies: _s(j['allergies']),
-        currentMedications: _s(j['current_medications']),
-        emergencyContact: _s(j['emergency_contact']),
-        emergencyContactNumber: _s(j['emergency_contact_number']).replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^91(?=\d{10}$)'), ''),
-      );
+    id: _s(j['id']),
+    patientName: _s(j['patient_name']),
+    gender: _s(j['gender']),
+    abhaNumber: _s(j['abha_number']),
+    bloodGroup: _s(j['blood_group']),
+    dob: _s(j['dob']).length >= 10
+        ? _s(j['dob']).substring(0, 10)
+        : _s(j['dob']),
+    weight: _s(j['weight']),
+    height: _s(j['height']),
+    primaryDoctor: _s(j['primary_doctor']),
+    idProofType: _s(j['id_proof_type']),
+    idProofNumber: _s(j['id_proof_number']),
+    medicalHistory: _s(j['medical_history']),
+    allergies: _s(j['allergies']),
+    currentMedications: _s(j['current_medications']),
+    emergencyContact: _s(j['emergency_contact']),
+    emergencyContactNumber: _s(
+      j['emergency_contact_number'],
+    ).replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^91(?=\d{10}$)'), ''),
+  );
 
   DateTime? get dobDate => _date(dob);
 
@@ -421,14 +481,28 @@ class FamilyMemberModel {
     this.isDefault = false,
   });
 
-  static const _relationships = {'spouse', 'parent', 'child', 'sibling', 'guardian', 'other'};
+  static const _relationships = {
+    'spouse',
+    'parent',
+    'child',
+    'sibling',
+    'guardian',
+    'other',
+  };
 
-  factory FamilyMemberModel.fromJson(Map<String, dynamic> j) => FamilyMemberModel(
+  factory FamilyMemberModel.fromJson(Map<String, dynamic> j) =>
+      FamilyMemberModel(
         id: _s(j['id']),
         fullName: _s(j['full_name']),
-        relationship: _relationships.contains(_s(j['relationship'])) ? _s(j['relationship']) : '',
-        dob: _s(j['dob']).length >= 10 ? _s(j['dob']).substring(0, 10) : _s(j['dob']),
-        phone: _s(j['phone']).replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^91(?=\d{10}$)'), ''),
+        relationship: _relationships.contains(_s(j['relationship']))
+            ? _s(j['relationship'])
+            : '',
+        dob: _s(j['dob']).length >= 10
+            ? _s(j['dob']).substring(0, 10)
+            : _s(j['dob']),
+        phone: _s(j['phone'])
+            .replaceAll(RegExp(r'\D'), '')
+            .replaceFirst(RegExp(r'^91(?=\d{10}$)'), ''),
         email: _s(j['email']),
         address: _s(j['address']),
         isDefault: _b(j['is_default']),
@@ -479,9 +553,11 @@ class InsurancePolicyModel {
     this.claimHistory = '',
   });
 
-  static String _d(dynamic v) => _s(v).length >= 10 ? _s(v).substring(0, 10) : _s(v);
+  static String _d(dynamic v) =>
+      _s(v).length >= 10 ? _s(v).substring(0, 10) : _s(v);
 
-  factory InsurancePolicyModel.fromJson(Map<String, dynamic> j) => InsurancePolicyModel(
+  factory InsurancePolicyModel.fromJson(Map<String, dynamic> j) =>
+      InsurancePolicyModel(
         id: _s(j['id']),
         policyType: _s(j['policy_type']),
         policyHolderName: _s(j['policy_holder_name']),

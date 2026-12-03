@@ -9,7 +9,12 @@ class InfoChip extends StatelessWidget {
   final IconData? icon;
   final InfoChipStyle style;
 
-  const InfoChip({super.key, required this.label, this.icon, this.style = InfoChipStyle.secondary});
+  const InfoChip({
+    super.key,
+    required this.label,
+    this.icon,
+    this.style = InfoChipStyle.secondary,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,8 +24,14 @@ class InfoChip extends StatelessWidget {
       InfoChipStyle.tertiary => (AppColors.goldLight, AppColors.tertiary),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppSpacing.radiusSm)),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.xxs,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -28,7 +39,14 @@ class InfoChip extends StatelessWidget {
             Icon(icon, size: 13, color: fg),
             AppSpacing.gapXxs,
           ],
-          Text(label, style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: TextStyle(
+              color: fg,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );

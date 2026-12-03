@@ -23,7 +23,8 @@ class BillCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = bill.orderStatus;
     final accent = switch (status) {
-      BillOrderStatus.completed => bill.isReturned ? AppColors.info : AppColors.success,
+      BillOrderStatus.completed =>
+        bill.isReturned ? AppColors.info : AppColors.success,
       BillOrderStatus.draft => AppColors.tertiary,
       BillOrderStatus.cancelled => AppColors.error,
     };
@@ -49,12 +50,19 @@ class BillCard extends StatelessWidget {
                   margin: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                   decoration: BoxDecoration(
                     color: accent,
-                    borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
+                    borderRadius: const BorderRadius.horizontal(
+                      right: Radius.circular(4),
+                    ),
                   ),
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.md, AppSpacing.md, AppSpacing.md),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.sm,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -66,16 +74,25 @@ class BillCard extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    bill.invoiceNumber.isEmpty ? 'Draft bill' : bill.invoiceNumber,
+                                    bill.invoiceNumber.isEmpty
+                                        ? 'Draft bill'
+                                        : bill.invoiceNumber,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                        fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary),
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primary,
+                                    ),
                                   ),
                                   AppSpacing.gapXxs,
                                   Row(
                                     children: [
-                                      const Icon(Icons.person_outline_rounded, size: 14, color: AppColors.iconDefault),
+                                      const Icon(
+                                        Icons.person_outline_rounded,
+                                        size: 14,
+                                        color: AppColors.iconDefault,
+                                      ),
                                       AppSpacing.gapXxs,
                                       Flexible(
                                         child: Text(
@@ -83,7 +100,10 @@ class BillCard extends StatelessWidget {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
-                                              fontSize: 13, color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+                                            fontSize: 13,
+                                            color: AppColors.textPrimary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -101,13 +121,19 @@ class BillCard extends StatelessWidget {
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.textPrimary,
-                                    fontFeatures: [FontFeature.tabularFigures()],
+                                    fontFeatures: [
+                                      FontFeature.tabularFigures(),
+                                    ],
                                   ),
                                 ),
                                 AppSpacing.gapXxs,
                                 Text(
                                   BillDateFormat.dateTime(bill.created),
-                                  style: const TextStyle(fontSize: 11, color: AppColors.inputHint, fontWeight: FontWeight.w500),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.inputHint,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ],
                             ),
@@ -119,13 +145,21 @@ class BillCard extends StatelessWidget {
                           runSpacing: AppSpacing.xs,
                           children: [
                             StatusPill.order(status),
-                            if (status == BillOrderStatus.completed) StatusPill.payment(bill.paymentStatus),
+                            if (status == BillOrderStatus.completed)
+                              StatusPill.payment(bill.paymentStatus),
                             if (bill.isReturned) StatusPill.returned(),
-                            if (bill.paymentMethodLabel.isNotEmpty && status == BillOrderStatus.completed)
-                              InfoChip(label: bill.paymentMethodLabel, icon: Icons.account_balance_wallet_outlined),
+                            if (bill.paymentMethodLabel.isNotEmpty &&
+                                status == BillOrderStatus.completed)
+                              InfoChip(
+                                label: bill.paymentMethodLabel,
+                                icon: Icons.account_balance_wallet_outlined,
+                              ),
                             if (bill.hasPrescription)
                               const InfoChip(
-                                  label: 'Rx', icon: Icons.medical_services_outlined, style: InfoChipStyle.tertiary),
+                                label: 'Rx',
+                                icon: Icons.medical_services_outlined,
+                                style: InfoChipStyle.tertiary,
+                              ),
                           ],
                         ),
                       ],

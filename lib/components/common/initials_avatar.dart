@@ -6,7 +6,12 @@ class InitialsAvatar extends StatelessWidget {
   final double size;
   final bool isActive;
 
-  const InitialsAvatar({super.key, required this.initials, this.size = 44, this.isActive = true});
+  const InitialsAvatar({
+    super.key,
+    required this.initials,
+    this.size = 44,
+    this.isActive = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +23,10 @@ class InitialsAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         gradient: isActive
             ? const LinearGradient(
-                colors: [AppColors.primaryGradientStart, AppColors.primaryGradientCenter],
+                colors: [
+                  AppColors.primaryGradientStart,
+                  AppColors.primaryGradientCenter,
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               )

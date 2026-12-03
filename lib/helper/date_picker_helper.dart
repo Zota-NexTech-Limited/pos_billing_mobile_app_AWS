@@ -4,7 +4,11 @@ import 'package:pos_billing/helper/colors.dart';
 /// Date pickers that enforce: From ≤ To.
 class DatePickerHelper {
   /// From date can't be after [toDate].
-  static Future<DateTime?> pickFromDate(BuildContext context, {DateTime? fromDate, DateTime? toDate}) {
+  static Future<DateTime?> pickFromDate(
+    BuildContext context, {
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
     return _show(
       context,
       initial: fromDate ?? toDate ?? DateTime.now(),
@@ -14,7 +18,11 @@ class DatePickerHelper {
   }
 
   /// To date can't be before [fromDate].
-  static Future<DateTime?> pickToDate(BuildContext context, {DateTime? fromDate, DateTime? toDate}) {
+  static Future<DateTime?> pickToDate(
+    BuildContext context, {
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
     return _show(
       context,
       initial: toDate ?? fromDate ?? DateTime.now(),
@@ -29,7 +37,9 @@ class DatePickerHelper {
     required DateTime first,
     required DateTime last,
   }) {
-    final safeInitial = initial.isBefore(first) ? first : (initial.isAfter(last) ? last : initial);
+    final safeInitial = initial.isBefore(first)
+        ? first
+        : (initial.isAfter(last) ? last : initial);
     return showDatePicker(
       context: context,
       initialDate: safeInitial,
@@ -37,7 +47,9 @@ class DatePickerHelper {
       lastDate: last,
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: Theme.of(context).colorScheme.copyWith(primary: AppColors.primary),
+          colorScheme: Theme.of(
+            context,
+          ).colorScheme.copyWith(primary: AppColors.primary),
         ),
         child: child!,
       ),

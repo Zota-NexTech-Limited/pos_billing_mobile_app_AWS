@@ -28,19 +28,31 @@ class BankingSectionScreen extends StatelessWidget {
       section: PartySection.banking,
       party: party,
       addLabel: 'Add bank account',
-      emptyMessage: 'Add the bank accounts used to pay or receive money from this party.',
+      emptyMessage:
+          'Add the bank accounts used to pay or receive money from this party.',
       load: () => repo.bankAccounts(id),
       card: (b) => RecordCardData(
         title: b.bankName.isEmpty ? 'Bank account' : b.bankName,
         subtitle: b.maskedAccount,
         lines: [
-          [if (b.ifscCode.isNotEmpty) 'IFSC ${b.ifscCode}', b.branch].where((e) => e.isNotEmpty).join('  ·  '),
+          [
+            if (b.ifscCode.isNotEmpty) 'IFSC ${b.ifscCode}',
+            b.branch,
+          ].where((e) => e.isNotEmpty).join('  ·  '),
         ],
         isDefault: b.isDefault,
-        chips: [if (b.ifscCode.isNotEmpty) const InfoChip(label: 'IFSC', icon: Icons.verified_outlined)],
+        chips: [
+          if (b.ifscCode.isNotEmpty)
+            const InfoChip(label: 'IFSC', icon: Icons.verified_outlined),
+        ],
       ),
       isDefault: (b) => b.isDefault,
-      openForm: (ctx, b, all) => Navigator.push<bool>(ctx, SlidePageRoute(page: BankFormScreen(party: party, account: b, all: all))),
+      openForm: (ctx, b, all) => Navigator.push<bool>(
+        ctx,
+        SlidePageRoute(
+          page: BankFormScreen(party: party, account: b, all: all),
+        ),
+      ),
       delete: (b) => repo.deleteBankAccount(id, b.id),
       setDefault: (b, all) => repo.setDefaultBankAccount(id, b, all),
     );
@@ -52,7 +64,12 @@ class BankFormScreen extends StatefulWidget {
   final BankAccountModel? account;
   final List<BankAccountModel> all;
 
-  const BankFormScreen({super.key, required this.party, required this.account, required this.all});
+  const BankFormScreen({
+    super.key,
+    required this.party,
+    required this.account,
+    required this.all,
+  });
 
   @override
   State<BankFormScreen> createState() => _BankFormScreenState();
@@ -63,7 +80,8 @@ enum _IfscStatus { none, checking, valid, invalid, unverified }
 class _BankFormScreenState extends State<BankFormScreen> {
   final repo = PartySectionRepository.instance;
   final formKey = GlobalKey<FormState>();
-  late final BankAccountModel b = widget.account ?? BankAccountModel(isDefault: widget.all.isEmpty);
+  late final BankAccountModel b =
+      widget.account ?? BankAccountModel(isDefault: widget.all.isEmpty);
   late final bankName = TextEditingController(text: b.bankName);
   late final accountNumber = TextEditingController(text: b.accountNumber);
   late final branch = TextEditingController(text: b.branch);
@@ -109,39 +127,47 @@ class _BankFormScreenState extends State<BankFormScreen> {
       return;
     }
     setState(() => ifscStatus = _IfscStatus.checking);
-    repo.lookupIfsc(code).then((info) {
-      if (!mounted || code != _latestIfsc) return;
-      setState(() {
-        ifscInfo = info;
-        ifscStatus = info == null ? _IfscStatus.invalid : _IfscStatus.valid;
-        // Bank Name and Branch come from the IFSC (read only)
-        if (info != null) {
-          bankName.text = info.bank;
-          branch.text = info.branch;
-        } else {
-          bankName.clear();
-          branch.clear();
-        }
-      });
-    }).catchError((Object _) {
-      // service unreachable → don't block the save
-      if (mounted && code == _latestIfsc) setState(() => ifscStatus = _IfscStatus.unverified);
-    });
+    repo
+        .lookupIfsc(code)
+        .then((info) {
+          if (!mounted || code != _latestIfsc) return;
+          setState(() {
+            ifscInfo = info;
+            ifscStatus = info == null ? _IfscStatus.invalid : _IfscStatus.valid;
+            // Bank Name and Branch come from the IFSC (read only)
+            if (info != null) {
+              bankName.text = info.bank;
+              branch.text = info.branch;
+            } else {
+              bankName.clear();
+              branch.clear();
+            }
+          });
+        })
+        .catchError((Object _) {
+          // service unreachable → don't block the save
+          if (mounted && code == _latestIfsc)
+            setState(() => ifscStatus = _IfscStatus.unverified);
+        });
   }
 
   /// IFSC is required – it is what fills Bank Name and Branch.
   String? validateIfsc(String? v) {
     final s = (v ?? '').trim();
     if (s.isEmpty) return 'IFSC code is required';
-    if (!PartyRules.ifsc.hasMatch(s)) return 'Enter a valid 11-character IFSC code (e.g. HDFC0001234)';
-    if (ifscStatus == _IfscStatus.invalid) return 'This IFSC code does not exist';
+    if (!PartyRules.ifsc.hasMatch(s))
+      return 'Enter a valid 11-character IFSC code (e.g. HDFC0001234)';
+    if (ifscStatus == _IfscStatus.invalid)
+      return 'This IFSC code does not exist';
     if (ifscStatus == _IfscStatus.checking) return 'Verifying IFSC code…';
     return null;
   }
 
   String? validateBankName(String? v) {
     if ((v ?? '').trim().isNotEmpty) return null;
-    return bankEditable ? 'Bank name is required' : 'Enter a valid IFSC code to fill the bank name';
+    return bankEditable
+        ? 'Bank name is required'
+        : 'Enter a valid IFSC code to fill the bank name';
   }
 
   /// Only when the IFSC service can't be reached are Bank Name / Branch typed by hand.
@@ -150,7 +176,11 @@ class _BankFormScreenState extends State<BankFormScreen> {
   Future<void> save() async {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!(formKey.currentState?.validate() ?? false)) {
-      AppToast.error(context, 'Please fix the highlighted fields', title: 'Check details');
+      AppToast.error(
+        context,
+        'Please fix the highlighted fields',
+        title: 'Check details',
+      );
       return;
     }
     b
@@ -161,7 +191,12 @@ class _BankFormScreenState extends State<BankFormScreen> {
       ..isDefault = isDefault;
     setState(() => saving = true);
     try {
-      final sent = await repo.saveBankAccount(widget.party.id ?? '', b, widget.all, original: original);
+      final sent = await repo.saveBankAccount(
+        widget.party.id ?? '',
+        b,
+        widget.all,
+        original: original,
+      );
       if (!mounted) return;
       if (!sent) {
         AppToast.info(context, 'Nothing changed.', title: 'No changes');
@@ -171,7 +206,8 @@ class _BankFormScreenState extends State<BankFormScreen> {
       AppToast.success(context, 'Bank account saved');
       Navigator.pop(context, true);
     } on ApiException catch (e) {
-      if (mounted) AppToast.error(context, e.message, title: "Couldn't save bank account");
+      if (mounted)
+        AppToast.error(context, e.message, title: "Couldn't save bank account");
     } catch (_) {
       if (mounted) AppToast.error(context, 'Something went wrong');
     } finally {
@@ -208,16 +244,23 @@ class _BankFormScreenState extends State<BankFormScreen> {
               isVerified: ifscStatus == _IfscStatus.valid,
             ),
             if (info != null && ifscStatus == _IfscStatus.valid)
-              FormHint('${info.bank} · ${info.branch}', icon: Icons.verified_rounded)
+              FormHint(
+                '${info.bank} · ${info.branch}',
+                icon: Icons.verified_rounded,
+              )
             else if (ifscStatus == _IfscStatus.unverified)
-              const FormHint("Couldn't verify the IFSC right now – enter the bank name and branch yourself.",
-                  icon: Icons.wifi_off_rounded),
+              const FormHint(
+                "Couldn't verify the IFSC right now – enter the bank name and branch yourself.",
+                icon: Icons.wifi_off_rounded,
+              ),
             AppTextField(
               controller: bankName,
               label: 'Bank Name',
               isRequired: true,
               type: bankEditable ? FieldType.text : FieldType.locked,
-              hint: bankEditable ? 'Enter bank name' : 'Fills in from the IFSC code',
+              hint: bankEditable
+                  ? 'Enter bank name'
+                  : 'Fills in from the IFSC code',
               validator: validateBankName,
             ),
             AppTextField(
@@ -230,17 +273,29 @@ class _BankFormScreenState extends State<BankFormScreen> {
               validator: (v) {
                 final s = (v ?? '').trim();
                 if (s.isEmpty) return 'Account number is required';
-                return PartyRules.accountNumber.hasMatch(s) ? null : 'Account number must be 9–18 digits';
+                return PartyRules.accountNumber.hasMatch(s)
+                    ? null
+                    : 'Account number must be 9–18 digits';
               },
-              prefix: const Icon(Icons.numbers_rounded, size: 20, color: AppColors.inputPrefixIcon),
+              prefix: const Icon(
+                Icons.numbers_rounded,
+                size: 20,
+                color: AppColors.inputPrefixIcon,
+              ),
             ),
             AppTextField(
               controller: branch,
               label: 'Branch Name',
               type: bankEditable ? FieldType.text : FieldType.locked,
-              hint: bankEditable ? 'Enter branch name' : 'Fills in from the IFSC code',
+              hint: bankEditable
+                  ? 'Enter branch name'
+                  : 'Fills in from the IFSC code',
             ),
-            DefaultToggle(value: isDefault, onChanged: (v) => setState(() => isDefault = v), hint: 'Used first for payments'),
+            DefaultToggle(
+              value: isDefault,
+              onChanged: (v) => setState(() => isDefault = v),
+              hint: 'Used first for payments',
+            ),
           ],
         ),
         const FormHint(

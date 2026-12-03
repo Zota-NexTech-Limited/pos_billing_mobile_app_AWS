@@ -48,7 +48,8 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
   int limit = 50;
   int offset = 0;
   bool loading = false;
-  bool refreshing = false;      // first page (re)loading – no next-page calls meanwhile
+  bool refreshing =
+      false; // first page (re)loading – no next-page calls meanwhile
   bool hasReachedEnd = false;
   String? loadMoreError;
 
@@ -89,7 +90,8 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
 
   /// Switched to this tab → reload, so bills / returns made elsewhere show straight away.
   void onTabActivated() {
-    if (TabActivation.current.value == TabActivation.returnBill && mounted) callEvent();
+    if (TabActivation.current.value == TabActivation.returnBill && mounted)
+      callEvent();
   }
 
   @override
@@ -101,7 +103,8 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
   }
 
   void onScroll() {
-    if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 300) {
+    if (scrollController.position.pixels >=
+        scrollController.position.maxScrollExtent - 300) {
       loadMore();
     }
   }
@@ -109,7 +112,12 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
   Future<void> openNewReturn() async {
     final created = await Navigator.push<bool>(
       context,
-      SlidePageRoute(page: BlocProvider(create: (context) => ReturnBillBloc(), child: const NewReturnScreen())),
+      SlidePageRoute(
+        page: BlocProvider(
+          create: (context) => ReturnBillBloc(),
+          child: const NewReturnScreen(),
+        ),
+      ),
     );
     if (created == true && mounted) callEvent();
   }
@@ -117,7 +125,12 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
   Future<void> openDetail(CreditNoteModel note) async {
     final changed = await Navigator.push<bool>(
       context,
-      SlidePageRoute(page: BlocProvider(create: (context) => ReturnBillBloc(), child: ReturnDetailScreen(id: note.id))),
+      SlidePageRoute(
+        page: BlocProvider(
+          create: (context) => ReturnBillBloc(),
+          child: ReturnDetailScreen(id: note.id),
+        ),
+      ),
     );
     if (changed == true && mounted) callEvent();
   }
@@ -138,7 +151,8 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
         returnList.addAll(state.returns.where((e) => seen.add(e.id)));
         refreshing = false;
         loading = false;
-        hasReachedEnd = state.isLastPage; // fewer than a page back -> end of list
+        hasReachedEnd =
+            state.isLastPage; // fewer than a page back -> end of list
         isError = false;
         isLoading = false;
       });
@@ -155,10 +169,10 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
   }
 
   bool _matches(CreditNoteModel n, ReturnFilter f) => switch (f) {
-        ReturnFilter.all => true,
-        ReturnFilter.confirmed => !n.isVoided,
-        ReturnFilter.voided => n.isVoided,
-      };
+    ReturnFilter.all => true,
+    ReturnFilter.confirmed => !n.isVoided,
+    ReturnFilter.voided => n.isVoided,
+  };
 
   int _count(ReturnFilter f) => returnList.where((n) => _matches(n, f)).length;
 
@@ -174,7 +188,6 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
     }).toList();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return BlocListener<ReturnBillBloc, ReturnBillState>(
@@ -187,10 +200,17 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
             children: [
               AppHeaderBar(
                 title: 'Return Bill',
-                subtitle: isLoading ? 'Loading…' : '${returnList.length} returns loaded',
+                subtitle: isLoading
+                    ? 'Loading…'
+                    : '${returnList.length} returns loaded',
                 leadingIcon: Icons.assignment_return_rounded,
                 actions: [
-                  HeaderActionButton(icon: Icons.add_rounded, tooltip: 'New return', filled: true, onTap: openNewReturn),
+                  HeaderActionButton(
+                    icon: Icons.add_rounded,
+                    tooltip: 'New return',
+                    filled: true,
+                    onTap: openNewReturn,
+                  ),
                   const AccountButton(),
                 ],
                 bottom: AppSearchField(
@@ -205,15 +225,30 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
                 selected: filter,
                 onSelected: (f) => setState(() => filter = f),
                 options: [
-                  ChipOption(value: ReturnFilter.all, label: 'All', count: returnList.length),
-                  ChipOption(value: ReturnFilter.confirmed, label: 'Active', count: _count(ReturnFilter.confirmed)),
-                  ChipOption(value: ReturnFilter.voided, label: 'Cancelled', count: _count(ReturnFilter.voided)),
+                  ChipOption(
+                    value: ReturnFilter.all,
+                    label: 'All',
+                    count: returnList.length,
+                  ),
+                  ChipOption(
+                    value: ReturnFilter.confirmed,
+                    label: 'Active',
+                    count: _count(ReturnFilter.confirmed),
+                  ),
+                  ChipOption(
+                    value: ReturnFilter.voided,
+                    label: 'Cancelled',
+                    count: _count(ReturnFilter.voided),
+                  ),
                 ],
               ),
               Expanded(
                 child: RefreshIndicator(
                   color: AppColors.primary,
-                  onRefresh: () => Future.delayed(const Duration(milliseconds: 200), callEvent),
+                  onRefresh: () => Future.delayed(
+                    const Duration(milliseconds: 200),
+                    callEvent,
+                  ),
                   child: listContent(),
                 ),
               ),
@@ -253,7 +288,12 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
     return ListView.separated(
       controller: scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.bottomNavSpace),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.bottomNavSpace,
+      ),
       itemCount: list.length + 1,
       separatorBuilder: (_, _) => AppSpacing.gapSm,
       itemBuilder: (context, index) {

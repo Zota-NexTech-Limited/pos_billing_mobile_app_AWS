@@ -37,7 +37,10 @@ class AccountSheet extends StatelessWidget {
     return BillingSheet.show<void>(
       context,
       expand: false,
-      builder: (_) => BlocProvider.value(value: authBloc, child: AccountSheet(session: session)),
+      builder: (_) => BlocProvider.value(
+        value: authBloc,
+        child: AccountSheet(session: session),
+      ),
     );
   }
 
@@ -59,11 +62,19 @@ class AccountSheet extends StatelessWidget {
     final s = session;
     final store = s.isBackOffice
         ? 'Back-office · ${s.warehouseIds.length} assigned ${s.warehouseIds.length == 1 ? 'store' : 'stores'}'
-        : [s.warehouseName, if (s.warehouseCode.isNotEmpty) '(${s.warehouseCode})'].where((e) => e.isNotEmpty).join(' ');
+        : [
+            s.warehouseName,
+            if (s.warehouseCode.isNotEmpty) '(${s.warehouseCode})',
+          ].where((e) => e.isNotEmpty).join(' ');
     return BillingSheet(
       title: 'Account',
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.lg,
+        ),
         child: Column(
           children: [
             Row(
@@ -74,10 +85,22 @@ class AccountSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(s.displayName,
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                      Text(
+                        s.displayName,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(s.email, style: const TextStyle(fontSize: 13, color: AppColors.iconDefault)),
+                      Text(
+                        s.email,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.iconDefault,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -90,23 +113,39 @@ class AccountSheet extends StatelessWidget {
               items: [
                 InfoItem('Role', s.roleName),
                 InfoItem('Phone', s.phone),
-                InfoItem('Store', store.isEmpty ? 'Store' : store, color: s.isBackOffice ? AppColors.warning : AppColors.primary),
+                InfoItem(
+                  'Store',
+                  store.isEmpty ? 'Store' : store,
+                  color: s.isBackOffice ? AppColors.warning : AppColors.primary,
+                ),
               ],
             ),
             if (s.isBackOffice) ...[
               AppSpacing.gapSm,
               Container(
                 padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(color: AppColors.goldLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+                decoration: BoxDecoration(
+                  color: AppColors.goldLight,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                ),
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline_rounded, size: 16, color: AppColors.tertiary),
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: AppColors.tertiary,
+                    ),
                     SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
                         'No store selected. To bill or take returns, log out and sign in with your Warehouse Code.',
-                        style: TextStyle(fontSize: 12.5, color: AppColors.tertiary, height: 1.4, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.tertiary,
+                          height: 1.4,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -121,11 +160,18 @@ class AccountSheet extends StatelessWidget {
                 onPressed: () => logout(context),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.error,
-                  side: BorderSide(color: AppColors.error.withValues(alpha: 0.5)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+                  side: BorderSide(
+                    color: AppColors.error.withValues(alpha: 0.5),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                  ),
                 ),
                 icon: const Icon(Icons.logout_rounded),
-                label: const Text('Log out', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                label: const Text(
+                  'Log out',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                ),
               ),
             ),
           ],

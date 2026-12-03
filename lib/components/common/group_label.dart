@@ -14,7 +14,12 @@ class GroupLabel extends StatelessWidget {
       children: [
         Text(
           text.toUpperCase(),
-          style: const TextStyle(fontSize: 11, letterSpacing: 0.8, fontWeight: FontWeight.w700, color: AppColors.iconDefault),
+          style: const TextStyle(
+            fontSize: 11,
+            letterSpacing: 0.8,
+            fontWeight: FontWeight.w700,
+            color: AppColors.iconDefault,
+          ),
         ),
         AppSpacing.gapXs,
         const Expanded(child: Divider(color: AppColors.border, height: 1)),

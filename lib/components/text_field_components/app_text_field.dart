@@ -9,7 +9,20 @@ import 'package:pos_billing/helper/validators.dart';
 
 /// What kind of value the field holds. Decides keyboard, input limits,
 /// prefix / suffix and validator automatically.
-enum FieldType { text, name, phone, email, pincode, pan, gst, amount, latitude, longitude, multiline, locked }
+enum FieldType {
+  text,
+  name,
+  phone,
+  email,
+  pincode,
+  pan,
+  gst,
+  amount,
+  latitude,
+  longitude,
+  multiline,
+  locked,
+}
 
 /// The ONE text field used across the app.
 ///
@@ -97,7 +110,12 @@ class AppTextField extends StatelessWidget {
       case FieldType.pan:
         return Validators.pan(v, isRequired: isRequired, fieldName: label);
       case FieldType.gst:
-        return Validators.gstin(v, isRequired: isRequired, pan: panValue, fieldName: label);
+        return Validators.gstin(
+          v,
+          isRequired: isRequired,
+          pan: panValue,
+          fieldName: label,
+        );
       case FieldType.amount:
         return Validators.amount(v, isRequired: isRequired, fieldName: label);
       case FieldType.latitude:
@@ -105,38 +123,56 @@ class AppTextField extends StatelessWidget {
       case FieldType.longitude:
         return Validators.longitude(v, isRequired: isRequired);
       case FieldType.multiline:
-        return Validators.maxLength(v, _maxLength!, isRequired: isRequired, fieldName: label);
+        return Validators.maxLength(
+          v,
+          _maxLength!,
+          isRequired: isRequired,
+          fieldName: label,
+        );
       case FieldType.text:
       case FieldType.locked:
-        return Validators.text(v, isRequired: isRequired, fieldName: label, maxLength: maxLength);
+        return Validators.text(
+          v,
+          isRequired: isRequired,
+          fieldName: label,
+          maxLength: maxLength,
+        );
     }
   }
 
   TextInputType get _keyboard => switch (type) {
-        FieldType.name => TextInputType.name,
-        FieldType.phone => TextInputType.phone,
-        FieldType.email => TextInputType.emailAddress,
-        FieldType.pincode => TextInputType.number,
-        FieldType.amount => const TextInputType.numberWithOptions(decimal: true, signed: true),
-        FieldType.latitude || FieldType.longitude => const TextInputType.numberWithOptions(decimal: true, signed: true),
-        FieldType.multiline => TextInputType.multiline,
-        _ => TextInputType.text,
-      };
+    FieldType.name => TextInputType.name,
+    FieldType.phone => TextInputType.phone,
+    FieldType.email => TextInputType.emailAddress,
+    FieldType.pincode => TextInputType.number,
+    FieldType.amount => const TextInputType.numberWithOptions(
+      decimal: true,
+      signed: true,
+    ),
+    FieldType.latitude || FieldType.longitude =>
+      const TextInputType.numberWithOptions(decimal: true, signed: true),
+    FieldType.multiline => TextInputType.multiline,
+    _ => TextInputType.text,
+  };
 
   List<TextInputFormatter>? get _formatters => switch (type) {
-        FieldType.phone || FieldType.pincode => [AppInputFormatters.digitsOnly],
-        FieldType.pan || FieldType.gst => [AppInputFormatters.alphaNumeric, AppInputFormatters.upperCase],
-        FieldType.amount => [AppInputFormatters.decimal],
-        FieldType.latitude || FieldType.longitude => [AppInputFormatters.coordinate],
-        _ => null,
-      };
+    FieldType.phone || FieldType.pincode => [AppInputFormatters.digitsOnly],
+    FieldType.pan || FieldType.gst => [
+      AppInputFormatters.alphaNumeric,
+      AppInputFormatters.upperCase,
+    ],
+    FieldType.amount => [AppInputFormatters.decimal],
+    FieldType.latitude ||
+    FieldType.longitude => [AppInputFormatters.coordinate],
+    _ => null,
+  };
 
   TextCapitalization get _capitalization => switch (type) {
-        FieldType.name => TextCapitalization.words,
-        FieldType.pan || FieldType.gst => TextCapitalization.characters,
-        FieldType.multiline => TextCapitalization.sentences,
-        _ => TextCapitalization.none,
-      };
+    FieldType.name => TextCapitalization.words,
+    FieldType.pan || FieldType.gst => TextCapitalization.characters,
+    FieldType.multiline => TextCapitalization.sentences,
+    _ => TextCapitalization.none,
+  };
 
   int? get _maxLength =>
       maxLength ??
@@ -151,25 +187,37 @@ class AppTextField extends StatelessWidget {
       };
 
   String? get _defaultHint => switch (type) {
-        FieldType.phone => 'Enter phone number',
-        FieldType.email => 'Enter email address',
-        FieldType.pincode => 'Enter 6-digit pincode',
-        FieldType.pan => 'ABCDE1234F',
-        FieldType.gst => '22ABCDE1234F1Z5',
-        FieldType.amount => '0.00',
-        FieldType.locked => 'Auto-filled',
-        _ => 'Enter ${label.toLowerCase()}',
-      };
+    FieldType.phone => 'Enter phone number',
+    FieldType.email => 'Enter email address',
+    FieldType.pincode => 'Enter 6-digit pincode',
+    FieldType.pan => 'ABCDE1234F',
+    FieldType.gst => '22ABCDE1234F1Z5',
+    FieldType.amount => '0.00',
+    FieldType.locked => 'Auto-filled',
+    _ => 'Enter ${label.toLowerCase()}',
+  };
 
   Widget? get _prefix {
     if (prefix != null) return prefix;
     switch (type) {
       case FieldType.phone:
-        return const Icon(Icons.phone_outlined, size: 20, color: AppColors.inputPrefixIcon);
+        return const Icon(
+          Icons.phone_outlined,
+          size: 20,
+          color: AppColors.inputPrefixIcon,
+        );
       case FieldType.pincode:
-        return const Icon(Icons.location_on_outlined, size: 20, color: AppColors.inputPrefixIcon);
+        return const Icon(
+          Icons.location_on_outlined,
+          size: 20,
+          color: AppColors.inputPrefixIcon,
+        );
       case FieldType.amount:
-        return const Icon(Icons.currency_rupee_rounded, size: 18, color: AppColors.inputPrefixIcon);
+        return const Icon(
+          Icons.currency_rupee_rounded,
+          size: 18,
+          color: AppColors.inputPrefixIcon,
+        );
       default:
         return null;
     }
@@ -180,11 +228,28 @@ class AppTextField extends StatelessWidget {
     if (isLoading) {
       return const Padding(
         padding: EdgeInsets.all(14),
-        child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
+        child: SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: AppColors.primary,
+          ),
+        ),
       );
     }
-    if (isVerified) return const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.success);
-    if (type == FieldType.locked) return const Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.iconDisabled);
+    if (isVerified)
+      return const Icon(
+        Icons.check_circle_rounded,
+        size: 20,
+        color: AppColors.success,
+      );
+    if (type == FieldType.locked)
+      return const Icon(
+        Icons.lock_outline_rounded,
+        size: 18,
+        color: AppColors.iconDisabled,
+      );
     if (suggestions.isNotEmpty) return _suggestionMenu();
     return null;
   }
@@ -192,25 +257,36 @@ class AppTextField extends StatelessWidget {
   Widget _suggestionMenu() {
     return PopupMenuButton<String>(
       tooltip: 'Choose $label',
-      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.iconDefault),
+      icon: const Icon(
+        Icons.keyboard_arrow_down_rounded,
+        color: AppColors.iconDefault,
+      ),
       color: AppColors.dropdownBackground,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      ),
       onSelected: (value) {
         controller.text = value;
         onChanged?.call(value);
       },
       itemBuilder: (_) => suggestions
-          .map((s) => PopupMenuItem<String>(
-                value: s,
-                child: Text(
-                  s,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: s == controller.text ? AppColors.primary : AppColors.dropdownText,
-                    fontWeight: s == controller.text ? FontWeight.w600 : FontWeight.w400,
-                  ),
+          .map(
+            (s) => PopupMenuItem<String>(
+              value: s,
+              child: Text(
+                s,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: s == controller.text
+                      ? AppColors.primary
+                      : AppColors.dropdownText,
+                  fontWeight: s == controller.text
+                      ? FontWeight.w600
+                      : FontWeight.w400,
                 ),
-              ))
+              ),
+            ),
+          )
           .toList(),
     );
   }
@@ -245,29 +321,33 @@ class AppTextField extends StatelessWidget {
 
   Widget _field(bool isMultiline, bool isLocked) {
     return TextFormField(
-          controller: controller,
-          validator: _validate,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          keyboardType: _keyboard,
-          inputFormatters: _formatters,
-          textCapitalization: _capitalization,
-          maxLength: _maxLength,
-          minLines: isMultiline ? 3 : null,
-          maxLines: isMultiline ? 5 : 1,
-          readOnly: isLocked,
-          enabled: enabled,
-          onChanged: onChanged,
-          onTap: onTap,
-          textInputAction: isMultiline ? TextInputAction.newline : TextInputAction.next,
-          style: AppInputDecoration.inputText,
-          decoration: AppInputDecoration.build(
-            hint: hint ?? _defaultHint,
-            prefix: _prefix,
-            suffix: _suffix,
-            locked: isLocked,
-            errorText: errorText,
-            counterText: isMultiline ? null : '', // live 0/250 counter only for multiline
-          ),
-        );
+      controller: controller,
+      validator: _validate,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      keyboardType: _keyboard,
+      inputFormatters: _formatters,
+      textCapitalization: _capitalization,
+      maxLength: _maxLength,
+      minLines: isMultiline ? 3 : null,
+      maxLines: isMultiline ? 5 : 1,
+      readOnly: isLocked,
+      enabled: enabled,
+      onChanged: onChanged,
+      onTap: onTap,
+      textInputAction: isMultiline
+          ? TextInputAction.newline
+          : TextInputAction.next,
+      style: AppInputDecoration.inputText,
+      decoration: AppInputDecoration.build(
+        hint: hint ?? _defaultHint,
+        prefix: _prefix,
+        suffix: _suffix,
+        locked: isLocked,
+        errorText: errorText,
+        counterText: isMultiline
+            ? null
+            : '', // live 0/250 counter only for multiline
+      ),
+    );
   }
 }

@@ -45,14 +45,22 @@ class AppStateView extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
               if (message != null) ...[
                 AppSpacing.gapXs,
                 Text(
                   message!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 13.5, color: AppColors.iconDefault, height: 1.4),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    color: AppColors.iconDefault,
+                    height: 1.4,
+                  ),
                 ),
               ],
               if (actionLabel != null && onAction != null) ...[

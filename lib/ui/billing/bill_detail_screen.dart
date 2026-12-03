@@ -28,7 +28,11 @@ class BillDetailScreen extends StatefulWidget {
   final String saleId;
   final bool justPaid;
 
-  const BillDetailScreen({super.key, required this.saleId, this.justPaid = false});
+  const BillDetailScreen({
+    super.key,
+    required this.saleId,
+    this.justPaid = false,
+  });
 
   @override
   State<BillDetailScreen> createState() => _BillDetailScreenState();
@@ -90,7 +94,10 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
     await Navigator.pushReplacement(
       context,
       SlidePageRoute(
-        page: BlocProvider(create: (context) => BillingBloc(), child: NewBillScreen(saleId: widget.saleId)),
+        page: BlocProvider(
+          create: (context) => BillingBloc(),
+          child: NewBillScreen(saleId: widget.saleId),
+        ),
       ),
     );
   }
@@ -112,8 +119,12 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
           body: Column(
             children: [
               AppHeaderBar(
-                title: d?.sale.invoiceNumber.isNotEmpty == true ? d!.sale.invoiceNumber : 'Bill',
-                subtitle: d == null ? 'Loading…' : BillDateFormat.dateTime(d.sale.created),
+                title: d?.sale.invoiceNumber.isNotEmpty == true
+                    ? d!.sale.invoiceNumber
+                    : 'Bill',
+                subtitle: d == null
+                    ? 'Loading…'
+                    : BillDateFormat.dateTime(d.sale.created),
                 onBack: close,
               ),
               Expanded(child: body()),
@@ -137,10 +148,21 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
     }
     if (!d.sale.canBeReturned) return null;
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
-        boxShadow: [BoxShadow(color: AppColors.shadow.withValues(alpha: 0.18), blurRadius: 16, offset: const Offset(0, -4))],
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadow.withValues(alpha: 0.18),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,
@@ -150,21 +172,31 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
               child: SizedBox(
                 height: 50,
                 child: OutlinedButton.icon(
-                  onPressed: () => Navigator.popUntil(context, (r) => r.isFirst),
+                  onPressed: () =>
+                      Navigator.popUntil(context, (r) => r.isFirst),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.textPrimary,
                     side: const BorderSide(color: AppColors.border),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    ),
                   ),
                   icon: const Icon(Icons.home_rounded, size: 18),
-                  label: const Text('Done', style: TextStyle(fontWeight: FontWeight.w700)),
+                  label: const Text(
+                    'Done',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ),
             AppSpacing.gapSm,
             Expanded(
               flex: 2,
-              child: AppPrimaryButton(label: 'Create return', icon: Icons.assignment_return_rounded, onPressed: createReturn),
+              child: AppPrimaryButton(
+                label: 'Create return',
+                icon: Icons.assignment_return_rounded,
+                onPressed: createReturn,
+              ),
             ),
           ],
         ),
@@ -188,7 +220,12 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
     final s = d.sale;
     final roundOff = d.roundOff;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       children: [
         if (showPaidBanner) ...[
           AnimatedEntry(
@@ -205,13 +242,16 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
           duration: const Duration(milliseconds: 450),
           child: HeroAmountCard(
             title: s.displayCustomer,
-            subtitle: s.customerPhone.isNotEmpty && s.customerName.isNotEmpty ? s.customerPhone : 'Invoice ${s.invoiceNumber}',
+            subtitle: s.customerPhone.isNotEmpty && s.customerName.isNotEmpty
+                ? s.customerPhone
+                : 'Invoice ${s.invoiceNumber}',
             caption: 'Bill amount',
             amount: s.totalAmount,
             icon: Icons.receipt_long_rounded,
             badges: [
               StatusPill.order(s.orderStatus, onDark: true),
-              if (s.orderStatus == BillOrderStatus.completed) StatusPill.payment(s.paymentStatus, onDark: true),
+              if (s.orderStatus == BillOrderStatus.completed)
+                StatusPill.payment(s.paymentStatus, onDark: true),
               if (s.isReturned) StatusPill.returned(onDark: true),
             ],
           ),
@@ -225,13 +265,33 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
             icon: Icons.info_outline_rounded,
             child: Column(
               children: [
-                InfoRow(icon: Icons.tag_rounded, label: 'Invoice no', value: s.invoiceNumber.isEmpty ? '—' : s.invoiceNumber),
-                InfoRow(icon: Icons.event_rounded, label: 'Billed on', value: BillDateFormat.dateTime(s.created)),
-                InfoRow(icon: Icons.person_outline_rounded, label: 'Customer', value: s.displayCustomer),
+                InfoRow(
+                  icon: Icons.tag_rounded,
+                  label: 'Invoice no',
+                  value: s.invoiceNumber.isEmpty ? '—' : s.invoiceNumber,
+                ),
+                InfoRow(
+                  icon: Icons.event_rounded,
+                  label: 'Billed on',
+                  value: BillDateFormat.dateTime(s.created),
+                ),
+                InfoRow(
+                  icon: Icons.person_outline_rounded,
+                  label: 'Customer',
+                  value: s.displayCustomer,
+                ),
                 if (s.doctorName.isNotEmpty)
-                  InfoRow(icon: Icons.medical_services_outlined, label: 'Doctor', value: 'Dr. ${s.doctorName}'),
+                  InfoRow(
+                    icon: Icons.medical_services_outlined,
+                    label: 'Doctor',
+                    value: 'Dr. ${s.doctorName}',
+                  ),
                 if (d.paymentSummary.isNotEmpty)
-                  InfoRow(icon: Icons.account_balance_wallet_outlined, label: 'Paid by', value: d.paymentSummary),
+                  InfoRow(
+                    icon: Icons.account_balance_wallet_outlined,
+                    label: 'Paid by',
+                    value: d.paymentSummary,
+                  ),
               ],
             ),
           ),
@@ -242,21 +302,26 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
           duration: const Duration(milliseconds: 450),
           child: BillSectionCard(
             title: 'Items',
-            subtitle: '${d.paidLines.length} ${d.paidLines.length == 1 ? 'item' : 'items'}',
+            subtitle:
+                '${d.paidLines.length} ${d.paidLines.length == 1 ? 'item' : 'items'}',
             icon: Icons.shopping_basket_rounded,
             child: Column(
               children: [
                 for (int i = 0; i < d.lines.length; i++) ...[
                   if (i > 0) const Divider(height: 1, color: AppColors.divider),
                   InkWell(
-                    onTap: () => LineDetailsSheet.showSaleLine(context, d.lines[i]),
+                    onTap: () =>
+                        LineDetailsSheet.showSaleLine(context, d.lines[i]),
                     child: SaleLineTile(line: d.lines[i], index: i),
                   ),
                 ],
                 if (d.lines.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(AppSpacing.md),
-                    child: Text('No items on this bill', style: TextStyle(color: AppColors.iconDefault)),
+                    child: Text(
+                      'No items on this bill',
+                      style: TextStyle(color: AppColors.iconDefault),
+                    ),
                   ),
               ],
             ),
@@ -271,23 +336,50 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
             icon: Icons.summarize_rounded,
             child: Column(
               children: [
-                SummaryRow(label: 'Items total', value: Money.format(d.grossTotal)),
+                SummaryRow(
+                  label: 'Items total',
+                  value: Money.format(d.grossTotal),
+                ),
                 if (d.lineDiscountTotal > 0)
-                  SummaryRow(label: 'Item discounts', value: '− ${Money.format(d.lineDiscountTotal)}', valueColor: AppColors.success),
+                  SummaryRow(
+                    label: 'Item discounts',
+                    value: '− ${Money.format(d.lineDiscountTotal)}',
+                    valueColor: AppColors.success,
+                  ),
                 if (s.schemeDiscountAmount > 0)
-                  SummaryRow(label: 'Scheme discount', value: '− ${Money.format(s.schemeDiscountAmount)}', valueColor: AppColors.success),
+                  SummaryRow(
+                    label: 'Scheme discount',
+                    value: '− ${Money.format(s.schemeDiscountAmount)}',
+                    valueColor: AppColors.success,
+                  ),
                 if (d.invoiceDiscount > 0)
-                  SummaryRow(label: 'Invoice discount', value: '− ${Money.format(d.invoiceDiscount)}', valueColor: AppColors.success),
-                SummaryRow(label: 'Taxable value', value: Money.format(d.taxableTotal)),
+                  SummaryRow(
+                    label: 'Invoice discount',
+                    value: '− ${Money.format(d.invoiceDiscount)}',
+                    valueColor: AppColors.success,
+                  ),
+                SummaryRow(
+                  label: 'Taxable value',
+                  value: Money.format(d.taxableTotal),
+                ),
                 SummaryRow(label: 'CGST', value: Money.format(d.cgstTotal)),
                 SummaryRow(label: 'SGST', value: Money.format(d.sgstTotal)),
                 if (roundOff != 0 && roundOff.abs() < 1)
-                  SummaryRow(label: 'Round off', value: '${roundOff > 0 ? '+' : '−'} ${Money.format(roundOff.abs())}'),
+                  SummaryRow(
+                    label: 'Round off',
+                    value:
+                        '${roundOff > 0 ? '+' : '−'} ${Money.format(roundOff.abs())}',
+                  ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
                   child: Divider(height: 1, color: AppColors.divider),
                 ),
-                SummaryRow(label: 'Grand total', value: Money.format(s.totalAmount), emphasis: true, valueColor: AppColors.primary),
+                SummaryRow(
+                  label: 'Grand total',
+                  value: Money.format(s.totalAmount),
+                  emphasis: true,
+                  valueColor: AppColors.primary,
+                ),
               ],
             ),
           ),
@@ -302,7 +394,8 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
               icon: Icons.payments_rounded,
               child: Column(
                 children: [
-                  for (final p in d.payments) SummaryRow(label: p.label, value: Money.format(p.amount)),
+                  for (final p in d.payments)
+                    SummaryRow(label: p.label, value: Money.format(p.amount)),
                 ],
               ),
             ),
@@ -313,7 +406,14 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
           BillSectionCard(
             title: 'Remarks',
             icon: Icons.notes_rounded,
-            child: Text(s.remarks, style: const TextStyle(fontSize: 13.5, color: AppColors.textPrimary, height: 1.4)),
+            child: Text(
+              s.remarks,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.textPrimary,
+                height: 1.4,
+              ),
+            ),
           ),
         ],
       ],

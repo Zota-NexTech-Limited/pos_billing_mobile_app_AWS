@@ -30,7 +30,13 @@ class FetchAddressByPinCodeSuccessState extends GetAddressByPinCodeState {
   });
 
   @override
-  List<Object> get props => [pinCode, areaList, stateList, cityList, regionList];
+  List<Object> get props => [
+    pinCode,
+    areaList,
+    stateList,
+    cityList,
+    regionList,
+  ];
 }
 
 class FetchAddressByPinCodeFailedState extends GetAddressByPinCodeState {

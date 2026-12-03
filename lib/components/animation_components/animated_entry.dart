@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Which side the widget slides in from.
-enum AnimationDirection {
-  left,
-  right,
-  top,
-  bottom,
-}
+enum AnimationDirection { left, right, top, bottom }
 
 /// Slides + fades its child in once, after an optional [delay]. Used for single components –
 /// never for list rows.
@@ -55,31 +50,17 @@ class _AnimatedEntryState extends State<AnimatedEntry>
   void initState() {
     super.initState();
 
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
 
     _slideAnimation = Tween<Offset>(
       begin: _beginOffset,
       end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: widget.curve,
-      ),
-    );
+    ).animate(CurvedAnimation(parent: _controller, curve: widget.curve));
 
     // Opacity must stay within 0–1, so an overshooting curve (e.g. easeOutBack) is clamped
     // for the fade; the slide keeps the full curve.
-    _fadeAnimation = Tween<double>(
-      begin: 0,
-      end: 1,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: _ClampedCurve(widget.curve),
-      ),
+    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: _ClampedCurve(widget.curve)),
     );
 
     _startAnimation();
@@ -105,10 +86,7 @@ class _AnimatedEntryState extends State<AnimatedEntry>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _fadeAnimation,
-      child: SlideTransition(
-        position: _slideAnimation,
-        child: widget.child,
-      ),
+      child: SlideTransition(position: _slideAnimation, child: widget.child),
     );
   }
 }

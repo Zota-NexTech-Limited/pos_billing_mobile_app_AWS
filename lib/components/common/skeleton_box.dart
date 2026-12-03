@@ -7,14 +7,22 @@ class SkeletonBox extends StatelessWidget {
   final double height;
   final double radius;
 
-  const SkeletonBox({super.key, required this.width, required this.height, this.radius = 6});
+  const SkeletonBox({
+    super.key,
+    required this.width,
+    required this.height,
+    this.radius = 6,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(color: AppColors.divider, borderRadius: BorderRadius.circular(radius)),
+      decoration: BoxDecoration(
+        color: AppColors.divider,
+        borderRadius: BorderRadius.circular(radius),
+      ),
     );
   }
 }

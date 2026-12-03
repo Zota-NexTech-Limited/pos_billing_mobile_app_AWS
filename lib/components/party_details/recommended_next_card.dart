@@ -9,7 +9,11 @@ class RecommendedNextCard extends StatelessWidget {
   final PartySection section;
   final VoidCallback onTap;
 
-  const RecommendedNextCard({super.key, required this.section, required this.onTap});
+  const RecommendedNextCard({
+    super.key,
+    required this.section,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +38,11 @@ class RecommendedNextCard extends StatelessWidget {
                   color: AppColors.textOnPrimary.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                 ),
-                child: Icon(section.icon, color: AppColors.iconOnPrimary, size: 22),
+                child: Icon(
+                  section.icon,
+                  color: AppColors.iconOnPrimary,
+                  size: 22,
+                ),
               ),
               AppSpacing.gapSm,
               Expanded(
@@ -52,8 +60,14 @@ class RecommendedNextCard extends StatelessWidget {
                     ),
                     AppSpacing.gapXxs,
                     Text(
-                      section.hasMultipleRecords ? 'Add ${section.label.toLowerCase()}' : 'Fill ${section.label.toLowerCase()}',
-                      style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: AppColors.textOnPrimary),
+                      section.hasMultipleRecords
+                          ? 'Add ${section.label.toLowerCase()}'
+                          : 'Fill ${section.label.toLowerCase()}',
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textOnPrimary,
+                      ),
                     ),
                   ],
                 ),
@@ -61,8 +75,15 @@ class RecommendedNextCard extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: const BoxDecoration(color: AppColors.cardBackground, shape: BoxShape.circle),
-                child: const Icon(Icons.arrow_forward_rounded, size: 20, color: AppColors.primary),
+                decoration: const BoxDecoration(
+                  color: AppColors.cardBackground,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 20,
+                  color: AppColors.primary,
+                ),
               ),
             ],
           ),

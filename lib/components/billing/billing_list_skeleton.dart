@@ -62,13 +62,15 @@ class _CardSkeleton extends StatelessWidget {
             ],
           ),
           AppSpacing.gapSm,
-          Row(children: [
-            SkeletonBox(width: 80, height: 22, radius: 11),
-            AppSpacing.gapXs,
-            SkeletonBox(width: 56, height: 22, radius: 11),
-            AppSpacing.gapXs,
-            SkeletonBox(width: 60, height: 22, radius: 11),
-          ]),
+          Row(
+            children: [
+              SkeletonBox(width: 80, height: 22, radius: 11),
+              AppSpacing.gapXs,
+              SkeletonBox(width: 56, height: 22, radius: 11),
+              AppSpacing.gapXs,
+              SkeletonBox(width: 60, height: 22, radius: 11),
+            ],
+          ),
         ],
       ),
     );
@@ -83,29 +85,31 @@ class BillingFormSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     // minHeight (not a fixed height) so the content can never overflow the card
     Widget block(double h) => Container(
-          constraints: BoxConstraints(minHeight: h),
-          decoration: BoxDecoration(
-            color: AppColors.cardBackground,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(color: AppColors.border),
-          ),
-          padding: AppSpacing.card,
-          child: const Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+      constraints: BoxConstraints(minHeight: h),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: Border.all(color: AppColors.border),
+      ),
+      padding: AppSpacing.card,
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(children: [
-                SkeletonBox(width: 36, height: 36, radius: 12),
-                AppSpacing.gapSm,
-                SkeletonBox(width: 120, height: 14),
-              ]),
-              AppSpacing.gapMd,
-              SkeletonBox(width: double.infinity, height: 12),
-              AppSpacing.gapXs,
-              SkeletonBox(width: 180, height: 12),
+              SkeletonBox(width: 36, height: 36, radius: 12),
+              AppSpacing.gapSm,
+              SkeletonBox(width: 120, height: 14),
             ],
           ),
-        );
+          AppSpacing.gapMd,
+          SkeletonBox(width: double.infinity, height: 12),
+          AppSpacing.gapXs,
+          SkeletonBox(width: 180, height: 12),
+        ],
+      ),
+    );
     return PulseAnimation(
       child: ListView(
         padding: AppSpacing.card,

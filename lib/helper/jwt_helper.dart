@@ -7,7 +7,9 @@ class JwtHelper {
       final raw = token.replaceFirst('Bearer ', '').trim();
       final parts = raw.split('.');
       if (parts.length != 3) return {};
-      final decoded = utf8.decode(base64Url.decode(base64Url.normalize(parts[1])));
+      final decoded = utf8.decode(
+        base64Url.decode(base64Url.normalize(parts[1])),
+      );
       final map = jsonDecode(decoded);
       return map is Map<String, dynamic> ? map : {};
     } catch (_) {

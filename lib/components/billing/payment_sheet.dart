@@ -22,7 +22,12 @@ class PaymentSheet extends StatefulWidget {
   final bool isRefund;
   final Future<bool> Function(List<PaymentEntry> payments) onSubmit;
 
-  const PaymentSheet({super.key, required this.total, required this.onSubmit, this.isRefund = false});
+  const PaymentSheet({
+    super.key,
+    required this.total,
+    required this.onSubmit,
+    this.isRefund = false,
+  });
 
   static Future<bool?> show(
     BuildContext context, {
@@ -33,7 +38,8 @@ class PaymentSheet extends StatefulWidget {
     return BillingSheet.show<bool>(
       context,
       expand: false,
-      builder: (_) => PaymentSheet(total: total, onSubmit: onSubmit, isRefund: isRefund),
+      builder: (_) =>
+          PaymentSheet(total: total, onSubmit: onSubmit, isRefund: isRefund),
     );
   }
 
@@ -73,7 +79,8 @@ class _PaymentSheetState extends State<PaymentSheet> {
     super.dispose();
   }
 
-  double amountOf(PaymentMode m) => double.tryParse(amountControllers[m]!.text.trim()) ?? 0.0;
+  double amountOf(PaymentMode m) =>
+      double.tryParse(amountControllers[m]!.text.trim()) ?? 0.0;
 
   double get assigned => selected.fold(0.0, (s, m) => s + amountOf(m));
 
@@ -90,17 +97,23 @@ class _PaymentSheetState extends State<PaymentSheet> {
         amountControllers[mode]!.clear();
         refControllers[mode]!.clear();
         // Hand the removed amount to the active mode (or the first one left).
-        final target = (active != null && selected.contains(active)) ? active! : selected.first;
+        final target = (active != null && selected.contains(active))
+            ? active!
+            : selected.first;
         active = target;
         if (moved > 0) {
-          amountControllers[target]!.text = BillingCalc.round2(amountOf(target) + moved).toStringAsFixed(2);
+          amountControllers[target]!.text = BillingCalc.round2(
+            amountOf(target) + moved,
+          ).toStringAsFixed(2);
         }
       } else {
         final already = selected.fold(0.0, (s, m) => s + amountOf(m));
         final left = BillingCalc.round2(total - already);
         selected.add(mode);
         active = mode;
-        amountControllers[mode]!.text = (left < 0 ? 0 : left).toStringAsFixed(2);
+        amountControllers[mode]!.text = (left < 0 ? 0 : left).toStringAsFixed(
+          2,
+        );
       }
       // A single mode always covers the whole amount.
       if (selected.length == 1) {
@@ -113,7 +126,9 @@ class _PaymentSheetState extends State<PaymentSheet> {
 
   /// One tap: give the whole remaining balance to this mode.
   void fillRemaining(PaymentMode mode) {
-    final others = selected.where((m) => m != mode).fold(0.0, (s, m) => s + amountOf(m));
+    final others = selected
+        .where((m) => m != mode)
+        .fold(0.0, (s, m) => s + amountOf(m));
     final left = BillingCalc.round2(total - others);
     setState(() {
       active = mode;
@@ -125,7 +140,13 @@ class _PaymentSheetState extends State<PaymentSheet> {
     if (!balanced || submitting) return;
     setState(() => submitting = true);
     final payments = selected
-        .map((m) => PaymentEntry(mode: m, amount: amountOf(m), reference: refControllers[m]!.text))
+        .map(
+          (m) => PaymentEntry(
+            mode: m,
+            amount: amountOf(m),
+            reference: refControllers[m]!.text,
+          ),
+        )
         .where((p) => p.amount > 0)
         .toList();
     final ok = await widget.onSubmit(payments);
@@ -143,17 +164,31 @@ class _PaymentSheetState extends State<PaymentSheet> {
     return BillingSheet(
       title: widget.isRefund ? 'Refund to customer' : 'Collect payment',
       footer: AppPrimaryButton(
-        label: balanced ? '$verb ${Money.format(total)}' : 'Amounts must add up to ${Money.format(total)}',
-        icon: balanced ? (widget.isRefund ? Icons.currency_rupee_rounded : Icons.check_circle_rounded) : null,
+        label: balanced
+            ? '$verb ${Money.format(total)}'
+            : 'Amounts must add up to ${Money.format(total)}',
+        icon: balanced
+            ? (widget.isRefund
+                  ? Icons.currency_rupee_rounded
+                  : Icons.check_circle_rounded)
+            : null,
         isLoading: submitting,
         onPressed: balanced ? submit : null,
       ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _AmountHero(label: widget.isRefund ? 'Amount to refund' : 'Amount to collect', amount: total),
+            _AmountHero(
+              label: widget.isRefund ? 'Amount to refund' : 'Amount to collect',
+              amount: total,
+            ),
             AppSpacing.gapMd,
             const _Caption('Payment mode'),
             AppSpacing.gapXs,
@@ -165,7 +200,9 @@ class _PaymentSheetState extends State<PaymentSheet> {
                     child: _ModeTile(
                       mode: PaymentMode.values[i],
                       selected: selected.contains(PaymentMode.values[i]),
-                      onTap: submitting ? null : () => toggle(PaymentMode.values[i]),
+                      onTap: submitting
+                          ? null
+                          : () => toggle(PaymentMode.values[i]),
                     ),
                   ),
                 ],
@@ -213,9 +250,14 @@ class _Caption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text.toUpperCase(),
-        style: const TextStyle(fontSize: 11.5, letterSpacing: 0.6, color: AppColors.iconDefault, fontWeight: FontWeight.w700),
-      );
+    text.toUpperCase(),
+    style: const TextStyle(
+      fontSize: 11.5,
+      letterSpacing: 0.6,
+      color: AppColors.iconDefault,
+      fontWeight: FontWeight.w700,
+    ),
+  );
 }
 
 class _AmountHero extends StatelessWidget {
@@ -228,11 +270,20 @@ class _AmountHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
       decoration: BoxDecoration(
         gradient: AppGradients.appBar,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 14, offset: const Offset(0, 6))],
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.25),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -240,14 +291,23 @@ class _AmountHero extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textOnPrimary.withValues(alpha: 0.85))),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textOnPrimary.withValues(alpha: 0.85),
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(Money.format(amount),
-                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textOnPrimary)),
+                Text(
+                  Money.format(amount),
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textOnPrimary,
+                  ),
+                ),
               ],
             ),
           ),
@@ -258,7 +318,10 @@ class _AmountHero extends StatelessWidget {
               color: AppColors.textOnPrimary.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             ),
-            child: const Icon(Icons.currency_rupee_rounded, color: AppColors.iconOnPrimary),
+            child: const Icon(
+              Icons.currency_rupee_rounded,
+              color: AppColors.iconOnPrimary,
+            ),
           ),
         ],
       ),
@@ -286,7 +349,10 @@ class _ModeTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.border,
+              width: selected ? 1.6 : 1,
+            ),
           ),
           child: Stack(
             clipBehavior: Clip.none,
@@ -294,14 +360,20 @@ class _ModeTile extends StatelessWidget {
             children: [
               Column(
                 children: [
-                  Icon(mode.icon, size: 22, color: selected ? AppColors.primary : AppColors.iconDefault),
+                  Icon(
+                    mode.icon,
+                    size: 22,
+                    color: selected ? AppColors.primary : AppColors.iconDefault,
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     mode.label,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: selected ? AppColors.primary : AppColors.textPrimary,
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -310,7 +382,11 @@ class _ModeTile extends StatelessWidget {
                 const Positioned(
                   top: -6,
                   right: 6,
-                  child: Icon(Icons.check_circle_rounded, size: 16, color: AppColors.primary),
+                  child: Icon(
+                    Icons.check_circle_rounded,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
                 ),
             ],
           ),
@@ -357,23 +433,37 @@ class _ModeAmountCard extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(
+                  color: AppColors.navyLight,
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 child: Icon(mode.icon, size: 18, color: AppColors.primary),
               ),
               AppSpacing.gapSm,
               Expanded(
-                child: Text(mode.label,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                child: Text(
+                  mode.label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ),
               if (showFill)
                 TextButton(
                   onPressed: enabled ? onFill : null,
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                    ),
                     minimumSize: const Size(0, 30),
                   ),
-                  child: const Text('Fill rest', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                  child: const Text(
+                    'Fill rest',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                  ),
                 ),
               SizedBox(
                 width: 120,
@@ -381,11 +471,21 @@ class _ModeAmountCard extends StatelessWidget {
                   controller: amountController,
                   enabled: enabled,
                   textAlign: TextAlign.right,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d*\.?\d{0,2}'),
+                    ),
+                  ],
                   onChanged: (_) => onChanged(),
                   cursorColor: AppColors.inputCursor,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
                   decoration: _boxDecoration(prefix: '₹ '),
                 ),
               ),
@@ -397,8 +497,13 @@ class _ModeAmountCard extends StatelessWidget {
               controller: refController,
               enabled: enabled,
               cursorColor: AppColors.inputCursor,
-              style: const TextStyle(fontSize: 13.5, color: AppColors.inputText),
-              decoration: _boxDecoration(hint: '${mode.label} reference / transaction id (optional)'),
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.inputText,
+              ),
+              decoration: _boxDecoration(
+                hint: '${mode.label} reference / transaction id (optional)',
+              ),
             ),
           ],
         ],
@@ -406,15 +511,23 @@ class _ModeAmountCard extends StatelessWidget {
     );
   }
 
-  static InputDecoration _boxDecoration({String? prefix, String? hint}) => InputDecoration(
+  static InputDecoration _boxDecoration({String? prefix, String? hint}) =>
+      InputDecoration(
         isDense: true,
         prefixText: prefix,
-        prefixStyle: const TextStyle(fontSize: 14, color: AppColors.iconDefault, fontWeight: FontWeight.w600),
+        prefixStyle: const TextStyle(
+          fontSize: 14,
+          color: AppColors.iconDefault,
+          fontWeight: FontWeight.w600,
+        ),
         hintText: hint,
         hintStyle: const TextStyle(fontSize: 13, color: AppColors.inputHint),
         filled: true,
         fillColor: AppColors.inputFill,
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 11),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: 11,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
           borderSide: const BorderSide(color: AppColors.inputBorder),
@@ -425,7 +538,10 @@ class _ModeAmountCard extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-          borderSide: const BorderSide(color: AppColors.inputBorderFocused, width: 1.4),
+          borderSide: const BorderSide(
+            color: AppColors.inputBorderFocused,
+            width: 1.4,
+          ),
         ),
       );
 }
@@ -442,16 +558,33 @@ class _BalanceLine extends StatelessWidget {
     final text = ok
         ? 'Amounts match the total'
         : balance > 0
-            ? '${Money.format(balance)} remaining'
-            : '${Money.format(-balance)} over the total';
+        ? '${Money.format(balance)} remaining'
+        : '${Money.format(-balance)} over the total';
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(AppSpacing.radiusSm)),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      ),
       child: Row(
         children: [
-          Icon(ok ? Icons.check_circle_rounded : Icons.error_outline_rounded, size: 16, color: color),
+          Icon(
+            ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+            size: 16,
+            color: color,
+          ),
           AppSpacing.gapXs,
-          Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color)),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
         ],
       ),
     );
@@ -464,7 +597,11 @@ class _CashChange extends StatelessWidget {
   final double cashDue;
   final VoidCallback onChanged;
 
-  const _CashChange({required this.controller, required this.cashDue, required this.onChanged});
+  const _CashChange({
+    required this.controller,
+    required this.cashDue,
+    required this.onChanged,
+  });
 
   List<double> get _suggestions {
     if (cashDue <= 0) return [];
@@ -478,7 +615,9 @@ class _CashChange extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final received = double.tryParse(controller.text.trim());
-    final change = received == null ? null : BillingCalc.round2(received - cashDue);
+    final change = received == null
+        ? null
+        : BillingCalc.round2(received - cashDue);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
@@ -496,25 +635,50 @@ class _CashChange extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: controller,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d*\.?\d{0,2}'),
+                    ),
+                  ],
                   onChanged: (_) => onChanged(),
                   cursorColor: AppColors.inputCursor,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  decoration: _ModeAmountCard._boxDecoration(prefix: '₹ ', hint: 'Optional'),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  decoration: _ModeAmountCard._boxDecoration(
+                    prefix: '₹ ',
+                    hint: 'Optional',
+                  ),
                 ),
               ),
               AppSpacing.gapSm,
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Text('Change', style: TextStyle(fontSize: 11, color: AppColors.inputHint, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Change',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.inputHint,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   Text(
-                    change == null ? '—' : (change < 0 ? 'Short ${Money.format(-change)}' : Money.format(change)),
+                    change == null
+                        ? '—'
+                        : (change < 0
+                              ? 'Short ${Money.format(-change)}'
+                              : Money.format(change)),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: change != null && change < 0 ? AppColors.error : AppColors.success,
+                      color: change != null && change < 0
+                          ? AppColors.error
+                          : AppColors.success,
                     ),
                   ),
                 ],
@@ -527,18 +691,28 @@ class _CashChange extends StatelessWidget {
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xs,
               children: _suggestions
-                  .map((v) => ActionChip(
-                        label: Text(Money.smart(v)),
-                        labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.buttonSecondaryText),
-                        backgroundColor: AppColors.buttonSecondary,
-                        side: BorderSide.none,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () {
-                          controller.text = v.toStringAsFixed(v == v.roundToDouble() ? 0 : 2);
-                          onChanged();
-                        },
-                      ))
+                  .map(
+                    (v) => ActionChip(
+                      label: Text(Money.smart(v)),
+                      labelStyle: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.buttonSecondaryText,
+                      ),
+                      backgroundColor: AppColors.buttonSecondary,
+                      side: BorderSide.none,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () {
+                        controller.text = v.toStringAsFixed(
+                          v == v.roundToDouble() ? 0 : 2,
+                        );
+                        onChanged();
+                      },
+                    ),
+                  )
                   .toList(),
             ),
           ],

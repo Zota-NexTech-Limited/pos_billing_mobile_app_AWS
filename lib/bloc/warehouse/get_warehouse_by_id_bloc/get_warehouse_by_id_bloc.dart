@@ -9,7 +9,8 @@ import 'package:pos_billing/helper/app_log.dart';
 part 'get_warehouse_by_id_event.dart';
 part 'get_warehouse_by_id_state.dart';
 
-class GetWarehouseByIdBloc extends Bloc<GetWarehouseByIdEvent, GetWarehouseByIdState> {
+class GetWarehouseByIdBloc
+    extends Bloc<GetWarehouseByIdEvent, GetWarehouseByIdState> {
   late WarehouseDao warehouseDao;
   GetWarehouseByIdBloc() : super(GetWarehouseByIdInitial()) {
     warehouseDao = WarehouseDao();
@@ -22,34 +23,46 @@ class GetWarehouseByIdBloc extends Bloc<GetWarehouseByIdEvent, GetWarehouseByIdS
   ///****************************************************
   /// Calls GET /warehouse/{id} for every id in parallel (party "vendor_for").
   Future<void> mapFetchWarehousesByIdsEvent(
-      FetchWarehousesByIdsEvent event,
-      Emitter<GetWarehouseByIdState> emit) async {
-
+    FetchWarehousesByIdsEvent event,
+    Emitter<GetWarehouseByIdState> emit,
+  ) async {
     try {
-
       emit(const GetWarehouseByIdLoadingState());
 
       final results = await Future.wait(event.warehouseIds.map(_fetchOne));
 
-      List<WarehouseModel> warehouseList = results.whereType<WarehouseModel>().toList();
+      List<WarehouseModel> warehouseList = results
+          .whereType<WarehouseModel>()
+          .toList();
       List<String> failedIds = [
         for (int i = 0; i < results.length; i++)
           if (results[i] == null) event.warehouseIds[i],
       ];
 
       if (warehouseList.isEmpty && failedIds.isNotEmpty) {
-        emit(GetWarehouseByIdFailedState(message: "Couldn't load warehouse details", failedIds: failedIds));
+        emit(
+          GetWarehouseByIdFailedState(
+            message: "Couldn't load warehouse details",
+            failedIds: failedIds,
+          ),
+        );
       } else {
-        emit(GetWarehouseByIdSuccessState(warehouseList: warehouseList, failedIds: failedIds));
+        emit(
+          GetWarehouseByIdSuccessState(
+            warehouseList: warehouseList,
+            failedIds: failedIds,
+          ),
+        );
       }
-
     } catch (error) {
-
       AppLog.d("The error of GetWarehouseByIdFailedState : $error");
-      emit(GetWarehouseByIdFailedState(message: "Something went wrong", failedIds: event.warehouseIds));
-
+      emit(
+        GetWarehouseByIdFailedState(
+          message: "Something went wrong",
+          failedIds: event.warehouseIds,
+        ),
+      );
     }
-
   }
 
   /// One warehouse, or null when it fails.
@@ -57,7 +70,8 @@ class GetWarehouseByIdBloc extends Bloc<GetWarehouseByIdEvent, GetWarehouseByIdS
     try {
       var response = await warehouseDao.getWarehouseById(warehouseId: id);
       Map<String, dynamic> jsonDecoded = jsonDecode(response.body);
-      if (response.statusCode == 200 && jsonDecoded['data'] is Map<String, dynamic>) {
+      if (response.statusCode == 200 &&
+          jsonDecoded['data'] is Map<String, dynamic>) {
         return WarehouseModel.fromJson(jsonDecoded['data']);
       }
     } catch (error) {

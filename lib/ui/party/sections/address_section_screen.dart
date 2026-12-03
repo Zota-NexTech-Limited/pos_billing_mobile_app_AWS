@@ -29,7 +29,8 @@ class AddressSectionScreen extends StatelessWidget {
       section: PartySection.address,
       party: party,
       addLabel: 'Add address',
-      emptyMessage: 'Add the billing (Pay To) and shipping (Ship To) addresses of this party.',
+      emptyMessage:
+          'Add the billing (Pay To) and shipping (Ship To) addresses of this party.',
       load: () async {
         final list = await repo.addresses(id);
         // Pay To first, default first
@@ -42,19 +43,34 @@ class AddressSectionScreen extends StatelessWidget {
       },
       groupOf: (a) => a.isBilling ? 'Pay To · Billing' : 'Ship To · Shipping',
       card: (a) => RecordCardData(
-        title: a.label.isNotEmpty ? a.label : (a.isBilling ? 'Billing address' : 'Shipping address'),
+        title: a.label.isNotEmpty
+            ? a.label
+            : (a.isBilling ? 'Billing address' : 'Shipping address'),
         lines: [
           a.fullAddress,
-          [if (a.gstin.isNotEmpty) 'GSTIN ${a.gstin}', if (a.pan.isNotEmpty) 'PAN ${a.pan}'].join('  ·  '),
+          [
+            if (a.gstin.isNotEmpty) 'GSTIN ${a.gstin}',
+            if (a.pan.isNotEmpty) 'PAN ${a.pan}',
+          ].join('  ·  '),
         ],
         isDefault: a.isDefault,
         chips: [
-          if (a.fssaiNo.isNotEmpty) const InfoChip(label: 'FSSAI', style: InfoChipStyle.tertiary),
-          if ([a.dl20b, a.dl21b, a.dl21c, a.dl21f].any((d) => d.isNotEmpty)) const InfoChip(label: 'Drug licence', style: InfoChipStyle.tertiary),
+          if (a.fssaiNo.isNotEmpty)
+            const InfoChip(label: 'FSSAI', style: InfoChipStyle.tertiary),
+          if ([a.dl20b, a.dl21b, a.dl21c, a.dl21f].any((d) => d.isNotEmpty))
+            const InfoChip(
+              label: 'Drug licence',
+              style: InfoChipStyle.tertiary,
+            ),
         ],
       ),
       isDefault: (a) => a.isDefault,
-      openForm: (ctx, a, all) => Navigator.push<bool>(ctx, SlidePageRoute(page: AddressFormScreen(party: party, address: a, all: all))),
+      openForm: (ctx, a, all) => Navigator.push<bool>(
+        ctx,
+        SlidePageRoute(
+          page: AddressFormScreen(party: party, address: a, all: all),
+        ),
+      ),
       delete: (a) => repo.deleteAddress(id, a.id),
       setDefault: (a, all) => repo.setDefaultAddress(id, a, all),
     );
@@ -66,23 +82,35 @@ class AddressFormScreen extends StatefulWidget {
   final PartyAddressFullModel? address;
   final List<PartyAddressFullModel> all;
 
-  const AddressFormScreen({super.key, required this.party, required this.address, required this.all});
+  const AddressFormScreen({
+    super.key,
+    required this.party,
+    required this.address,
+    required this.all,
+  });
 
   @override
   State<AddressFormScreen> createState() => _AddressFormScreenState();
 }
 
-class _AddressFormScreenState extends State<AddressFormScreen> with PincodeLookupMixin {
+class _AddressFormScreenState extends State<AddressFormScreen>
+    with PincodeLookupMixin {
   final formKey = GlobalKey<FormState>();
   // a new address starts with the party's PAN / GSTIN (same as the web "Add Ship To")
-  late final PartyAddressFullModel a = widget.address ??
+  late final PartyAddressFullModel a =
+      widget.address ??
       PartyAddressFullModel(
-        addressType: widget.all.any((x) => x.isBilling) ? 'shipping' : 'billing',
+        addressType: widget.all.any((x) => x.isBilling)
+            ? 'shipping'
+            : 'billing',
         pan: widget.party.pan ?? '',
         gstin: widget.party.gstin ?? '',
       );
   late String type = a.addressType;
-  late bool isDefault = a.isDefault || (widget.address == null && !widget.all.any((x) => x.addressType == a.addressType));
+  late bool isDefault =
+      a.isDefault ||
+      (widget.address == null &&
+          !widget.all.any((x) => x.addressType == a.addressType));
   late final label = TextEditingController(text: a.label);
   late final pincode = TextEditingController(text: a.pincode);
   late final street = TextEditingController(text: a.street);
@@ -112,8 +140,25 @@ class _AddressFormScreenState extends State<AddressFormScreen> with PincodeLooku
     original; // capture now, before anything is edited
   }
 
-  List<TextEditingController> get _all =>
-      [label, pincode, street, area, landmark, town, city, district, stateName, country, gstin, pan, fssai, dl20b, dl21b, dl21c, dl21f];
+  List<TextEditingController> get _all => [
+    label,
+    pincode,
+    street,
+    area,
+    landmark,
+    town,
+    city,
+    district,
+    stateName,
+    country,
+    gstin,
+    pan,
+    fssai,
+    dl20b,
+    dl21b,
+    dl21c,
+    dl21f,
+  ];
 
   @override
   void dispose() {
@@ -126,7 +171,11 @@ class _AddressFormScreenState extends State<AddressFormScreen> with PincodeLooku
   Future<void> save() async {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!(formKey.currentState?.validate() ?? false)) {
-      AppToast.error(context, 'Please fix the highlighted fields', title: 'Check details');
+      AppToast.error(
+        context,
+        'Please fix the highlighted fields',
+        title: 'Check details',
+      );
       return;
     }
     final edited = PartyAddressFullModel(
@@ -152,14 +201,28 @@ class _AddressFormScreenState extends State<AddressFormScreen> with PincodeLooku
       isDefault: isDefault,
     );
     // no two addresses of one type may be the same place
-    final dup = widget.all.where((x) => x.id != edited.id && x.addressType == edited.addressType && x.placeKey == edited.placeKey);
+    final dup = widget.all.where(
+      (x) =>
+          x.id != edited.id &&
+          x.addressType == edited.addressType &&
+          x.placeKey == edited.placeKey,
+    );
     if (dup.isNotEmpty) {
-      AppToast.error(context, 'This ${type == 'billing' ? 'billing' : 'shipping'} address is already saved.', title: 'Duplicate address');
+      AppToast.error(
+        context,
+        'This ${type == 'billing' ? 'billing' : 'shipping'} address is already saved.',
+        title: 'Duplicate address',
+      );
       return;
     }
     setState(() => saving = true);
     try {
-      final sent = await PartySectionRepository.instance.saveAddress(widget.party.id ?? '', edited, widget.all, original: original);
+      final sent = await PartySectionRepository.instance.saveAddress(
+        widget.party.id ?? '',
+        edited,
+        widget.all,
+        original: original,
+      );
       if (!mounted) return;
       if (!sent) {
         AppToast.info(context, 'Nothing changed.', title: 'No changes');
@@ -169,7 +232,8 @@ class _AddressFormScreenState extends State<AddressFormScreen> with PincodeLooku
       AppToast.success(context, 'Address saved');
       Navigator.pop(context, true);
     } on ApiException catch (e) {
-      if (mounted) AppToast.error(context, e.message, title: "Couldn't save address");
+      if (mounted)
+        AppToast.error(context, e.message, title: "Couldn't save address");
     } catch (_) {
       if (mounted) AppToast.error(context, 'Something went wrong');
     } finally {
@@ -189,26 +253,47 @@ class _AddressFormScreenState extends State<AddressFormScreen> with PincodeLooku
       cards: [
         FormSectionCard(
           title: 'Address',
-          subtitle: 'City, District, State and Country fill in from the pincode',
+          subtitle:
+              'City, District, State and Country fill in from the pincode',
           icon: Icons.location_on_outlined,
           children: [
             SegmentedButton<String>(
               segments: const [
-                ButtonSegment(value: 'billing', label: Text('Pay To'), icon: Icon(Icons.receipt_long_rounded)),
-                ButtonSegment(value: 'shipping', label: Text('Ship To'), icon: Icon(Icons.local_shipping_outlined)),
+                ButtonSegment(
+                  value: 'billing',
+                  label: Text('Pay To'),
+                  icon: Icon(Icons.receipt_long_rounded),
+                ),
+                ButtonSegment(
+                  value: 'shipping',
+                  label: Text('Ship To'),
+                  icon: Icon(Icons.local_shipping_outlined),
+                ),
               ],
               selected: {type},
               showSelectedIcon: false,
               onSelectionChanged: (s) => setState(() => type = s.first),
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.resolveWith(
-                    (st) => st.contains(WidgetState.selected) ? AppColors.accentLight : AppColors.cardBackground),
-                foregroundColor:
-                    WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? AppColors.primary : AppColors.textPrimary),
-                side: const WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
+                  (st) => st.contains(WidgetState.selected)
+                      ? AppColors.accentLight
+                      : AppColors.cardBackground,
+                ),
+                foregroundColor: WidgetStateProperty.resolveWith(
+                  (st) => st.contains(WidgetState.selected)
+                      ? AppColors.primary
+                      : AppColors.textPrimary,
+                ),
+                side: const WidgetStatePropertyAll(
+                  BorderSide(color: AppColors.border),
+                ),
               ),
             ),
-            AppTextField(controller: label, label: 'Company / Label', hint: 'e.g. Main store, Warehouse'),
+            AppTextField(
+              controller: label,
+              label: 'Company / Label',
+              hint: 'e.g. Main store, Warehouse',
+            ),
             AppTextField(
               controller: pincode,
               label: 'Pincode',
@@ -222,27 +307,56 @@ class _AddressFormScreenState extends State<AddressFormScreen> with PincodeLooku
                 stateName.text = info?.state ?? '';
                 country.text = info?.country ?? '';
                 localities = info?.localities ?? [];
-                if (info != null && area.text.trim().isEmpty && localities.isNotEmpty) area.text = localities.first;
+                if (info != null &&
+                    area.text.trim().isEmpty &&
+                    localities.isNotEmpty)
+                  area.text = localities.first;
               }),
             ),
-            AppTextField(controller: street, label: 'Street Address', isRequired: true, hint: 'Building / street'),
+            AppTextField(
+              controller: street,
+              label: 'Street Address',
+              isRequired: true,
+              hint: 'Building / street',
+            ),
             FieldPair(
-              AppTextField(controller: area, label: 'Area', suggestions: localities),
+              AppTextField(
+                controller: area,
+                label: 'Area',
+                suggestions: localities,
+              ),
               AppTextField(controller: landmark, label: 'Landmark'),
             ),
             AppTextField(controller: town, label: 'Town / Village'),
             FieldPair(
-              AppTextField(controller: city, label: 'City', type: FieldType.locked),
-              AppTextField(controller: district, label: 'District', type: FieldType.locked),
+              AppTextField(
+                controller: city,
+                label: 'City',
+                type: FieldType.locked,
+              ),
+              AppTextField(
+                controller: district,
+                label: 'District',
+                type: FieldType.locked,
+              ),
             ),
             FieldPair(
-              AppTextField(controller: stateName, label: 'State', type: FieldType.locked),
-              AppTextField(controller: country, label: 'Country', type: FieldType.locked),
+              AppTextField(
+                controller: stateName,
+                label: 'State',
+                type: FieldType.locked,
+              ),
+              AppTextField(
+                controller: country,
+                label: 'Country',
+                type: FieldType.locked,
+              ),
             ),
             DefaultToggle(
               value: isDefault,
               onChanged: (v) => setState(() => isDefault = v),
-              hint: 'Default ${type == 'billing' ? 'Pay To' : 'Ship To'} address',
+              hint:
+                  'Default ${type == 'billing' ? 'Pay To' : 'Ship To'} address',
             ),
           ],
         ),
@@ -251,24 +365,58 @@ class _AddressFormScreenState extends State<AddressFormScreen> with PincodeLooku
           subtitle: 'Optional',
           icon: Icons.badge_outlined,
           children: [
-            AppTextField(controller: pan, label: 'PAN Number', type: FieldType.pan, onChanged: (_) => setState(() {})),
-            AppTextField(controller: gstin, label: 'GST Number', type: FieldType.gst, panValue: pan.text),
+            AppTextField(
+              controller: pan,
+              label: 'PAN Number',
+              type: FieldType.pan,
+              onChanged: (_) => setState(() {}),
+            ),
+            AppTextField(
+              controller: gstin,
+              label: 'GST Number',
+              type: FieldType.gst,
+              panValue: pan.text,
+            ),
             AppTextField(
               controller: fssai,
               label: 'FSSAI Number',
               type: FieldType.pincode, // digits only
               maxLength: 14,
               hint: '14 digits',
-              prefix: const Icon(Icons.restaurant_outlined, size: 20, color: AppColors.inputPrefixIcon),
-              validator: (v) => PartyRules.check(v, PartyRules.fssai, 'FSSAI number must be 14 digits'),
+              prefix: const Icon(
+                Icons.restaurant_outlined,
+                size: 20,
+                color: AppColors.inputPrefixIcon,
+              ),
+              validator: (v) => PartyRules.check(
+                v,
+                PartyRules.fssai,
+                'FSSAI number must be 14 digits',
+              ),
             ),
             FieldPair(
-              AppTextField(controller: dl20b, label: 'DL No. 20/20B', hint: 'Drug licence'),
-              AppTextField(controller: dl21b, label: 'DL No. 21/21B', hint: 'Drug licence'),
+              AppTextField(
+                controller: dl20b,
+                label: 'DL No. 20/20B',
+                hint: 'Drug licence',
+              ),
+              AppTextField(
+                controller: dl21b,
+                label: 'DL No. 21/21B',
+                hint: 'Drug licence',
+              ),
             ),
             FieldPair(
-              AppTextField(controller: dl21c, label: 'DL No. 21C', hint: 'Drug licence'),
-              AppTextField(controller: dl21f, label: 'DL No. 21F', hint: 'Drug licence'),
+              AppTextField(
+                controller: dl21c,
+                label: 'DL No. 21C',
+                hint: 'Drug licence',
+              ),
+              AppTextField(
+                controller: dl21f,
+                label: 'DL No. 21F',
+                hint: 'Drug licence',
+              ),
             ),
           ],
         ),

@@ -15,9 +15,16 @@ class StatusPill extends StatelessWidget {
   final IconData? icon;
   final bool onDark;
 
-  const StatusPill({super.key, required this.label, required this.color, this.icon, this.onDark = false});
+  const StatusPill({
+    super.key,
+    required this.label,
+    required this.color,
+    this.icon,
+    this.onDark = false,
+  });
 
-  factory StatusPill.order(BillOrderStatus s, {bool onDark = false}) => StatusPill(
+  factory StatusPill.order(BillOrderStatus s, {bool onDark = false}) =>
+      StatusPill(
         label: s.label,
         onDark: onDark,
         color: switch (s) {
@@ -27,7 +34,8 @@ class StatusPill extends StatelessWidget {
         },
       );
 
-  factory StatusPill.payment(BillPaymentStatus s, {bool onDark = false}) => StatusPill(
+  factory StatusPill.payment(BillPaymentStatus s, {bool onDark = false}) =>
+      StatusPill(
         label: s.label,
         onDark: onDark,
         color: switch (s) {
@@ -37,14 +45,22 @@ class StatusPill extends StatelessWidget {
         },
       );
 
-  factory StatusPill.returned({bool onDark = false}) =>
-      StatusPill(label: 'Returned', color: AppColors.info, icon: Icons.assignment_return_rounded, onDark: onDark);
+  factory StatusPill.returned({bool onDark = false}) => StatusPill(
+    label: 'Returned',
+    color: AppColors.info,
+    icon: Icons.assignment_return_rounded,
+    onDark: onDark,
+  );
 
   /// Credit note status: confirmed = done, voided = undone, draft = neutral.
   factory StatusPill.returnStatus(String status, {bool onDark = false}) {
     final s = status.trim().toLowerCase();
     final voided = CreditNoteModel.isVoidedStatus(s);
-    final label = voided ? 'Cancelled' : (status.isEmpty ? '—' : status[0].toUpperCase() + status.substring(1));
+    final label = voided
+        ? 'Cancelled'
+        : (status.isEmpty
+              ? '—'
+              : status[0].toUpperCase() + status.substring(1));
     final color = voided
         ? AppColors.error
         : switch (s) {
@@ -56,9 +72,14 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = onDark ? AppColors.cardBackground : color.withValues(alpha: 0.10);
+    final bg = onDark
+        ? AppColors.cardBackground
+        : color.withValues(alpha: 0.10);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: 3,
+      ),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
@@ -70,9 +91,20 @@ class StatusPill extends StatelessWidget {
           if (icon != null)
             Icon(icon, size: 12, color: color)
           else
-            Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
           AppSpacing.gapXxs,
-          Text(label, style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );

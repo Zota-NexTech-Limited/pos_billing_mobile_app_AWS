@@ -4,7 +4,8 @@ class DateHelper {
   static final DateFormat _display = DateFormat('dd MMM yyyy');
 
   /// 2026-12-01 -> "01 Dec 2026". Returns "—" for null.
-  static String format(DateTime? date) => date == null ? '—' : _display.format(date);
+  static String format(DateTime? date) =>
+      date == null ? '—' : _display.format(date);
 
   static DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 

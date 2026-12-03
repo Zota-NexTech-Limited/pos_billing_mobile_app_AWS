@@ -22,7 +22,8 @@ class PatientInfoSectionScreen extends StatefulWidget {
   const PatientInfoSectionScreen({super.key, required this.party});
 
   @override
-  State<PatientInfoSectionScreen> createState() => _PatientInfoSectionScreenState();
+  State<PatientInfoSectionScreen> createState() =>
+      _PatientInfoSectionScreenState();
 }
 
 class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
@@ -53,8 +54,19 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
   String? error;
   bool saving = false;
 
-  List<TextEditingController> get _controllers =>
-      [patientName, abha, weight, height, doctor, idNumber, history, allergies, medications, emergencyName, emergencyPhone];
+  List<TextEditingController> get _controllers => [
+    patientName,
+    abha,
+    weight,
+    height,
+    doctor,
+    idNumber,
+    history,
+    allergies,
+    medications,
+    emergencyName,
+    emergencyPhone,
+  ];
 
   @override
   void initState() {
@@ -79,11 +91,14 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
       final p = await repo.patientInfo(widget.party.id ?? '');
       original = p?.toPayload();
       final party = widget.party;
-      final i = p ??
+      final i =
+          p ??
           PatientInfoModel(
             patientName: party.displayName,
             gender: party.gender ?? '',
-            dob: (party.dob ?? '').length >= 10 ? party.dob!.substring(0, 10) : '',
+            dob: (party.dob ?? '').length >= 10
+                ? party.dob!.substring(0, 10)
+                : '',
           );
       if (!mounted) return;
       setState(() {
@@ -99,7 +114,9 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
         medications.text = i.currentMedications;
         emergencyName.text = i.emergencyContact;
         emergencyPhone.text = i.emergencyContactNumber;
-        gender = PartyRules.genders.any((g) => g.value == i.gender) ? i.gender : '';
+        gender = PartyRules.genders.any((g) => g.value == i.gender)
+            ? i.gender
+            : '';
         bloodGroup = i.bloodGroup;
         idType = i.idProofType;
         dob = i.dobDate;
@@ -113,7 +130,12 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
     }
   }
 
-  String? validateMeasure(String? v, {required double max, required String unit, required String what}) {
+  String? validateMeasure(
+    String? v, {
+    required double max,
+    required String unit,
+    required String what,
+  }) {
     final s = (v ?? '').trim();
     if (s.isEmpty) return null;
     final d = double.tryParse(s);
@@ -127,14 +149,19 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
     if (s.isEmpty) return null;
     if (idType.isEmpty) return 'Select an ID proof type first';
     final rule = PartyRules.idProofRules[idType];
-    if (rule != null && !RegExp(rule.$1).hasMatch(s)) return 'Enter a valid ${rule.$2}';
+    if (rule != null && !RegExp(rule.$1).hasMatch(s))
+      return 'Enter a valid ${rule.$2}';
     return null;
   }
 
   Future<void> save() async {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!(formKey.currentState?.validate() ?? false)) {
-      AppToast.error(context, 'Please fix the highlighted fields', title: 'Check details');
+      AppToast.error(
+        context,
+        'Please fix the highlighted fields',
+        title: 'Check details',
+      );
       return;
     }
     info
@@ -159,7 +186,11 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
     }
     setState(() => saving = true);
     try {
-      final (id, sent) = await repo.savePatientInfo(widget.party.id ?? '', info, original: original);
+      final (id, sent) = await repo.savePatientInfo(
+        widget.party.id ?? '',
+        info,
+        original: original,
+      );
       if (id.isNotEmpty) info.id = id;
       if (!mounted) return;
       if (!sent) {
@@ -170,7 +201,8 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
       AppToast.success(context, 'Patient info saved');
       Navigator.pop(context, const PartySectionStatus(isComplete: true));
     } on ApiException catch (e) {
-      if (mounted) AppToast.error(context, e.message, title: "Couldn't save patient info");
+      if (mounted)
+        AppToast.error(context, e.message, title: "Couldn't save patient info");
     } catch (_) {
       if (mounted) AppToast.error(context, 'Something went wrong');
     } finally {
@@ -216,7 +248,11 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
           subtitle: 'Basic medical profile',
           icon: Icons.monitor_heart_outlined,
           children: [
-            AppTextField(controller: patientName, label: 'Patient Name', type: FieldType.name),
+            AppTextField(
+              controller: patientName,
+              label: 'Patient Name',
+              type: FieldType.name,
+            ),
             FieldPair(
               AppDropdownField<String>(
                 label: 'Gender',
@@ -227,7 +263,11 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
               AppDropdownField<String>(
                 label: 'Blood Group',
                 value: bloodGroup.isEmpty ? null : bloodGroup,
-                options: PartyRules.withSaved(PartyRules.bloodGroups, bloodGroup, 'Other'),
+                options: PartyRules.withSaved(
+                  PartyRules.bloodGroups,
+                  bloodGroup,
+                  'Other',
+                ),
                 onChanged: (v) => setState(() => bloodGroup = v ?? ''),
               ),
             ),
@@ -236,23 +276,31 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
               value: dob,
               lastDate: DateTime.now(),
               onChanged: (d) => setState(() => dob = d),
-              validator: (d) => d != null && d.isAfter(DateTime.now()) ? 'Date of birth cannot be in the future' : null,
+              validator: (d) => d != null && d.isAfter(DateTime.now())
+                  ? 'Date of birth cannot be in the future'
+                  : null,
             ),
             FieldPair(
               AppTextField(
                 controller: weight,
                 label: 'Weight (kg)',
                 type: FieldType.amount,
-                validator: (v) => validateMeasure(v, max: 700, unit: 'kg', what: 'weight'),
+                validator: (v) =>
+                    validateMeasure(v, max: 700, unit: 'kg', what: 'weight'),
               ),
               AppTextField(
                 controller: height,
                 label: 'Height (cm)',
                 type: FieldType.amount,
-                validator: (v) => validateMeasure(v, max: 300, unit: 'cm', what: 'height'),
+                validator: (v) =>
+                    validateMeasure(v, max: 300, unit: 'cm', what: 'height'),
               ),
             ),
-            AppTextField(controller: abha, label: 'ABHA Number', hint: '14-digit health ID'),
+            AppTextField(
+              controller: abha,
+              label: 'ABHA Number',
+              hint: '14-digit health ID',
+            ),
             AppTextField(controller: doctor, label: 'Primary Doctor'),
           ],
         ),
@@ -263,7 +311,11 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
             AppDropdownField<String>(
               label: 'ID Proof Type',
               value: idType.isEmpty ? null : idType,
-              options: PartyRules.withSaved(PartyRules.idProofTypes, idType, 'Other'),
+              options: PartyRules.withSaved(
+                PartyRules.idProofTypes,
+                idType,
+                'Other',
+              ),
               onChanged: (v) => setState(() => idType = v ?? ''),
             ),
             AppTextField(
@@ -282,16 +334,32 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
           subtitle: 'Optional',
           icon: Icons.medical_information_outlined,
           children: [
-            AppTextField(controller: history, label: 'Medical History', type: FieldType.multiline),
-            AppTextField(controller: allergies, label: 'Allergies', type: FieldType.multiline),
-            AppTextField(controller: medications, label: 'Current Medications', type: FieldType.multiline),
+            AppTextField(
+              controller: history,
+              label: 'Medical History',
+              type: FieldType.multiline,
+            ),
+            AppTextField(
+              controller: allergies,
+              label: 'Allergies',
+              type: FieldType.multiline,
+            ),
+            AppTextField(
+              controller: medications,
+              label: 'Current Medications',
+              type: FieldType.multiline,
+            ),
           ],
         ),
         FormSectionCard(
           title: 'Emergency contact',
           icon: Icons.emergency_outlined,
           children: [
-            AppTextField(controller: emergencyName, label: 'Contact Name', type: FieldType.name),
+            AppTextField(
+              controller: emergencyName,
+              label: 'Contact Name',
+              type: FieldType.name,
+            ),
             AppTextField(
               controller: emergencyPhone,
               label: 'Contact Number',

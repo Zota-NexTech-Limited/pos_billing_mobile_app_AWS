@@ -23,10 +23,21 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   static const List<BottomNavItemData> _tabs = [
-    BottomNavItemData(label: 'Billing', icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long_rounded),
     BottomNavItemData(
-        label: 'Return Bill', icon: Icons.assignment_return_outlined, activeIcon: Icons.assignment_return_rounded),
-    BottomNavItemData(label: 'Party', icon: Icons.groups_2_outlined, activeIcon: Icons.groups_2_rounded),
+      label: 'Billing',
+      icon: Icons.receipt_long_outlined,
+      activeIcon: Icons.receipt_long_rounded,
+    ),
+    BottomNavItemData(
+      label: 'Return Bill',
+      icon: Icons.assignment_return_outlined,
+      activeIcon: Icons.assignment_return_rounded,
+    ),
+    BottomNavItemData(
+      label: 'Party',
+      icon: Icons.groups_2_outlined,
+      activeIcon: Icons.groups_2_rounded,
+    ),
   ];
 
   final List<Widget> _pages = [
@@ -38,10 +49,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       create: (context) => ReturnBillBloc(),
       child: const ReturnBillScreen(),
     ),
-    BlocProvider(
-      create: (context) => PartyBloc(),
-      child: const PartyScreen(),
-    ),
+    BlocProvider(create: (context) => PartyBloc(), child: const PartyScreen()),
   ];
 
   late int _currentIndex = widget.initialIndex;

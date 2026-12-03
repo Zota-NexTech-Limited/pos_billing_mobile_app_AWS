@@ -35,7 +35,11 @@ class PartyDetailsScreen extends StatefulWidget {
   final PartyListModel party;
   final bool isNewlyCreated;
 
-  const PartyDetailsScreen({super.key, required this.party, this.isNewlyCreated = false});
+  const PartyDetailsScreen({
+    super.key,
+    required this.party,
+    this.isNewlyCreated = false,
+  });
 
   @override
   State<PartyDetailsScreen> createState() => _PartyDetailsScreenState();
@@ -64,7 +68,10 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
       setState(() => loadingStatuses = false);
       return;
     }
-    final result = await PartySectionRepository.instance.statuses(id, party.partyType);
+    final result = await PartySectionRepository.instance.statuses(
+      id,
+      party.partyType,
+    );
     if (!mounted) return;
     setState(() {
       statuses = {...statuses, ...result};
@@ -73,40 +80,46 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
   }
 
   Widget sectionScreen(PartySection section) => switch (section) {
-        PartySection.contacts => ContactsSectionScreen(party: party),
-        PartySection.banking => BankingSectionScreen(party: party),
-        PartySection.payment => PaymentSectionScreen(party: party),
-        PartySection.accounting => AccountingSectionScreen(party: party),
-        PartySection.address => AddressSectionScreen(party: party),
-        PartySection.patientInfo => PatientInfoSectionScreen(party: party),
-        PartySection.familyInfo => FamilySectionScreen(party: party),
-        PartySection.insurance => InsuranceSectionScreen(party: party),
-        PartySection.generalInfo => const SizedBox.shrink(),
-      };
+    PartySection.contacts => ContactsSectionScreen(party: party),
+    PartySection.banking => BankingSectionScreen(party: party),
+    PartySection.payment => PaymentSectionScreen(party: party),
+    PartySection.accounting => AccountingSectionScreen(party: party),
+    PartySection.address => AddressSectionScreen(party: party),
+    PartySection.patientInfo => PatientInfoSectionScreen(party: party),
+    PartySection.familyInfo => FamilySectionScreen(party: party),
+    PartySection.insurance => InsuranceSectionScreen(party: party),
+    PartySection.generalInfo => const SizedBox.shrink(),
+  };
 
   List<PartySection> get sections => PartySection.forPartyType(party.partyType);
 
-  PartySectionStatus statusOf(PartySection s) => statuses[s] ?? PartySectionStatus.empty;
+  PartySectionStatus statusOf(PartySection s) =>
+      statuses[s] ?? PartySectionStatus.empty;
 
-  bool isDone(PartySection s) => statusOf(s).isComplete || statusOf(s).recordCount > 0;
+  bool isDone(PartySection s) =>
+      statusOf(s).isComplete || statusOf(s).recordCount > 0;
 
   /// Sections the user can fill (read-only ones like Accounting are left out of progress).
-  List<PartySection> get fillableSections => sections.where((s) => !s.readOnly).toList();
+  List<PartySection> get fillableSections =>
+      sections.where((s) => !s.readOnly).toList();
 
   int get completedCount => fillableSections.where(isDone).length;
 
   /// Sections that must be filled for this party (shown with a red dot).
   Set<PartySection> get requiredSections => {
-        if (party.businessTypes.contains('Vendor')) PartySection.banking,
-        // a business party must have a price list (Payment)
-        if (party.partyType == 'business') PartySection.payment,
-      };
+    if (party.businessTypes.contains('Vendor')) PartySection.banking,
+    // a business party must have a price list (Payment)
+    if (party.partyType == 'business') PartySection.payment,
+  };
 
   /// First empty section – required ones first.
   PartySection? get recommendedNext {
     final pending = fillableSections.where((s) => !isDone(s)).toList();
     if (pending.isEmpty) return null;
-    return pending.firstWhere((s) => requiredSections.contains(s), orElse: () => pending.first);
+    return pending.firstWhere(
+      (s) => requiredSections.contains(s),
+      orElse: () => pending.first,
+    );
   }
 
   ///****************************************************
@@ -185,7 +198,11 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
               ),
             ),
             if (loadingStatuses)
-              const LinearProgressIndicator(minHeight: 2, color: AppColors.primary, backgroundColor: Colors.transparent),
+              const LinearProgressIndicator(
+                minHeight: 2,
+                color: AppColors.primary,
+                backgroundColor: Colors.transparent,
+              ),
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
@@ -198,13 +215,17 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
                   if (showCreatedBanner) ...[
                     SuccessBanner(
                       title: 'Party created',
-                      message: 'Add more details now, or come back to it any time.',
+                      message:
+                          'Add more details now, or come back to it any time.',
                       onClose: () => setState(() => showCreatedBanner = false),
                     ),
                     AppSpacing.gapSm,
                   ],
                   if (next != null) ...[
-                    RecommendedNextCard(section: next, onTap: () => openSection(next)),
+                    RecommendedNextCard(
+                      section: next,
+                      onTap: () => openSection(next),
+                    ),
                     AppSpacing.gapMd,
                   ],
                   for (final s in commonSections) ...[
@@ -226,7 +247,11 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
           ],
         ),
         bottomNavigationBar: widget.isNewlyCreated
-            ? FormSubmitBar(label: 'Done for now', icon: Icons.check_rounded, onPressed: close)
+            ? FormSubmitBar(
+                label: 'Done for now',
+                icon: Icons.check_rounded,
+                onPressed: close,
+              )
             : null,
       ),
     );
@@ -242,6 +267,8 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
     );
   }
 
-  String _generalSummary() =>
-      [party.partyTypeLabel, party.phonePrimary].where((e) => (e ?? '').isNotEmpty).join(' · ');
+  String _generalSummary() => [
+    party.partyTypeLabel,
+    party.phonePrimary,
+  ].where((e) => (e ?? '').isNotEmpty).join(' · ');
 }

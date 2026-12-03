@@ -79,9 +79,12 @@ class _NewBillScreenState extends State<NewBillScreen> {
   // Invoice Discount (bill level) and Header Discount (folded into every line as extra %)
   final TextEditingController discountController = TextEditingController();
   DiscountUnit discountUnit = DiscountUnit.amount;
-  final TextEditingController headerDiscountController = TextEditingController();
+  final TextEditingController headerDiscountController =
+      TextEditingController();
   DiscountUnit headerUnit = DiscountUnit.percent;
-  final TextEditingController remarksController = TextEditingController(text: 'Thanks for allowing us to serve you');
+  final TextEditingController remarksController = TextEditingController(
+    text: 'Thanks for allowing us to serve you',
+  );
 
   // saving
   int saveSeq = 0;
@@ -98,21 +101,25 @@ class _NewBillScreenState extends State<NewBillScreen> {
   bool paymentSheetOpen = false;
   String? paidSaleId;
 
-  bool get isSaving => inFlightRequestId != null || saveDebounce?.isActive == true;
+  bool get isSaving =>
+      inFlightRequestId != null || saveDebounce?.isActive == true;
 
-  String get billPriceListId => customerPriceListId.isNotEmpty ? customerPriceListId : defaultPriceListId;
+  String get billPriceListId =>
+      customerPriceListId.isNotEmpty ? customerPriceListId : defaultPriceListId;
 
-  double get discountValue => double.tryParse(discountController.text.trim()) ?? 0.0;
+  double get discountValue =>
+      double.tryParse(discountController.text.trim()) ?? 0.0;
 
-  double get headerValue => double.tryParse(headerDiscountController.text.trim()) ?? 0.0;
+  double get headerValue =>
+      double.tryParse(headerDiscountController.text.trim()) ?? 0.0;
 
   BillTotals get totals => BillTotals.compute(
-        rows,
-        headerValue: headerValue,
-        headerUnit: headerUnit,
-        invoiceValue: discountValue,
-        invoiceUnit: discountUnit,
-      );
+    rows,
+    headerValue: headerValue,
+    headerUnit: headerUnit,
+    invoiceValue: discountValue,
+    invoiceUnit: discountUnit,
+  );
 
   @override
   void initState() {
@@ -154,7 +161,8 @@ class _NewBillScreenState extends State<NewBillScreen> {
       'price_list_id': billPriceListId.isEmpty ? null : billPriceListId,
       if (customerPhone.isNotEmpty) 'customer_phone': customerPhone,
       if (doctor != null && doctor!.id.isNotEmpty) 'doctor_id': doctor!.id,
-      if (doctor != null && doctor!.name.isNotEmpty) 'doctor_name': doctor!.name,
+      if (doctor != null && doctor!.name.isNotEmpty)
+        'doctor_name': doctor!.name,
       'is_store_pick_up': false,
       // sent in the unit it was typed in – never both keys
       if (discountUnit == DiscountUnit.percent)
@@ -163,20 +171,24 @@ class _NewBillScreenState extends State<NewBillScreen> {
         'invoice_discount_amount': BillingCalc.round2(discount),
       'remarks': remarksController.text.trim(),
       'lines': [
-        ...rows.where((r) => r.qty > 0).map((r) => r.toLineJson(headerPct: headerPct)),
+        ...rows
+            .where((r) => r.qty > 0)
+            .map((r) => r.toLineJson(headerPct: headerPct)),
         // /save re-applies schemes but doesn't add free goods – re-send them as the draft holds them
         if (includeFreeLines)
-          ...freeLines.map((l) => {
-                'item_id': l.itemId,
-                'batch_id': l.batchId,
-                'location_id': l.locationId,
-                'uom_group_line_id': l.uomGroupLineId,
-                'quantity': 0,
-                'free_quantity': l.freeQuantity,
-                'discount_percentage': 0,
-                'discount_amount': 0,
-                'gst_percentage': l.gstPercentage,
-              }),
+          ...freeLines.map(
+            (l) => {
+              'item_id': l.itemId,
+              'batch_id': l.batchId,
+              'location_id': l.locationId,
+              'uom_group_line_id': l.uomGroupLineId,
+              'quantity': 0,
+              'free_quantity': l.freeQuantity,
+              'discount_percentage': 0,
+              'discount_amount': 0,
+              'gst_percentage': l.gstPercentage,
+            },
+          ),
       ],
     };
   }
@@ -196,9 +208,12 @@ class _NewBillScreenState extends State<NewBillScreen> {
     setState(() {
       inFlightRequestId = requestId;
       resaveQueued = false;
-      if (explicit || explicitSaveRequestId == -1) explicitSaveRequestId = requestId;
+      if (explicit || explicitSaveRequestId == -1)
+        explicitSaveRequestId = requestId;
     });
-    billingBloc.add(UpdateDraftBillEvent(saleId: id, body: buildBody(), requestId: requestId));
+    billingBloc.add(
+      UpdateDraftBillEvent(saleId: id, body: buildBody(), requestId: requestId),
+    );
   }
 
   /// For quantity taps – wait for the cashier to stop tapping.
@@ -248,7 +263,11 @@ class _NewBillScreenState extends State<NewBillScreen> {
       payCompleter?.complete(false);
       payCompleter = null;
       setState(() => paying = false);
-      AppToast.error(context, noPriceMessage(state.message) ?? state.message, title: 'Payment not saved');
+      AppToast.error(
+        context,
+        noPriceMessage(state.message) ?? state.message,
+        title: 'Payment not saved',
+      );
     }
   }
 
@@ -256,7 +275,8 @@ class _NewBillScreenState extends State<NewBillScreen> {
     if (d.sale.orderStatus != BillOrderStatus.draft) {
       setState(() {
         initialLoading = false;
-        initialError = 'This bill is already ${d.sale.orderStatus.label.toLowerCase()} and can no longer be edited.';
+        initialError =
+            'This bill is already ${d.sale.orderStatus.label.toLowerCase()} and can no longer be edited.';
       });
       return;
     }
@@ -267,14 +287,18 @@ class _NewBillScreenState extends State<NewBillScreen> {
       customerId = d.sale.customerPartyId;
       customerName = d.sale.customerName;
       customerPhone = d.sale.customerPhone;
-      doctor = d.sale.doctorName.isEmpty ? null : DoctorModel(id: d.sale.doctorId, name: d.sale.doctorName);
+      doctor = d.sale.doctorName.isEmpty
+          ? null
+          : DoctorModel(id: d.sale.doctorId, name: d.sale.doctorName);
       if (d.sale.remarks.isNotEmpty) remarksController.text = d.sale.remarks;
       if (d.sale.invoiceDiscountPercentage > 0) {
         discountUnit = DiscountUnit.percent;
         discountController.text = Money.qty(d.sale.invoiceDiscountPercentage);
       } else if (d.sale.invoiceDiscountAmount > 0) {
         discountUnit = DiscountUnit.amount;
-        discountController.text = d.sale.invoiceDiscountAmount.toStringAsFixed(2);
+        discountController.text = d.sale.invoiceDiscountAmount.toStringAsFixed(
+          2,
+        );
       }
       rows
         ..clear()
@@ -311,7 +335,11 @@ class _NewBillScreenState extends State<NewBillScreen> {
     }
     if (explicitSaveRequestId == state.requestId) {
       explicitSaveRequestId = null;
-      AppToast.success(context, 'You can finish it later from the Drafts filter.', title: 'Draft saved');
+      AppToast.success(
+        context,
+        'You can finish it later from the Drafts filter.',
+        title: 'Draft saved',
+      );
       Navigator.pop(context, true);
       return;
     }
@@ -337,14 +365,19 @@ class _NewBillScreenState extends State<NewBillScreen> {
     AppToast.error(
       context,
       message,
-      title: removed.isNotEmpty ? "Couldn't add ${removed.first.displayName}" : "Couldn't save the bill",
+      title: removed.isNotEmpty
+          ? "Couldn't add ${removed.first.displayName}"
+          : "Couldn't save the bill",
     );
   }
 
   /// "No price for item <id> batch <id>" → item / batch name the cashier knows.
   String? noPriceMessage(String raw) {
     if (!raw.toLowerCase().contains('no price')) return null;
-    final names = rows.where((r) => !r.priced).map((r) => r.displayName).toList();
+    final names = rows
+        .where((r) => !r.priced)
+        .map((r) => r.displayName)
+        .toList();
     return 'No price-list price for ${names.isEmpty ? 'this item' : '“${names.first}”'} – add it to the price list before billing it.';
   }
 
@@ -352,7 +385,11 @@ class _NewBillScreenState extends State<NewBillScreen> {
   /// Actions
 
   Future<void> addItems({bool scan = false}) async {
-    final added = await ItemPickerSheet.show(context, itemIdsOnBill: rows.map((r) => r.itemId).toSet(), startWithScan: scan);
+    final added = await ItemPickerSheet.show(
+      context,
+      itemIdsOnBill: rows.map((r) => r.itemId).toSet(),
+      startWithScan: scan,
+    );
     if (added == null || added.isEmpty || !mounted) return;
     setState(() {
       rows.addAll(added);
@@ -363,7 +400,11 @@ class _NewBillScreenState extends State<NewBillScreen> {
 
   /// Tap a line → full details; change qty / Disc % / batch, or jump to product / alternatives.
   Future<void> openLine(BillRow row) async {
-    final result = await BillLineSheet.show(context, row: row, headerPct: totals.headerPct);
+    final result = await BillLineSheet.show(
+      context,
+      row: row,
+      headerPct: totals.headerPct,
+    );
     if (result == null || !mounted) return;
     switch (result.action) {
       case LineAction.update:
@@ -387,7 +428,8 @@ class _NewBillScreenState extends State<NewBillScreen> {
     final seen = <String>{};
     return [
       for (final r in rows)
-        if (seen.add(r.itemId)) AltTarget(r.itemId, r.itemCode.isNotEmpty ? r.itemCode : r.itemName),
+        if (seen.add(r.itemId))
+          AltTarget(r.itemId, r.itemCode.isNotEmpty ? r.itemCode : r.itemName),
     ];
   }
 
@@ -395,12 +437,21 @@ class _NewBillScreenState extends State<NewBillScreen> {
   Future<void> openAlternatives({BillRow? from}) async {
     final picked = await AlternativesSheet.show(
       context,
-      target: from == null ? null : AltTarget(from.itemId, from.itemCode.isNotEmpty ? from.itemCode : from.itemName),
+      target: from == null
+          ? null
+          : AltTarget(
+              from.itemId,
+              from.itemCode.isNotEmpty ? from.itemCode : from.itemName,
+            ),
       itemsOnBill: itemsOnBill,
       itemIdsOnBill: rows.map((r) => r.itemId).toSet(),
     );
     if (picked == null || !mounted) return;
-    final added = await ItemPickerSheet.show(context, itemIdsOnBill: rows.map((r) => r.itemId).toSet(), initialItem: picked);
+    final added = await ItemPickerSheet.show(
+      context,
+      itemIdsOnBill: rows.map((r) => r.itemId).toSet(),
+      initialItem: picked,
+    );
     if (added == null || added.isEmpty || !mounted) return;
     setState(() {
       rows.addAll(added);
@@ -413,10 +464,18 @@ class _NewBillScreenState extends State<NewBillScreen> {
   Future<void> openProductDetails({String? itemId}) async {
     final id = itemId ?? (rows.isEmpty ? null : rows.last.itemId);
     if (id == null) {
-      AppToast.info(context, 'Add an item to the bill to see its details.', title: 'No item yet');
+      AppToast.info(
+        context,
+        'Add an item to the bill to see its details.',
+        title: 'No item yet',
+      );
       return;
     }
-    await ProductDetailsSheet.show(context, itemId: id, itemsOnBill: itemsOnBill);
+    await ProductDetailsSheet.show(
+      context,
+      itemId: id,
+      itemsOnBill: itemsOnBill,
+    );
   }
 
   /// Past Bills (P) – re-add lines from an earlier bill.
@@ -430,7 +489,9 @@ class _NewBillScreenState extends State<NewBillScreen> {
     );
     if (result == null || !mounted) return;
     final existing = rows.map((r) => r.itemId).toSet();
-    final added = result.rows.where((r) => !existing.contains(r.itemId)).toList();
+    final added = result.rows
+        .where((r) => !existing.contains(r.itemId))
+        .toList();
     if (added.isNotEmpty) {
       setState(() {
         rows.addAll(added);
@@ -438,14 +499,19 @@ class _NewBillScreenState extends State<NewBillScreen> {
       });
       saveDraft();
       final n = added.map((r) => r.itemId).toSet().length;
-      AppToast.success(context, 'Added $n ${n == 1 ? 'item' : 'items'} from the past bill');
+      AppToast.success(
+        context,
+        'Added $n ${n == 1 ? 'item' : 'items'} from the past bill',
+      );
     }
     if (result.short.isNotEmpty || result.skipped.isNotEmpty) {
       AppToast.warning(
         context,
         [
-          if (result.short.isNotEmpty) 'Not enough stock: ${result.short.join(', ')}',
-          if (result.skipped.isNotEmpty) 'Not added: ${result.skipped.join(', ')}',
+          if (result.short.isNotEmpty)
+            'Not enough stock: ${result.short.join(', ')}',
+          if (result.skipped.isNotEmpty)
+            'Not added: ${result.skipped.join(', ')}',
         ].join('. '),
         title: added.isEmpty ? 'Nothing added' : 'Some items need attention',
       );
@@ -455,14 +521,25 @@ class _NewBillScreenState extends State<NewBillScreen> {
   /// Address Details (L) – the bill customer's addresses.
   Future<void> openAddresses() async {
     if (customerId.isEmpty) {
-      AppToast.info(context, 'Select a customer to see their addresses.', title: 'Walk-in customer');
+      AppToast.info(
+        context,
+        'Select a customer to see their addresses.',
+        title: 'Walk-in customer',
+      );
       return;
     }
-    await AddressSheet.show(context, partyId: customerId, partyName: customerName.isEmpty ? customerPhone : customerName);
+    await AddressSheet.show(
+      context,
+      partyId: customerId,
+      partyName: customerName.isEmpty ? customerPhone : customerName,
+    );
   }
 
   Future<void> pickCustomer() async {
-    final pick = await CustomerPickerSheet.show(context, selectedId: customerId);
+    final pick = await CustomerPickerSheet.show(
+      context,
+      selectedId: customerId,
+    );
     if (pick == null || !mounted) return;
     final PartyListModel? p = pick.party;
     setState(() {
@@ -502,35 +579,59 @@ class _NewBillScreenState extends State<NewBillScreen> {
   }
 
   Future<void> editRowDiscount(BillRow row) async {
-    final controller = TextEditingController(text: row.discountPercentage > 0 ? Money.qty(row.discountPercentage) : '');
+    final controller = TextEditingController(
+      text: row.discountPercentage > 0 ? Money.qty(row.discountPercentage) : '',
+    );
     final value = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.cardBackground,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
-        title: Text('Discount · ${row.displayName}',
-            maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        ),
+        title: Text(
+          'Discount · ${row.displayName}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
         content: TextField(
           controller: controller,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,2}(\.\d{0,2})?'))],
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'^\d{0,2}(\.\d{0,2})?')),
+          ],
           cursorColor: AppColors.inputCursor,
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
           decoration: const InputDecoration(
             suffixText: '%',
             hintText: '0',
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.primary, width: 2)),
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: AppColors.primary, width: 2),
+            ),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, 0.0),
-            child: const Text('Clear', style: TextStyle(color: AppColors.iconDefault)),
+            child: const Text(
+              'Clear',
+              style: TextStyle(color: AppColors.iconDefault),
+            ),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(ctx, double.tryParse(controller.text.trim()) ?? 0.0),
-            child: const Text('Apply', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+            onPressed: () => Navigator.pop(
+              ctx,
+              double.tryParse(controller.text.trim()) ?? 0.0,
+            ),
+            child: const Text(
+              'Apply',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ],
       ),
@@ -543,14 +644,20 @@ class _NewBillScreenState extends State<NewBillScreen> {
 
   String? validateForPayment() {
     if (rows.isEmpty) return 'Add at least one item';
-    if (rows.any((r) => r.locationId.isEmpty)) return 'An item has no stock location – remove and re-add it';
-    if (rows.any((r) => r.batchId.isEmpty)) return 'An item has no batch – remove and re-add it';
-    if (rows.any((r) => r.uomGroupLineId.isEmpty)) return 'An item has no valid unit – remove and re-add it';
+    if (rows.any((r) => r.locationId.isEmpty))
+      return 'An item has no stock location – remove and re-add it';
+    if (rows.any((r) => r.batchId.isEmpty))
+      return 'An item has no batch – remove and re-add it';
+    if (rows.any((r) => r.uomGroupLineId.isEmpty))
+      return 'An item has no valid unit – remove and re-add it';
     final over = rows.where((r) => r.availQty != null && r.qty > r.availQty!);
-    if (over.isNotEmpty) return 'Only ${Money.qty(over.first.availQty!)} of ${over.first.displayName} is in stock';
+    if (over.isNotEmpty)
+      return 'Only ${Money.qty(over.first.availQty!)} of ${over.first.displayName} is in stock';
     final t = totals;
-    if (t.headerDiscount > t.linesTotal) return 'Header discount is more than the items total';
-    if (t.invoiceDiscount > t.afterHeader) return 'Invoice discount is more than the bill amount';
+    if (t.headerDiscount > t.linesTotal)
+      return 'Header discount is more than the items total';
+    if (t.invoiceDiscount > t.afterHeader)
+      return 'Invoice discount is more than the bill amount';
     return null;
   }
 
@@ -576,7 +683,8 @@ class _NewBillScreenState extends State<NewBillScreen> {
       final ok = await ConfirmDialog.show(
         context,
         title: 'Complete a ₹0 bill?',
-        message: 'Nothing is due on this bill. It will be completed without a payment.',
+        message:
+            'Nothing is due on this bill. It will be completed without a payment.',
         confirmLabel: 'Complete',
         icon: Icons.receipt_long_rounded,
       );
@@ -585,7 +693,11 @@ class _NewBillScreenState extends State<NewBillScreen> {
     }
     if (!mounted) return;
     paymentSheetOpen = true;
-    final ok = await PaymentSheet.show(context, total: total, onSubmit: submitPayment);
+    final ok = await PaymentSheet.show(
+      context,
+      total: total,
+      onSubmit: submitPayment,
+    );
     paymentSheetOpen = false;
     if (ok == true && mounted && paidSaleId != null) goToPaidBill();
   }
@@ -594,7 +706,11 @@ class _NewBillScreenState extends State<NewBillScreen> {
     final id = paidSaleId;
     if (id == null || !mounted) return;
     HapticFeedback.mediumImpact();
-    AppToast.success(context, '${Money.format(totals.grandTotal)} collected', title: 'Bill $invoiceNumber completed');
+    AppToast.success(
+      context,
+      '${Money.format(totals.grandTotal)} collected',
+      title: 'Bill $invoiceNumber completed',
+    );
     Navigator.pushReplacement(
       context,
       SlidePageRoute(
@@ -611,13 +727,15 @@ class _NewBillScreenState extends State<NewBillScreen> {
     if (id == null) return Future.value(false);
     final completer = Completer<bool>();
     payCompleter = completer;
-    billingBloc.add(PayBillEvent(
-      saleId: id,
-      body: {
-        ...buildBody(includeFreeLines: true),
-        'payments': payments.map((p) => p.toJson()).toList(),
-      },
-    ));
+    billingBloc.add(
+      PayBillEvent(
+        saleId: id,
+        body: {
+          ...buildBody(includeFreeLines: true),
+          'payments': payments.map((p) => p.toJson()).toList(),
+        },
+      ),
+    );
     return completer.future;
   }
 
@@ -652,8 +770,8 @@ class _NewBillScreenState extends State<NewBillScreen> {
                   subtitle: !ready
                       ? 'Starting bill…'
                       : isSaving
-                          ? 'Saving…'
-                          : 'Draft · auto-saved · ${BillDateFormat.date(DateTime.now())}',
+                      ? 'Saving…'
+                      : 'Draft · auto-saved · ${BillDateFormat.date(DateTime.now())}',
                   onBack: close,
                 ),
                 Expanded(child: body()),
@@ -667,7 +785,9 @@ class _NewBillScreenState extends State<NewBillScreen> {
                         ? 'No items yet'
                         : '${rows.length} ${rows.length == 1 ? 'item' : 'items'} · ${Money.qty(t.itemCount)} qty',
                     secondaryLabel: 'Draft',
-                    onSecondary: rows.isEmpty || paying ? null : () => saveDraft(explicit: true),
+                    onSecondary: rows.isEmpty || paying
+                        ? null
+                        : () => saveDraft(explicit: true),
                     secondaryLoading: explicitSaveRequestId != null,
                     primaryLabel: 'Collect',
                     primaryIcon: Icons.payments_rounded,
@@ -695,7 +815,12 @@ class _NewBillScreenState extends State<NewBillScreen> {
     }
     final t = totals;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
         AnimatedEntry(
@@ -704,22 +829,57 @@ class _NewBillScreenState extends State<NewBillScreen> {
           offset: 0.2,
           child: BillQuickActions(
             actions: [
-              QuickAction(icon: Icons.swap_horiz_rounded, label: 'Alternatives', onTap: paying ? null : () => openAlternatives()),
-              const QuickAction(icon: Icons.storefront_outlined, label: 'Other stores', disabled: true),
-              QuickAction(icon: Icons.inventory_2_outlined, label: 'Product', onTap: () => openProductDetails()),
-              QuickAction(icon: Icons.description_outlined, label: 'Past bills', onTap: paying ? null : openPastBills),
-              QuickAction(icon: Icons.location_on_outlined, label: 'Address', onTap: openAddresses),
+              QuickAction(
+                icon: Icons.swap_horiz_rounded,
+                label: 'Alternatives',
+                onTap: paying ? null : () => openAlternatives(),
+              ),
+              const QuickAction(
+                icon: Icons.storefront_outlined,
+                label: 'Other stores',
+                disabled: true,
+              ),
+              QuickAction(
+                icon: Icons.inventory_2_outlined,
+                label: 'Product',
+                onTap: () => openProductDetails(),
+              ),
+              QuickAction(
+                icon: Icons.description_outlined,
+                label: 'Past bills',
+                onTap: paying ? null : openPastBills,
+              ),
+              QuickAction(
+                icon: Icons.location_on_outlined,
+                label: 'Address',
+                onTap: openAddresses,
+              ),
             ],
           ),
         ),
         AppSpacing.gapSm,
-        AnimatedEntry(duration: const Duration(milliseconds: 450), child: customerCard()),
+        AnimatedEntry(
+          duration: const Duration(milliseconds: 450),
+          child: customerCard(),
+        ),
         AppSpacing.gapSm,
-        AnimatedEntry(delay: const Duration(milliseconds: 80), duration: const Duration(milliseconds: 450), child: itemsCard()),
+        AnimatedEntry(
+          delay: const Duration(milliseconds: 80),
+          duration: const Duration(milliseconds: 450),
+          child: itemsCard(),
+        ),
         AppSpacing.gapSm,
-        AnimatedEntry(delay: const Duration(milliseconds: 160), duration: const Duration(milliseconds: 450), child: discountCard(t)),
+        AnimatedEntry(
+          delay: const Duration(milliseconds: 160),
+          duration: const Duration(milliseconds: 450),
+          child: discountCard(t),
+        ),
         AppSpacing.gapSm,
-        AnimatedEntry(delay: const Duration(milliseconds: 240), duration: const Duration(milliseconds: 450), child: summaryCard(t)),
+        AnimatedEntry(
+          delay: const Duration(milliseconds: 240),
+          duration: const Duration(milliseconds: 450),
+          child: summaryCard(t),
+        ),
       ],
     );
   }
@@ -734,8 +894,12 @@ class _NewBillScreenState extends State<NewBillScreen> {
             leading: customerId.isEmpty
                 ? const _IconCircle(icon: Icons.storefront_rounded)
                 : InitialsAvatar(initials: _initials(customerName), size: 40),
-            title: customerId.isEmpty ? 'Walk-in customer' : (customerName.isEmpty ? customerPhone : customerName),
-            subtitle: customerId.isEmpty ? 'Tap to select or add a customer' : (customerPhone.isEmpty ? 'No phone' : customerPhone),
+            title: customerId.isEmpty
+                ? 'Walk-in customer'
+                : (customerName.isEmpty ? customerPhone : customerName),
+            subtitle: customerId.isEmpty
+                ? 'Tap to select or add a customer'
+                : (customerPhone.isEmpty ? 'No phone' : customerPhone),
             action: customerId.isEmpty ? 'Select' : 'Change',
             onTap: paying ? null : pickCustomer,
           ),
@@ -745,7 +909,9 @@ class _NewBillScreenState extends State<NewBillScreen> {
           ),
           _PickerRow(
             leading: const _IconCircle(icon: Icons.medical_services_outlined),
-            title: doctor == null ? 'Prescribing doctor' : 'Dr. ${doctor!.name}',
+            title: doctor == null
+                ? 'Prescribing doctor'
+                : 'Dr. ${doctor!.name}',
             subtitle: doctor == null ? 'Optional' : 'Prescription',
             action: doctor == null ? 'Add' : 'Change',
             onTap: paying ? null : pickDoctor,
@@ -758,20 +924,35 @@ class _NewBillScreenState extends State<NewBillScreen> {
   Widget itemsCard() {
     return BillSectionCard(
       title: 'Items',
-      subtitle: rows.isEmpty ? 'Search and add medicines' : '${rows.length} on this bill',
+      subtitle: rows.isEmpty
+          ? 'Search and add medicines'
+          : '${rows.length} on this bill',
       icon: Icons.shopping_basket_rounded,
       trailing: rows.isEmpty
           ? null
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CardActionButton(label: 'Scan', icon: Icons.qr_code_scanner_rounded, onTap: paying ? null : () => addItems(scan: true)),
+                CardActionButton(
+                  label: 'Scan',
+                  icon: Icons.qr_code_scanner_rounded,
+                  onTap: paying ? null : () => addItems(scan: true),
+                ),
                 AppSpacing.gapXxs,
-                CardActionButton(label: 'Add item', icon: Icons.add_rounded, onTap: paying ? null : addItems),
+                CardActionButton(
+                  label: 'Add item',
+                  icon: Icons.add_rounded,
+                  onTap: paying ? null : addItems,
+                ),
               ],
             ),
       child: rows.isEmpty
-          ? Center(child: _AddFirstItem(onTap: addItems, onScan: () => addItems(scan: true)))
+          ? Center(
+              child: _AddFirstItem(
+                onTap: addItems,
+                onScan: () => addItems(scan: true),
+              ),
+            )
           : Column(
               children: [
                 for (int i = 0; i < rows.length; i++) ...[
@@ -790,19 +971,34 @@ class _NewBillScreenState extends State<NewBillScreen> {
                 for (final f in freeLines) ...[
                   AppSpacing.gapXs,
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.success.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: AppColors.success.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.card_giftcard_rounded, size: 18, color: AppColors.success),
+                        const Icon(
+                          Icons.card_giftcard_rounded,
+                          size: 18,
+                          color: AppColors.success,
+                        ),
                         AppSpacing.gapXs,
                         Expanded(
-                          child: Text('${f.displayName} · free × ${Money.qty(f.freeQuantity)}',
-                              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.success)),
+                          child: Text(
+                            '${f.displayName} · free × ${Money.qty(f.freeQuantity)}',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.success,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -830,7 +1026,8 @@ class _NewBillScreenState extends State<NewBillScreen> {
               scheduleSave();
             },
           ),
-          if (t.headerDiscount > t.linesTotal && rows.isNotEmpty) _errorText('Header discount is more than the items total'),
+          if (t.headerDiscount > t.linesTotal && rows.isNotEmpty)
+            _errorText('Header discount is more than the items total'),
           AppSpacing.gapMd,
           _discountRow(
             label: 'Invoice discount',
@@ -842,9 +1039,17 @@ class _NewBillScreenState extends State<NewBillScreen> {
               scheduleSave();
             },
           ),
-          if (t.invoiceDiscount > t.afterHeader && rows.isNotEmpty) _errorText('Discount is more than the bill amount'),
+          if (t.invoiceDiscount > t.afterHeader && rows.isNotEmpty)
+            _errorText('Discount is more than the bill amount'),
           AppSpacing.gapMd,
-          const Text('Remarks', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.inputLabel)),
+          const Text(
+            'Remarks',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.inputLabel,
+            ),
+          ),
           AppSpacing.gapXs,
           TextField(
             controller: remarksController,
@@ -863,9 +1068,16 @@ class _NewBillScreenState extends State<NewBillScreen> {
   }
 
   Widget _errorText(String text) => Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Text(text, style: const TextStyle(fontSize: 12, color: AppColors.error, fontWeight: FontWeight.w600)),
-      );
+    padding: const EdgeInsets.only(top: 6),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 12,
+        color: AppColors.error,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
 
   Widget _discountRow({
     required String label,
@@ -878,10 +1090,24 @@ class _NewBillScreenState extends State<NewBillScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text.rich(
-          TextSpan(text: label, children: [
-            TextSpan(text: '  ·  $hint', style: const TextStyle(fontSize: 11.5, color: AppColors.inputHint, fontWeight: FontWeight.w500)),
-          ]),
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.inputLabel),
+          TextSpan(
+            text: label,
+            children: [
+              TextSpan(
+                text: '  ·  $hint',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: AppColors.inputHint,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppColors.inputLabel,
+          ),
         ),
         AppSpacing.gapXs,
         Row(
@@ -890,11 +1116,18 @@ class _NewBillScreenState extends State<NewBillScreen> {
               child: TextField(
                 controller: controller,
                 enabled: !paying,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                ],
                 onChanged: (_) => scheduleSave(),
                 cursorColor: AppColors.inputCursor,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
                 decoration: _fieldDecoration(
                   hint: '0',
                   prefix: unit == DiscountUnit.amount ? '₹ ' : null,
@@ -914,11 +1147,21 @@ class _NewBillScreenState extends State<NewBillScreen> {
               style: ButtonStyle(
                 visualDensity: VisualDensity.compact,
                 backgroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.cardBackground),
+                  (states) => states.contains(WidgetState.selected)
+                      ? AppColors.primary
+                      : AppColors.cardBackground,
+                ),
                 foregroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? AppColors.textOnPrimary : AppColors.textPrimary),
-                side: const WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
-                textStyle: const WidgetStatePropertyAll(TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                  (states) => states.contains(WidgetState.selected)
+                      ? AppColors.textOnPrimary
+                      : AppColors.textPrimary,
+                ),
+                side: const WidgetStatePropertyAll(
+                  BorderSide(color: AppColors.border),
+                ),
+                textStyle: const WidgetStatePropertyAll(
+                  TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                ),
               ),
             ),
           ],
@@ -935,9 +1178,22 @@ class _NewBillScreenState extends State<NewBillScreen> {
           ? const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: AppColors.primary)),
+                SizedBox(
+                  width: 12,
+                  height: 12,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 1.6,
+                    color: AppColors.primary,
+                  ),
+                ),
                 SizedBox(width: 6),
-                Text('Updating prices', style: TextStyle(fontSize: 11.5, color: AppColors.iconDefault)),
+                Text(
+                  'Updating prices',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.iconDefault,
+                  ),
+                ),
               ],
             )
           : null,
@@ -945,7 +1201,11 @@ class _NewBillScreenState extends State<NewBillScreen> {
         children: [
           SummaryRow(label: 'Items total', value: Money.format(t.gross)),
           if (t.lineDiscount > 0)
-            SummaryRow(label: 'Item discounts', value: '− ${Money.format(t.lineDiscount)}', valueColor: AppColors.success),
+            SummaryRow(
+              label: 'Item discounts',
+              value: '− ${Money.format(t.lineDiscount)}',
+              valueColor: AppColors.success,
+            ),
           if (t.headerDiscount > 0)
             SummaryRow(
               label: 'Header discount',
@@ -956,58 +1216,88 @@ class _NewBillScreenState extends State<NewBillScreen> {
           if (t.invoiceDiscount > 0)
             SummaryRow(
               label: 'Invoice discount',
-              hint: discountUnit == DiscountUnit.percent ? '${Money.qty(discountValue)}%' : null,
+              hint: discountUnit == DiscountUnit.percent
+                  ? '${Money.qty(discountValue)}%'
+                  : null,
               value: '− ${Money.format(t.invoiceDiscount)}',
               valueColor: AppColors.success,
             ),
           SummaryRow(label: 'Taxable value', value: Money.format(t.taxable)),
           SummaryRow(label: 'CGST', value: Money.format(t.cgst)),
           SummaryRow(label: 'SGST', value: Money.format(t.sgst)),
-          if (t.roundOff != 0) SummaryRow(label: 'Round off', value: '${t.roundOff > 0 ? '+' : '−'} ${Money.format(t.roundOff.abs())}'),
+          if (t.roundOff != 0)
+            SummaryRow(
+              label: 'Round off',
+              value:
+                  '${t.roundOff > 0 ? '+' : '−'} ${Money.format(t.roundOff.abs())}',
+            ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
             child: Divider(height: 1, color: AppColors.divider),
           ),
-          SummaryRow(label: 'Grand total', value: Money.format(t.grandTotal), emphasis: true, valueColor: AppColors.primary),
+          SummaryRow(
+            label: 'Grand total',
+            value: Money.format(t.grandTotal),
+            emphasis: true,
+            valueColor: AppColors.primary,
+          ),
           const SizedBox(height: 2),
           const Align(
             alignment: Alignment.centerLeft,
-            child: Text('Prices include GST', style: TextStyle(fontSize: 11, color: AppColors.inputHint)),
+            child: Text(
+              'Prices include GST',
+              style: TextStyle(fontSize: 11, color: AppColors.inputHint),
+            ),
           ),
         ],
       ),
     );
   }
 
-  static InputDecoration _fieldDecoration({String? hint, String? prefix, String? suffix}) => InputDecoration(
-        isDense: true,
-        hintText: hint,
-        hintStyle: const TextStyle(color: AppColors.inputHint, fontSize: 14),
-        prefixText: prefix,
-        suffixText: suffix,
-        counterText: '',
-        filled: true,
-        fillColor: AppColors.inputFill,
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.inputBorder),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.inputBorder),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.inputBorderFocused, width: 1.4),
-        ),
-      );
+  static InputDecoration _fieldDecoration({
+    String? hint,
+    String? prefix,
+    String? suffix,
+  }) => InputDecoration(
+    isDense: true,
+    hintText: hint,
+    hintStyle: const TextStyle(color: AppColors.inputHint, fontSize: 14),
+    prefixText: prefix,
+    suffixText: suffix,
+    counterText: '',
+    filled: true,
+    fillColor: AppColors.inputFill,
+    contentPadding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.sm,
+      vertical: 12,
+    ),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      borderSide: const BorderSide(color: AppColors.inputBorder),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      borderSide: const BorderSide(color: AppColors.inputBorder),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      borderSide: const BorderSide(
+        color: AppColors.inputBorderFocused,
+        width: 1.4,
+      ),
+    ),
+  );
 
   static String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return '?';
     if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return (parts.first.substring(0, 1) + parts.last.substring(0, 1)).toUpperCase();
+    return (parts.first.substring(0, 1) + parts.last.substring(0, 1))
+        .toUpperCase();
   }
 }
 
@@ -1017,11 +1307,15 @@ class _IconCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(color: AppColors.inputFill, shape: BoxShape.circle, border: Border.all(color: AppColors.border)),
-        child: Icon(icon, size: 20, color: AppColors.iconDefault),
-      );
+    width: 40,
+    height: 40,
+    decoration: BoxDecoration(
+      color: AppColors.inputFill,
+      shape: BoxShape.circle,
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Icon(icon, size: 20, color: AppColors.iconDefault),
+  );
 }
 
 class _PickerRow extends StatelessWidget {
@@ -1054,15 +1348,26 @@ class _PickerRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: AppColors.iconDefault)),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.iconDefault,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1089,9 +1394,15 @@ class _AddFirstItem extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         child: CustomPaint(
-          painter: _DashedBorderPainter(color: AppColors.primary.withValues(alpha: 0.5), radius: AppSpacing.radiusLg),
+          painter: _DashedBorderPainter(
+            color: AppColors.primary.withValues(alpha: 0.5),
+            radius: AppSpacing.radiusLg,
+          ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(
+              vertical: AppSpacing.lg,
+              horizontal: AppSpacing.md,
+            ),
             child: Column(
               children: [
                 Container(
@@ -1100,16 +1411,34 @@ class _AddFirstItem extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))],
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
-                  child: const Icon(Icons.add_rounded, color: AppColors.iconOnPrimary, size: 28),
+                  child: const Icon(
+                    Icons.add_rounded,
+                    color: AppColors.iconOnPrimary,
+                    size: 28,
+                  ),
                 ),
                 AppSpacing.gapSm,
-                const Text('Add the first item',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.accentDark)),
+                const Text(
+                  'Add the first item',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.accentDark,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                const Text('Search by medicine name, generic or code',
-                    style: TextStyle(fontSize: 12, color: AppColors.iconDefault)),
+                const Text(
+                  'Search by medicine name, generic or code',
+                  style: TextStyle(fontSize: 12, color: AppColors.iconDefault),
+                ),
                 AppSpacing.gapSm,
                 OutlinedButton.icon(
                   onPressed: onScan,
@@ -1118,10 +1447,16 @@ class _AddFirstItem extends StatelessWidget {
                     backgroundColor: Colors.white,
                     side: const BorderSide(color: AppColors.primary),
                     shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: 10,
+                    ),
                   ),
                   icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-                  label: const Text('Scan barcode', style: TextStyle(fontWeight: FontWeight.w700)),
+                  label: const Text(
+                    'Scan barcode',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ],
             ),
@@ -1145,7 +1480,9 @@ class _DashedBorderPainter extends CustomPainter {
       ..strokeWidth = 1.4
       ..style = PaintingStyle.stroke;
     final path = Path()
-      ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)));
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+      );
     for (final metric in path.computeMetrics()) {
       double d = 0;
       while (d < metric.length) {
@@ -1156,5 +1493,6 @@ class _DashedBorderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _DashedBorderPainter old) => old.color != color || old.radius != radius;
+  bool shouldRepaint(covariant _DashedBorderPainter old) =>
+      old.color != color || old.radius != radius;
 }

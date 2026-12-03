@@ -20,7 +20,8 @@ class CustomHttpClient {
   static http.Client _createClient() {
     // Self-signed certificates are accepted in debug builds only (local / staging servers).
     // Release builds always verify the certificate, so traffic can't be intercepted.
-    final httpClient = HttpClient()..badCertificateCallback = (cert, host, port) => kDebugMode;
+    final httpClient = HttpClient()
+      ..badCertificateCallback = (cert, host, port) => kDebugMode;
 
     return _SessionAwareClient(IOClient(httpClient));
   }

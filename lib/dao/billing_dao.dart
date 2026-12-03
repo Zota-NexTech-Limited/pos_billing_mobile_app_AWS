@@ -23,8 +23,13 @@ class BillingDao {
   }
 
   /// GET /pos/sales/:id → { sale, lines, schemes, payments }
-  Future<http.Response> getSaleById({required String saleId, required String warehouseId}) {
-    return _get('getSaleById', '/pos/sales/$saleId', {'warehouse_id': warehouseId});
+  Future<http.Response> getSaleById({
+    required String saleId,
+    required String warehouseId,
+  }) {
+    return _get('getSaleById', '/pos/sales/$saleId', {
+      'warehouse_id': warehouseId,
+    });
   }
 
   /// POST /pos/sales/draft – mints the invoice number for a new bill.
@@ -33,12 +38,18 @@ class BillingDao {
   }
 
   /// PATCH /pos/sales/:id – saves the draft basket; the server prices every line.
-  Future<http.Response> updateDraft({required String saleId, required Map<String, dynamic> body}) {
+  Future<http.Response> updateDraft({
+    required String saleId,
+    required Map<String, dynamic> body,
+  }) {
     return _patch('updateDraft', '/pos/sales/$saleId', body);
   }
 
   /// POST /pos/sales/:id/save – finalises the bill with its payments.
-  Future<http.Response> saveSale({required String saleId, required Map<String, dynamic> body}) {
+  Future<http.Response> saveSale({
+    required String saleId,
+    required Map<String, dynamic> body,
+  }) {
     return _post('saveSale', '/pos/sales/$saleId/save', body);
   }
 
@@ -51,13 +62,24 @@ class BillingDao {
   /// Items / stock
 
   /// GET /items/search?name=… or ?code=…
-  Future<http.Response> searchItems({required String field, required String term, int limit = 30}) {
-    return _get('searchItems', '/items/search', {field: term, 'limit': '$limit'});
+  Future<http.Response> searchItems({
+    required String field,
+    required String term,
+    int limit = 30,
+  }) {
+    return _get('searchItems', '/items/search', {
+      field: term,
+      'limit': '$limit',
+    });
   }
 
   /// GET /items/barcode/:code
   Future<http.Response> getItemByBarcode({required String code}) {
-    return _get('getItemByBarcode', '/items/barcode/${Uri.encodeComponent(code)}', const {});
+    return _get(
+      'getItemByBarcode',
+      '/items/barcode/${Uri.encodeComponent(code)}',
+      const {},
+    );
   }
 
   /// GET /items/:id
@@ -82,7 +104,9 @@ class BillingDao {
 
   /// GET /items/uom-groups/:id → data.lines [{ id, uom_id }]
   Future<http.Response> getUomGroup({required String groupId}) {
-    return _get('getUomGroup', '/items/uom-groups/$groupId', {'group_id': groupId});
+    return _get('getUomGroup', '/items/uom-groups/$groupId', {
+      'group_id': groupId,
+    });
   }
 
   /// GET /items/manufacturers
@@ -91,18 +115,36 @@ class BillingDao {
   }
 
   /// GET /inventory/transfers/items/:id/batches – batches of the item that have stock.
-  Future<http.Response> getItemBatches({required String itemId, required String warehouseId}) {
-    return _get('getItemBatches', '/inventory/transfers/items/$itemId/batches', {'warehouse_id': warehouseId});
+  Future<http.Response> getItemBatches({
+    required String itemId,
+    required String warehouseId,
+  }) {
+    return _get(
+      'getItemBatches',
+      '/inventory/transfers/items/$itemId/batches',
+      {'warehouse_id': warehouseId},
+    );
   }
 
   /// GET /inventory/batches/:id
-  Future<http.Response> getBatch({required String batchId, required String warehouseId}) {
-    return _get('getBatch', '/inventory/batches/$batchId', {'warehouse_id': warehouseId});
+  Future<http.Response> getBatch({
+    required String batchId,
+    required String warehouseId,
+  }) {
+    return _get('getBatch', '/inventory/batches/$batchId', {
+      'warehouse_id': warehouseId,
+    });
   }
 
   /// GET /inventory/quants?item_id – stock per batch per location.
-  Future<http.Response> getQuants({required String itemId, required String warehouseId}) {
-    return _get('getQuants', '/inventory/quants', {'warehouse_id': warehouseId, 'item_id': itemId});
+  Future<http.Response> getQuants({
+    required String itemId,
+    required String warehouseId,
+  }) {
+    return _get('getQuants', '/inventory/quants', {
+      'warehouse_id': warehouseId,
+      'item_id': itemId,
+    });
   }
 
   /// POST /inventory/batch-selection – the warehouse's auto pick (FEFO) for a quantity.
@@ -126,7 +168,10 @@ class BillingDao {
 
   /// GET /inventory/locations
   Future<http.Response> getLocations({required String warehouseId}) {
-    return _get('getLocations', '/inventory/locations', {'warehouse_id': warehouseId, 'limit': '100'});
+    return _get('getLocations', '/inventory/locations', {
+      'warehouse_id': warehouseId,
+      'limit': '100',
+    });
   }
 
   ///****************************************************
@@ -143,7 +188,10 @@ class BillingDao {
   }
 
   /// POST /parties/:id/addresses
-  Future<http.Response> createPartyAddress({required String partyId, required Map<String, dynamic> body}) {
+  Future<http.Response> createPartyAddress({
+    required String partyId,
+    required Map<String, dynamic> body,
+  }) {
     return _post('createPartyAddress', '/parties/$partyId/addresses', body);
   }
 
@@ -153,12 +201,23 @@ class BillingDao {
     required String addressId,
     required Map<String, dynamic> body,
   }) {
-    return _patch('updatePartyAddress', '/parties/$partyId/addresses/$addressId', body);
+    return _patch(
+      'updatePartyAddress',
+      '/parties/$partyId/addresses/$addressId',
+      body,
+    );
   }
 
   /// GET /doctors/search?name=
-  Future<http.Response> searchDoctors({required String warehouseId, required String name}) {
-    return _get('searchDoctors', '/doctors/search', {'warehouse_id': warehouseId, 'name': name, 'limit': '20'});
+  Future<http.Response> searchDoctors({
+    required String warehouseId,
+    required String name,
+  }) {
+    return _get('searchDoctors', '/doctors/search', {
+      'warehouse_id': warehouseId,
+      'name': name,
+      'limit': '20',
+    });
   }
 
   /// POST /doctors
@@ -169,12 +228,22 @@ class BillingDao {
   ///****************************************************
   /// Plumbing
 
-  Future<http.Response> _get(String name, String path, Map<String, String> query) =>
-      ApiClient.get(name, ApiClient.uri(path, query));
+  Future<http.Response> _get(
+    String name,
+    String path,
+    Map<String, String> query,
+  ) => ApiClient.get(name, ApiClient.uri(path, query));
 
-  Future<http.Response> _post(String name, String path, Map<String, dynamic> body, {Map<String, String> query = const {}}) =>
-      ApiClient.post(name, ApiClient.uri(path, query), body);
+  Future<http.Response> _post(
+    String name,
+    String path,
+    Map<String, dynamic> body, {
+    Map<String, String> query = const {},
+  }) => ApiClient.post(name, ApiClient.uri(path, query), body);
 
-  Future<http.Response> _patch(String name, String path, Map<String, dynamic> body) =>
-      ApiClient.patch(name, ApiClient.uri(path), body);
+  Future<http.Response> _patch(
+    String name,
+    String path,
+    Map<String, dynamic> body,
+  ) => ApiClient.patch(name, ApiClient.uri(path), body);
 }

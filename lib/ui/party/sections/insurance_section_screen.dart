@@ -31,25 +31,42 @@ class InsuranceSectionScreen extends StatelessWidget {
       section: PartySection.insurance,
       party: party,
       addLabel: 'Add policy',
-      emptyMessage: 'Add the insurance policies of this customer – holder, policy number and period.',
+      emptyMessage:
+          'Add the insurance policies of this customer – holder, policy number and period.',
       load: () => repo.insurancePolicies(id),
       card: (p) => RecordCardData(
         title: p.policyNumber.isEmpty ? 'Policy' : p.policyNumber,
         subtitle: [
-          if (p.insuranceProvider.isNotEmpty) PartyRules.labelOf(PartyRules.insuranceProviders, p.insuranceProvider),
-          if (p.policyType.isNotEmpty) PartyRules.labelOf(PartyRules.policyTypes, p.policyType),
+          if (p.insuranceProvider.isNotEmpty)
+            PartyRules.labelOf(
+              PartyRules.insuranceProviders,
+              p.insuranceProvider,
+            ),
+          if (p.policyType.isNotEmpty)
+            PartyRules.labelOf(PartyRules.policyTypes, p.policyType),
         ].join('  ·  '),
         lines: [
           if (p.policyHolderName.isNotEmpty) 'Holder: ${p.policyHolderName}',
-          if (p.fromDate != null || p.toDate != null) '${DateHelper.format(p.fromDate)} – ${DateHelper.format(p.toDate)}',
+          if (p.fromDate != null || p.toDate != null)
+            '${DateHelper.format(p.fromDate)} – ${DateHelper.format(p.toDate)}',
         ],
         chips: [
           if (p.premiumAmount.isNotEmpty)
-            InfoChip(label: 'Premium ${Money.format(BillingCalc.toDouble(p.premiumAmount))}', style: InfoChipStyle.tertiary),
-          if (p.isExpired) const InfoChip(label: 'Expired', icon: Icons.history_rounded),
+            InfoChip(
+              label:
+                  'Premium ${Money.format(BillingCalc.toDouble(p.premiumAmount))}',
+              style: InfoChipStyle.tertiary,
+            ),
+          if (p.isExpired)
+            const InfoChip(label: 'Expired', icon: Icons.history_rounded),
         ],
       ),
-      openForm: (ctx, p, all) => Navigator.push<bool>(ctx, SlidePageRoute(page: InsuranceFormScreen(party: party, policy: p))),
+      openForm: (ctx, p, all) => Navigator.push<bool>(
+        ctx,
+        SlidePageRoute(
+          page: InsuranceFormScreen(party: party, policy: p),
+        ),
+      ),
       delete: (p) => repo.deleteInsurancePolicy(id, p.id),
     );
   }
@@ -59,7 +76,11 @@ class InsuranceFormScreen extends StatefulWidget {
   final PartyListModel party;
   final InsurancePolicyModel? policy;
 
-  const InsuranceFormScreen({super.key, required this.party, required this.policy});
+  const InsuranceFormScreen({
+    super.key,
+    required this.party,
+    required this.policy,
+  });
 
   @override
   State<InsuranceFormScreen> createState() => _InsuranceFormScreenState();
@@ -67,7 +88,9 @@ class InsuranceFormScreen extends StatefulWidget {
 
 class _InsuranceFormScreenState extends State<InsuranceFormScreen> {
   final formKey = GlobalKey<FormState>();
-  late final InsurancePolicyModel p = widget.policy ?? InsurancePolicyModel(policyHolderName: widget.party.displayName);
+  late final InsurancePolicyModel p =
+      widget.policy ??
+      InsurancePolicyModel(policyHolderName: widget.party.displayName);
   late final holder = TextEditingController(text: p.policyHolderName);
   late final number = TextEditingController(text: p.policyNumber);
   late final premium = TextEditingController(text: p.premiumAmount);
@@ -99,20 +122,27 @@ class _InsuranceFormScreenState extends State<InsuranceFormScreen> {
 
   /// Period is a pair (both or neither) and To must be after From.
   String? validateFrom(DateTime? d) {
-    if (d == null && to != null) return 'Enter the From date for this policy period';
+    if (d == null && to != null)
+      return 'Enter the From date for this policy period';
     return null;
   }
 
   String? validateTo(DateTime? d) {
-    if (d == null && from != null) return 'Enter the To date for this policy period';
-    if (d != null && from != null && !d.isAfter(from!)) return 'To date must be after the From date';
+    if (d == null && from != null)
+      return 'Enter the To date for this policy period';
+    if (d != null && from != null && !d.isAfter(from!))
+      return 'To date must be after the From date';
     return null;
   }
 
   Future<void> save() async {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!(formKey.currentState?.validate() ?? false)) {
-      AppToast.error(context, 'Please fix the highlighted fields', title: 'Check details');
+      AppToast.error(
+        context,
+        'Please fix the highlighted fields',
+        title: 'Check details',
+      );
       return;
     }
     p
@@ -128,7 +158,11 @@ class _InsuranceFormScreenState extends State<InsuranceFormScreen> {
       ..claimHistory = claims.text.trim();
     setState(() => saving = true);
     try {
-      final sent = await PartySectionRepository.instance.saveInsurancePolicy(widget.party.id ?? '', p, original: original);
+      final sent = await PartySectionRepository.instance.saveInsurancePolicy(
+        widget.party.id ?? '',
+        p,
+        original: original,
+      );
       if (!mounted) return;
       if (!sent) {
         AppToast.info(context, 'Nothing changed.', title: 'No changes');
@@ -138,7 +172,8 @@ class _InsuranceFormScreenState extends State<InsuranceFormScreen> {
       AppToast.success(context, 'Policy ${p.policyNumber} saved');
       Navigator.pop(context, true);
     } on ApiException catch (e) {
-      if (mounted) AppToast.error(context, e.message, title: "Couldn't save policy");
+      if (mounted)
+        AppToast.error(context, e.message, title: "Couldn't save policy");
     } catch (_) {
       if (mounted) AppToast.error(context, 'Something went wrong');
     } finally {
@@ -164,7 +199,9 @@ class _InsuranceFormScreenState extends State<InsuranceFormScreen> {
               controller: holder,
               label: 'Policy Holder Name',
               isRequired: true,
-              validator: (v) => (v ?? '').trim().isEmpty ? 'Policy holder name is required' : null,
+              validator: (v) => (v ?? '').trim().isEmpty
+                  ? 'Policy holder name is required'
+                  : null,
             ),
             AppTextField(
               controller: number,
@@ -175,20 +212,30 @@ class _InsuranceFormScreenState extends State<InsuranceFormScreen> {
               validator: (v) {
                 final s = (v ?? '').trim().toUpperCase();
                 if (s.isEmpty) return 'Policy number is required';
-                return PartyRules.policyNumber.hasMatch(s) ? null : PartyRules.policyNumberMessage;
+                return PartyRules.policyNumber.hasMatch(s)
+                    ? null
+                    : PartyRules.policyNumberMessage;
               },
             ),
             FieldPair(
               AppDropdownField<String>(
                 label: 'Policy Type',
                 value: policyType.isEmpty ? null : policyType,
-                options: PartyRules.withSaved(PartyRules.policyTypes, policyType, 'Other'),
+                options: PartyRules.withSaved(
+                  PartyRules.policyTypes,
+                  policyType,
+                  'Other',
+                ),
                 onChanged: (v) => setState(() => policyType = v ?? ''),
               ),
               AppDropdownField<String>(
                 label: 'Provider',
                 value: provider.isEmpty ? null : provider,
-                options: PartyRules.withSaved(PartyRules.insuranceProviders, provider, 'Other provider'),
+                options: PartyRules.withSaved(
+                  PartyRules.insuranceProviders,
+                  provider,
+                  'Other provider',
+                ),
                 onChanged: (v) => setState(() => provider = v ?? ''),
               ),
             ),
@@ -224,8 +271,16 @@ class _InsuranceFormScreenState extends State<InsuranceFormScreen> {
           icon: Icons.notes_rounded,
           children: [
             AppTextField(controller: contact, label: 'Contact Person'),
-            AppTextField(controller: coverage, label: 'Coverage Details', type: FieldType.multiline),
-            AppTextField(controller: claims, label: 'Claim History', type: FieldType.multiline),
+            AppTextField(
+              controller: coverage,
+              label: 'Coverage Details',
+              type: FieldType.multiline,
+            ),
+            AppTextField(
+              controller: claims,
+              label: 'Claim History',
+              type: FieldType.multiline,
+            ),
           ],
         ),
       ],

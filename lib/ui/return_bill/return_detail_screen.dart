@@ -69,8 +69,11 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
         voiding = false;
         changed = true;
       });
-      AppToast.success(context, 'The stock and refund have been reversed. The bill can be returned again.',
-          title: 'Return cancelled');
+      AppToast.success(
+        context,
+        'The stock and refund have been reversed. The bill can be returned again.',
+        title: 'Return cancelled',
+      );
       load();
     } else if (state is VoidReturnBillFailedState) {
       setState(() => voiding = false);
@@ -82,7 +85,8 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
     final ok = await ConfirmDialog.show(
       context,
       title: 'Void ${note.pcnNumber}?',
-      message: 'This reverses the return and its ${Money.format(note.totalAmount)} refund. This can\'t be undone.',
+      message:
+          'This reverses the return and its ${Money.format(note.totalAmount)} refund. This can\'t be undone.',
       confirmLabel: 'Void return',
       isDestructive: true,
       icon: Icons.block_rounded,
@@ -107,8 +111,12 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
           body: Column(
             children: [
               AppHeaderBar(
-                title: d?.note.pcnNumber.isNotEmpty == true ? d!.note.pcnNumber : 'Return bill',
-                subtitle: d == null ? 'Loading…' : BillDateFormat.dateTime(d.note.created),
+                title: d?.note.pcnNumber.isNotEmpty == true
+                    ? d!.note.pcnNumber
+                    : 'Return bill',
+                subtitle: d == null
+                    ? 'Loading…'
+                    : BillDateFormat.dateTime(d.note.created),
                 onBack: close,
               ),
               Expanded(child: body()),
@@ -145,13 +153,19 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
     }
     final n = d.note;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       children: [
         AnimatedEntry(
           duration: const Duration(milliseconds: 450),
           child: HeroAmountCard(
             title: n.displayCustomer,
-            subtitle: 'Against bill ${n.billInvoice.isEmpty ? '—' : n.billInvoice}',
+            subtitle:
+                'Against bill ${n.billInvoice.isEmpty ? '—' : n.billInvoice}',
             caption: n.isVoided ? 'Refund (cancelled)' : 'Refund amount',
             amount: n.totalAmount,
             icon: Icons.assignment_return_rounded,
@@ -172,8 +186,14 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
                 Icon(Icons.block_rounded, size: 18, color: AppColors.error),
                 SizedBox(width: AppSpacing.xs),
                 Expanded(
-                  child: Text('This return was cancelled – stock and refund were reversed.',
-                      style: TextStyle(fontSize: 12.5, color: AppColors.error, fontWeight: FontWeight.w600)),
+                  child: Text(
+                    'This return was cancelled – stock and refund were reversed.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -188,11 +208,32 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
             icon: Icons.info_outline_rounded,
             child: Column(
               children: [
-                InfoRow(icon: Icons.tag_rounded, label: 'Return no', value: n.pcnNumber.isEmpty ? '—' : n.pcnNumber),
-                InfoRow(icon: Icons.receipt_long_outlined, label: 'Original bill', value: n.billInvoice.isEmpty ? '—' : n.billInvoice),
-                InfoRow(icon: Icons.event_rounded, label: 'Returned on', value: BillDateFormat.dateTime(n.created)),
-                InfoRow(icon: Icons.help_outline_rounded, label: 'Reason', value: n.reason.isEmpty ? '—' : n.reason),
-                if (n.remarks.isNotEmpty) InfoRow(icon: Icons.notes_rounded, label: 'Remarks', value: n.remarks),
+                InfoRow(
+                  icon: Icons.tag_rounded,
+                  label: 'Return no',
+                  value: n.pcnNumber.isEmpty ? '—' : n.pcnNumber,
+                ),
+                InfoRow(
+                  icon: Icons.receipt_long_outlined,
+                  label: 'Original bill',
+                  value: n.billInvoice.isEmpty ? '—' : n.billInvoice,
+                ),
+                InfoRow(
+                  icon: Icons.event_rounded,
+                  label: 'Returned on',
+                  value: BillDateFormat.dateTime(n.created),
+                ),
+                InfoRow(
+                  icon: Icons.help_outline_rounded,
+                  label: 'Reason',
+                  value: n.reason.isEmpty ? '—' : n.reason,
+                ),
+                if (n.remarks.isNotEmpty)
+                  InfoRow(
+                    icon: Icons.notes_rounded,
+                    label: 'Remarks',
+                    value: n.remarks,
+                  ),
               ],
             ),
           ),
@@ -203,15 +244,21 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
           duration: const Duration(milliseconds: 450),
           child: BillSectionCard(
             title: 'Returned items',
-            subtitle: '${d.lines.length} ${d.lines.length == 1 ? 'item' : 'items'}',
+            subtitle:
+                '${d.lines.length} ${d.lines.length == 1 ? 'item' : 'items'}',
             icon: Icons.inventory_2_rounded,
             child: Column(
               children: [
                 for (int i = 0; i < d.lines.length; i++) ...[
                   if (i > 0) const Divider(height: 1, color: AppColors.divider),
                   InkWell(
-                    onTap: () => LineDetailsSheet.showSaleLine(context, d.lines[i]),
-                    child: SaleLineTile(line: d.lines[i], index: i, isReturn: true),
+                    onTap: () =>
+                        LineDetailsSheet.showSaleLine(context, d.lines[i]),
+                    child: SaleLineTile(
+                      line: d.lines[i],
+                      index: i,
+                      isReturn: true,
+                    ),
                   ),
                 ],
               ],
@@ -230,12 +277,18 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
                 if (d.refunds.isEmpty)
                   const SummaryRow(label: 'No refund recorded', value: '—')
                 else
-                  for (final r in d.refunds) SummaryRow(label: r.label, value: Money.format(r.amount)),
+                  for (final r in d.refunds)
+                    SummaryRow(label: r.label, value: Money.format(r.amount)),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
                   child: Divider(height: 1, color: AppColors.divider),
                 ),
-                SummaryRow(label: 'Total refund', value: Money.format(n.totalAmount), emphasis: true, valueColor: AppColors.error),
+                SummaryRow(
+                  label: 'Total refund',
+                  value: Money.format(n.totalAmount),
+                  emphasis: true,
+                  valueColor: AppColors.error,
+                ),
               ],
             ),
           ),

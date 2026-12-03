@@ -17,7 +17,8 @@ part 'authentication_state.dart';
 ///   AppStarted → saved token? → GET /auth/me → (bound store?) GET /warehouse/:id → Authenticated
 ///   LoggedIn   → (bound store?) GET /warehouse/:id → save → Authenticated
 ///   Logout / 401 → clear → Unauthenticated
-class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> {
+class AuthenticationBloc
+    extends Bloc<AuthenticationEvent, AuthenticationState> {
   late AuthDao authDao;
   late WarehouseDao warehouseDao;
   StreamSubscription<void>? _expirySub;
@@ -42,10 +43,16 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     on<SessionExpiredEvent>((event, emit) async {
       if (state is UnauthenticatedState) return;
       await SessionStore.clear();
-      emit(const UnauthenticatedState(message: 'Your session has expired. Please sign in again.'));
+      emit(
+        const UnauthenticatedState(
+          message: 'Your session has expired. Please sign in again.',
+        ),
+      );
     });
 
-    _expirySub = SessionStore.onExpired.listen((_) => add(const SessionExpiredEvent()));
+    _expirySub = SessionStore.onExpired.listen(
+      (_) => add(const SessionExpiredEvent()),
+    );
   }
 
   @override
@@ -55,7 +62,10 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
   }
 
   ///****************************************************
-  Future<void> mapAppStartedEvent(AppStartedEvent event, Emitter<AuthenticationState> emit) async {
+  Future<void> mapAppStartedEvent(
+    AppStartedEvent event,
+    Emitter<AuthenticationState> emit,
+  ) async {
     emit(const AuthCheckingState());
     final saved = await SessionStore.load();
     if (saved == null) {
@@ -66,13 +76,24 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       final response = await authDao.me();
       if (response.statusCode == 401) {
         await SessionStore.clear();
-        emit(const UnauthenticatedState(message: 'Your session has expired. Please sign in again.'));
+        emit(
+          const UnauthenticatedState(
+            message: 'Your session has expired. Please sign in again.',
+          ),
+        );
         return;
       }
       final json = _decode(response.body);
-      final data = json is Map && json['data'] is Map ? Map<String, dynamic>.from(json['data']) : null;
+      final data = json is Map && json['data'] is Map
+          ? Map<String, dynamic>.from(json['data'])
+          : null;
       if (response.statusCode != 200 || data == null) {
-        emit(AuthFailedState(title: 'Unable to load session', message: _message(json) ?? 'Server error (${response.statusCode})'));
+        emit(
+          AuthFailedState(
+            title: 'Unable to load session',
+            message: _message(json) ?? 'Server error (${response.statusCode})',
+          ),
+        );
         return;
       }
       var session = saved.withMe(data);
@@ -80,15 +101,25 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       await SessionStore.update(session);
       emit(AuthenticatedState(session: session));
     } on _WarehouseException catch (e) {
-      emit(AuthFailedState(title: "Couldn't load your store", message: e.message));
+      emit(
+        AuthFailedState(title: "Couldn't load your store", message: e.message),
+      );
     } catch (error) {
       AppLog.d("The error of AppStarted : $error");
-      emit(const AuthFailedState(title: 'Unable to load session', message: 'Check your internet connection and try again.'));
+      emit(
+        const AuthFailedState(
+          title: 'Unable to load session',
+          message: 'Check your internet connection and try again.',
+        ),
+      );
     }
   }
 
   ///****************************************************
-  Future<void> mapLoggedInEvent(LoggedInEvent event, Emitter<AuthenticationState> emit) async {
+  Future<void> mapLoggedInEvent(
+    LoggedInEvent event,
+    Emitter<AuthenticationState> emit,
+  ) async {
     emit(const AuthCheckingState());
     try {
       SessionStore.apply(event.session); // token needed for the store lookup
@@ -96,22 +127,36 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       await SessionStore.save(session, persist: event.persist);
       emit(AuthenticatedState(session: session));
     } on _WarehouseException catch (e) {
-      emit(AuthFailedState(title: "Couldn't load your store", message: e.message));
+      emit(
+        AuthFailedState(title: "Couldn't load your store", message: e.message),
+      );
     } catch (error) {
       AppLog.d("The error of LoggedIn : $error");
-      emit(const AuthFailedState(title: "Couldn't load your store", message: 'Check your internet connection and try again.'));
+      emit(
+        const AuthFailedState(
+          title: "Couldn't load your store",
+          message: 'Check your internet connection and try again.',
+        ),
+      );
     }
   }
 
   /// A store-bound session loads its store (GET /warehouse/:id). Back-office sessions have none –
   /// never auto-pick one (same as the web).
   Future<AuthSessionModel> _withWarehouse(AuthSessionModel s) async {
-    if (s.activeWarehouseId.isEmpty) return s.copyWith(warehouseName: '', warehouseCode: '');
-    final response = await warehouseDao.getWarehouseById(warehouseId: s.activeWarehouseId);
+    if (s.activeWarehouseId.isEmpty)
+      return s.copyWith(warehouseName: '', warehouseCode: '');
+    final response = await warehouseDao.getWarehouseById(
+      warehouseId: s.activeWarehouseId,
+    );
     final json = _decode(response.body);
-    final data = json is Map && json['data'] is Map ? json['data'] as Map : null;
+    final data = json is Map && json['data'] is Map
+        ? json['data'] as Map
+        : null;
     if (response.statusCode != 200 || data == null) {
-      throw _WarehouseException(_message(json) ?? 'Server error (${response.statusCode})');
+      throw _WarehouseException(
+        _message(json) ?? 'Server error (${response.statusCode})',
+      );
     }
     return s.copyWith(
       warehouseName: data['warehouse_name']?.toString() ?? '',

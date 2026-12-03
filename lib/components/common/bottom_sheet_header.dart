@@ -8,7 +8,12 @@ class BottomSheetHeader extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  const BottomSheetHeader({super.key, required this.title, this.actionLabel, this.onAction});
+  const BottomSheetHeader({
+    super.key,
+    required this.title,
+    this.actionLabel,
+    this.onAction,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +22,10 @@ class BottomSheetHeader extends StatelessWidget {
         Container(
           width: 40,
           height: 4,
-          decoration: BoxDecoration(color: AppColors.disabled, borderRadius: BorderRadius.circular(4)),
+          decoration: BoxDecoration(
+            color: AppColors.disabled,
+            borderRadius: BorderRadius.circular(4),
+          ),
         ),
         AppSpacing.gapMd,
         Row(
@@ -25,7 +33,11 @@ class BottomSheetHeader extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
             if (actionLabel != null && onAction != null)
@@ -33,10 +45,15 @@ class BottomSheetHeader extends StatelessWidget {
                 onPressed: onAction,
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.accent,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                  ),
                   minimumSize: const Size(0, 32),
                 ),
-                child: Text(actionLabel!, style: const TextStyle(fontWeight: FontWeight.w600)),
+                child: Text(
+                  actionLabel!,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
           ],
         ),

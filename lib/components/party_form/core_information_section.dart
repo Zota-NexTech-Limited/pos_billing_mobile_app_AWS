@@ -70,7 +70,8 @@ class CoreInformationSection extends StatelessWidget {
             label: 'Date of Birth',
             value: data.dateOfBirth,
             lastDate: DateTime.now(),
-            validator: (v) => Validators.pastDate(v, fieldName: 'Date of birth'),
+            validator: (v) =>
+                Validators.pastDate(v, fieldName: 'Date of birth'),
             onChanged: (v) {
               data.dateOfBirth = v;
               onChanged();

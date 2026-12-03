@@ -24,9 +24,7 @@ class Config {
 
   /// Plain JSON headers – login and public third-party APIs (never carries the token).
   static Map<String, String> headers() {
-    return {
-      HttpHeaders.contentTypeHeader: "application/json",
-    };
+    return {HttpHeaders.contentTypeHeader: "application/json"};
   }
 
   /// JSON headers with the bearer token – every call to our own API.

@@ -12,18 +12,20 @@ final class AuthCheckingState extends AuthenticationState {
 }
 
 final class AuthenticatedState extends AuthenticationState {
-
   final AuthSessionModel session;
 
   const AuthenticatedState({required this.session});
 
   @override
-  List<Object?> get props => [session.token, session.activeWarehouseId, session.warehouseName];
+  List<Object?> get props => [
+    session.token,
+    session.activeWarehouseId,
+    session.warehouseName,
+  ];
 }
 
 /// Show the login screen. [message] = why (logged out, session expired …).
 final class UnauthenticatedState extends AuthenticationState {
-
   final String? message;
 
   const UnauthenticatedState({this.message});
@@ -34,7 +36,6 @@ final class UnauthenticatedState extends AuthenticationState {
 
 /// Session or store couldn't be loaded (network …) – Retry or Back to login, like the web.
 final class AuthFailedState extends AuthenticationState {
-
   final String title;
   final String message;
 

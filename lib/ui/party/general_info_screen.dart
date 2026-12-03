@@ -93,7 +93,10 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
     getWarehouseByIdBloc.add(FetchWarehousesByIdsEvent(warehouseIds: ids));
   }
 
-  void onWarehouseStateChanged(BuildContext context, GetWarehouseByIdState state) {
+  void onWarehouseStateChanged(
+    BuildContext context,
+    GetWarehouseByIdState state,
+  ) {
     if (state is GetWarehouseByIdLoadingState) {
       setState(() => isLoadingWarehouses = true);
     } else if (state is GetWarehouseByIdSuccessState) {
@@ -101,12 +104,17 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
         isLoadingWarehouses = false;
         // replace the id-only placeholders with full warehouses (keeps order)
         final byId = {for (final w in state.warehouseList) w.id: w};
-        data.vendorForWarehouses = data.vendorForWarehouses.map((w) => byId[w.id] ?? w).toList();
+        data.vendorForWarehouses = data.vendorForWarehouses
+            .map((w) => byId[w.id] ?? w)
+            .toList();
       });
     } else if (state is GetWarehouseByIdFailedState) {
       setState(() => isLoadingWarehouses = false);
-      AppToast.warning(context, 'Selected warehouses are kept, but their names could not be loaded.',
-          title: "Couldn't load warehouses");
+      AppToast.warning(
+        context,
+        'Selected warehouses are kept, but their names could not be loaded.',
+        title: "Couldn't load warehouses",
+      );
     }
   }
 
@@ -123,7 +131,9 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
   void onPincodeChanged(String value) {
     if (value.length == 6) {
       getAddressByPinCodeBloc.add(FetchAddressByPinCodeEvent(pinCode: value));
-    } else if (isPincodeVerified || pincodeError != null || data.stateController.text.isNotEmpty) {
+    } else if (isPincodeVerified ||
+        pincodeError != null ||
+        data.stateController.text.isNotEmpty) {
       setState(() {
         data.clearPincodeAddress();
         isPincodeVerified = false;
@@ -132,20 +142,30 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
     }
   }
 
-  void onPincodeStateChanged(BuildContext context, GetAddressByPinCodeState state) {
+  void onPincodeStateChanged(
+    BuildContext context,
+    GetAddressByPinCodeState state,
+  ) {
     if (state is FetchAddressByPinCodeLoadingState) {
       setState(() {
         isPincodeLoading = true;
         pincodeError = null;
       });
     } else if (state is FetchAddressByPinCodeSuccessState) {
-      if (state.pinCode != data.pincodeController.text) return; // user changed pincode meanwhile
+      if (state.pinCode != data.pincodeController.text)
+        return; // user changed pincode meanwhile
       setState(() {
         isPincodeLoading = false;
         isPincodeVerified = true;
-        data.stateController.text = state.stateList.isNotEmpty ? state.stateList.first : '';
-        data.cityController.text = state.cityList.isNotEmpty ? state.cityList.first : '';
-        data.regionController.text = state.regionList.isNotEmpty ? state.regionList.first : '';
+        data.stateController.text = state.stateList.isNotEmpty
+            ? state.stateList.first
+            : '';
+        data.cityController.text = state.cityList.isNotEmpty
+            ? state.cityList.first
+            : '';
+        data.regionController.text = state.regionList.isNotEmpty
+            ? state.regionList.first
+            : '';
         data.areaSuggestions = state.areaList;
         if (data.areaController.text.isEmpty && state.areaList.isNotEmpty) {
           data.areaController.text = state.areaList.first;
@@ -176,14 +196,18 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
       return;
     }
 
-    final userId = Config.userId.isNotEmpty ? Config.userId : JwtHelper.userId(Config.accessToken);
+    final userId = Config.userId.isNotEmpty
+        ? Config.userId
+        : JwtHelper.userId(Config.accessToken);
 
     if (isEdit) {
       // PATCH /parties/{id}
-      partyBloc.add(UpdatePartyEvent(
-        partyId: party!.id ?? '',
-        body: data.toUpdateJson(base: party!, userId: userId),
-      ));
+      partyBloc.add(
+        UpdatePartyEvent(
+          partyId: party!.id ?? '',
+          body: data.toUpdateJson(base: party!, userId: userId),
+        ),
+      );
       return;
     }
 
@@ -201,14 +225,16 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
       final createdParty = state.party ?? data.toPartyModel();
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => PartyDetailsScreen(party: createdParty, isNewlyCreated: true)),
+        MaterialPageRoute(
+          builder: (context) =>
+              PartyDetailsScreen(party: createdParty, isNewlyCreated: true),
+        ),
         result: true,
       );
     } else if (state is CreatePartyFailedState) {
       setState(() => isSaving = false);
       AppToast.error(context, state.message, title: 'Could not create party');
     }
-
     /// Edit: load full party
     else if (state is GetPartyByCodeLoadingState) {
       setState(() => isLoadingParty = true);
@@ -222,10 +248,13 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
       loadVendorWarehouses();
     } else if (state is GetPartyByCodeFailedState) {
       setState(() => isLoadingParty = false);
-      AppToast.warning(context, 'Showing the details from the list. ${state.message}', title: "Couldn't load latest details");
+      AppToast.warning(
+        context,
+        'Showing the details from the list. ${state.message}',
+        title: "Couldn't load latest details",
+      );
       loadVendorWarehouses();
     }
-
     /// Edit: save
     else if (state is UpdatePartyLoadingState) {
       setState(() => isSaving = true);
@@ -275,8 +304,12 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
       child: MultiBlocListener(
         listeners: [
           BlocListener<PartyBloc, PartyState>(listener: onPartyStateChanged),
-          BlocListener<GetAddressByPinCodeBloc, GetAddressByPinCodeState>(listener: onPincodeStateChanged),
-          BlocListener<GetWarehouseByIdBloc, GetWarehouseByIdState>(listener: onWarehouseStateChanged),
+          BlocListener<GetAddressByPinCodeBloc, GetAddressByPinCodeState>(
+            listener: onPincodeStateChanged,
+          ),
+          BlocListener<GetWarehouseByIdBloc, GetWarehouseByIdState>(
+            listener: onWarehouseStateChanged,
+          ),
         ],
         child: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
@@ -287,7 +320,10 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
                 AppHeaderBar(
                   title: isEdit ? 'Edit General Info' : 'New Party',
                   subtitle: isEdit
-                      ? [party!.displayName, party!.partyCode].where((e) => (e ?? '').isNotEmpty).join(' · ')
+                      ? [
+                          party!.displayName,
+                          party!.partyCode,
+                        ].where((e) => (e ?? '').isNotEmpty).join(' · ')
                       : 'Only the basics – add more details later',
                   onBack: onBackPressed,
                 ),
@@ -295,7 +331,11 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
                 AnimatedSize(
                   duration: const Duration(milliseconds: 200),
                   child: isLoadingParty
-                      ? const LinearProgressIndicator(minHeight: 3, color: AppColors.primary, backgroundColor: AppColors.navyLight)
+                      ? const LinearProgressIndicator(
+                          minHeight: 3,
+                          color: AppColors.primary,
+                          backgroundColor: AppColors.navyLight,
+                        )
                       : const SizedBox(width: double.infinity),
                 ),
                 Expanded(
@@ -314,7 +354,8 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
                             CoreInformationSection(
                               data: data,
                               isLoadingWarehouses: isLoadingWarehouses,
-                              onPartyTypeChanged: (type) => setState(() => data.partyType = type),
+                              onPartyTypeChanged: (type) =>
+                                  setState(() => data.partyType = type),
                               onChanged: () => setState(() {}),
                             ),
                             AppSpacing.gapSm,
@@ -340,7 +381,9 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
             ),
             bottomNavigationBar: FormSubmitBar(
               label: isEdit ? 'Save Changes' : 'Create Party',
-              icon: isEdit ? Icons.check_rounded : Icons.person_add_alt_1_rounded,
+              icon: isEdit
+                  ? Icons.check_rounded
+                  : Icons.person_add_alt_1_rounded,
               isLoading: isSaving,
               onPressed: isLoadingParty ? () {} : onSave,
             ),

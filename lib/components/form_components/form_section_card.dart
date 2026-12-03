@@ -48,11 +48,23 @@ class FormSectionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                     if (subtitle != null) ...[
                       AppSpacing.gapXxs,
-                      Text(subtitle!, style: const TextStyle(fontSize: 12.5, color: AppColors.iconDefault)),
+                      Text(
+                        subtitle!,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.iconDefault,
+                        ),
+                      ),
                     ],
                   ],
                 ),

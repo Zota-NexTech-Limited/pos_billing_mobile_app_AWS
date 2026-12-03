@@ -70,7 +70,9 @@ class QtyStepper extends StatelessWidget {
                 style: TextStyle(
                   fontSize: compact ? 14 : 15.5,
                   fontWeight: FontWeight.w800,
-                  color: enabled ? AppColors.textPrimary : AppColors.iconDisabled,
+                  color: enabled
+                      ? AppColors.textPrimary
+                      : AppColors.iconDisabled,
                 ),
               ),
             ),
@@ -93,7 +95,12 @@ class _StepButton extends StatelessWidget {
   final bool filled;
   final VoidCallback? onTap;
 
-  const _StepButton({required this.icon, required this.size, this.filled = false, this.onTap});
+  const _StepButton({
+    required this.icon,
+    required this.size,
+    this.filled = false,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -101,13 +108,13 @@ class _StepButton extends StatelessWidget {
     final bg = !enabled
         ? Colors.transparent
         : filled
-            ? AppColors.primary
-            : AppColors.cardBackground;
+        ? AppColors.primary
+        : AppColors.cardBackground;
     final fg = !enabled
         ? AppColors.iconDisabled
         : filled
-            ? AppColors.iconOnPrimary
-            : AppColors.primary;
+        ? AppColors.iconOnPrimary
+        : AppColors.primary;
     return Material(
       color: bg,
       borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -119,7 +126,11 @@ class _StepButton extends StatelessWidget {
                 onTap!();
               },
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        child: SizedBox(width: size, height: size, child: Icon(icon, size: size * 0.55, color: fg)),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Icon(icon, size: size * 0.55, color: fg),
+        ),
       ),
     );
   }
@@ -136,7 +147,9 @@ class _QtyDialog extends StatefulWidget {
 }
 
 class _QtyDialogState extends State<_QtyDialog> {
-  late final TextEditingController controller = TextEditingController(text: Money.qty(widget.initial));
+  late final TextEditingController controller = TextEditingController(
+    text: Money.qty(widget.initial),
+  );
 
   @override
   void dispose() {
@@ -153,29 +166,49 @@ class _QtyDialogState extends State<_QtyDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: AppColors.cardBackground,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
-      title: const Text('Quantity', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+      ),
+      title: const Text(
+        'Quantity',
+        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+      ),
       content: TextField(
         controller: controller,
         autofocus: true,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}'))],
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}')),
+        ],
         cursorColor: AppColors.inputCursor,
         onSubmitted: (_) => _submit(),
         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
         decoration: InputDecoration(
-          helperText: widget.max == null ? null : 'Max ${Money.qty(widget.max!)}',
-          focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.primary, width: 2)),
+          helperText: widget.max == null
+              ? null
+              : 'Max ${Money.qty(widget.max!)}',
+          focusedBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: AppColors.primary, width: 2),
+          ),
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel', style: TextStyle(color: AppColors.iconDefault)),
+          child: const Text(
+            'Cancel',
+            style: TextStyle(color: AppColors.iconDefault),
+          ),
         ),
         TextButton(
           onPressed: _submit,
-          child: const Text('Done', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+          child: const Text(
+            'Done',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
       ],
     );

@@ -18,10 +18,22 @@ class ProductDetailsSheet extends StatefulWidget {
   /// Items on the bill – shown as chips to switch between them.
   final List<AltTarget> itemsOnBill;
 
-  const ProductDetailsSheet({super.key, required this.itemId, this.itemsOnBill = const []});
+  const ProductDetailsSheet({
+    super.key,
+    required this.itemId,
+    this.itemsOnBill = const [],
+  });
 
-  static Future<void> show(BuildContext context, {required String itemId, List<AltTarget> itemsOnBill = const []}) {
-    return BillingSheet.show<void>(context, builder: (_) => ProductDetailsSheet(itemId: itemId, itemsOnBill: itemsOnBill));
+  static Future<void> show(
+    BuildContext context, {
+    required String itemId,
+    List<AltTarget> itemsOnBill = const [],
+  }) {
+    return BillingSheet.show<void>(
+      context,
+      builder: (_) =>
+          ProductDetailsSheet(itemId: itemId, itemsOnBill: itemsOnBill),
+    );
   }
 
   @override
@@ -48,7 +60,10 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
   List<CompositionModel> molecules = [];
   List<_StockRow> stock = [];
 
-  static final RegExp _uuid = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', caseSensitive: false);
+  static final RegExp _uuid = RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+    caseSensitive: false,
+  );
 
   @override
   void initState() {
@@ -65,7 +80,8 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
     try {
       final raw = await repo.itemRaw(id);
       if (raw == null) throw const ApiException("Couldn't load this product");
-      final mfgId = (raw['manufacturer_id'] ?? raw['manufacturer'])?.toString() ?? '';
+      final mfgId =
+          (raw['manufacturer_id'] ?? raw['manufacturer'])?.toString() ?? '';
       final results = await Future.wait([
         repo.manufacturerName(mfgId),
         repo.compositions(id),
@@ -77,7 +93,9 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
       final uoms = results[2] as Map<String, String>;
       final locations = results[3] as Map<String, String>;
       final batches = results[4] as List<BatchOptionModel>;
-      final quants = (results[5] as List<StockQuantModel>).where((q) => q.available > 0).toList();
+      final quants = (results[5] as List<StockQuantModel>)
+          .where((q) => q.available > 0)
+          .toList();
 
       final rows = <_StockRow>[];
       for (final q in quants) {
@@ -92,7 +110,9 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
           number = info?.batchNumber ?? '';
           expiry = info?.expiryDate;
         }
-        rows.add(_StockRow(number, expiry, locations[q.locationId] ?? '', q.available));
+        rows.add(
+          _StockRow(number, expiry, locations[q.locationId] ?? '', q.available),
+        );
       }
       rows.sort((a, b) {
         if (a.expiry == null) return 1;
@@ -103,9 +123,13 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
       if (!mounted || id != itemId) return;
       setState(() {
         item = raw;
-        manufacturer = (results[0] as String).isNotEmpty ? results[0] as String : (raw['mfg_by']?.toString() ?? '');
+        manufacturer = (results[0] as String).isNotEmpty
+            ? results[0] as String
+            : (raw['mfg_by']?.toString() ?? '');
         molecules = results[1] as List<CompositionModel>;
-        baseUom = uoms[raw['base_uom_id']?.toString() ?? ''] ?? (raw['uom_name']?.toString() ?? '');
+        baseUom =
+            uoms[raw['base_uom_id']?.toString() ?? ''] ??
+            (raw['uom_name']?.toString() ?? '');
         stock = rows;
       });
     } on ApiException catch (e) {
@@ -165,8 +189,14 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
                   },
                   selectedColor: AppColors.accentLight,
                   backgroundColor: AppColors.cardBackground,
-                  side: BorderSide(color: sel ? AppColors.primary : AppColors.border),
-                  labelStyle: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sel ? AppColors.primary : AppColors.textPrimary),
+                  side: BorderSide(
+                    color: sel ? AppColors.primary : AppColors.border,
+                  ),
+                  labelStyle: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: sel ? AppColors.primary : AppColors.textPrimary,
+                  ),
                 );
               },
             ),
@@ -175,14 +205,29 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
 
     Widget content;
     if (loading) {
-      content = const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
+      content = const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+          strokeWidth: 2.4,
+        ),
+      );
     } else if (error != null) {
       content = Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SheetHint(icon: Icons.cloud_off_rounded, title: "Couldn't load product", message: error!),
-            AppPrimaryButton(label: 'Try again', icon: Icons.refresh_rounded, expand: false, height: 44, onPressed: load),
+            SheetHint(
+              icon: Icons.cloud_off_rounded,
+              title: "Couldn't load product",
+              message: error!,
+            ),
+            AppPrimaryButton(
+              label: 'Try again',
+              icon: Icons.refresh_rounded,
+              expand: false,
+              height: 44,
+              onPressed: load,
+            ),
           ],
         ),
       );
@@ -204,28 +249,58 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
     final active = item['is_active'] != false;
     final discontinued = item['is_discontinued'] == true;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xxs, AppSpacing.md, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xxs,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       children: [
-        Text(v('item_name'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+        Text(
+          v('item_name'),
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textPrimary,
+          ),
+        ),
         if (v('item_generic_name').isNotEmpty) ...[
           const SizedBox(height: 2),
-          Text(v('item_generic_name'), style: const TextStyle(fontSize: 13, color: AppColors.iconDefault)),
+          Text(
+            v('item_generic_name'),
+            style: const TextStyle(fontSize: 13, color: AppColors.iconDefault),
+          ),
         ],
         AppSpacing.gapSm,
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
           children: [
-            if (v('item_code').isNotEmpty) InfoChip(label: v('item_code'), icon: Icons.qr_code_rounded, style: InfoChipStyle.primary),
+            if (v('item_code').isNotEmpty)
+              InfoChip(
+                label: v('item_code'),
+                icon: Icons.qr_code_rounded,
+                style: InfoChipStyle.primary,
+              ),
             InfoChip(
-              label: discontinued ? 'Discontinued' : (active ? 'Active' : 'Inactive'),
-              icon: discontinued || !active ? Icons.block_rounded : Icons.check_circle_outline_rounded,
-              style: discontinued || !active ? InfoChipStyle.secondary : InfoChipStyle.primary,
+              label: discontinued
+                  ? 'Discontinued'
+                  : (active ? 'Active' : 'Inactive'),
+              icon: discontinued || !active
+                  ? Icons.block_rounded
+                  : Icons.check_circle_outline_rounded,
+              style: discontinued || !active
+                  ? InfoChipStyle.secondary
+                  : InfoChipStyle.primary,
             ),
             InfoChip(
-              label: totalStock > 0 ? '${Money.qty(totalStock)} in stock' : 'Out of stock',
+              label: totalStock > 0
+                  ? '${Money.qty(totalStock)} in stock'
+                  : 'Out of stock',
               icon: Icons.inventory_rounded,
-              style: totalStock > 0 ? InfoChipStyle.tertiary : InfoChipStyle.secondary,
+              style: totalStock > 0
+                  ? InfoChipStyle.tertiary
+                  : InfoChipStyle.secondary,
             ),
           ],
         ),
@@ -241,7 +316,14 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
           ],
           child: v('item_description').isEmpty
               ? null
-              : Text(v('item_description'), style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.4)),
+              : Text(
+                  v('item_description'),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textPrimary,
+                    height: 1.4,
+                  ),
+                ),
         ),
         if (molecules.isNotEmpty) ...[
           AppSpacing.gapSm,
@@ -251,7 +333,15 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
             child: Wrap(
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xs,
-              children: molecules.map((m) => InfoChip(label: m.display, icon: Icons.bubble_chart_outlined, style: InfoChipStyle.primary)).toList(),
+              children: molecules
+                  .map(
+                    (m) => InfoChip(
+                      label: m.display,
+                      icon: Icons.bubble_chart_outlined,
+                      style: InfoChipStyle.primary,
+                    ),
+                  )
+                  .toList(),
             ),
           ),
         ],
@@ -261,7 +351,10 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
           icon: Icons.category_outlined,
           items: [
             InfoItem('Manufacturer', manufacturer),
-            InfoItem('Schedule', v('schedule').isNotEmpty ? v('schedule') : v('sch')),
+            InfoItem(
+              'Schedule',
+              v('schedule').isNotEmpty ? v('schedule') : v('sch'),
+            ),
             InfoItem('Item type', v('item_type')),
             InfoItem('Category', v('item_category')),
             InfoItem('Group', v('item_group')),
@@ -278,8 +371,13 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
             InfoItem('HSN', v('hsn_code')),
             InfoItem('Intra-state tax', v('intra_tax_category')),
             InfoItem('Inter-state tax', v('inter_tax_category')),
-            InfoItem('Discount range',
-                [pct('min_discount_pct'), pct('max_discount_pct')].where((x) => x.isNotEmpty).join(' – ')),
+            InfoItem(
+              'Discount range',
+              [
+                pct('min_discount_pct'),
+                pct('max_discount_pct'),
+              ].where((x) => x.isNotEmpty).join(' – '),
+            ),
           ],
         ),
         AppSpacing.gapSm,
@@ -288,11 +386,21 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
           icon: Icons.inventory_2_outlined,
           items: [
             InfoItem('Packing type', v('packing_type')),
-            InfoItem('Pack size', v('pack_size').isNotEmpty ? v('pack_size') : v('primary_pack_size')),
+            InfoItem(
+              'Pack size',
+              v('pack_size').isNotEmpty
+                  ? v('pack_size')
+                  : v('primary_pack_size'),
+            ),
             InfoItem('Secondary pack', v('secondary_pack_size')),
             InfoItem('Tertiary pack', v('tertiary_pack_size')),
             InfoItem('Storage', v('ware_storage_condition')),
-            InfoItem('Expiry alert', v('ware_expiry_alert_days').isEmpty ? '' : '${v('ware_expiry_alert_days')} days'),
+            InfoItem(
+              'Expiry alert',
+              v('ware_expiry_alert_days').isEmpty
+                  ? ''
+                  : '${v('ware_expiry_alert_days')} days',
+            ),
           ],
         ),
         AppSpacing.gapSm,
@@ -300,29 +408,53 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
           title: 'Stock in this store',
           icon: Icons.warehouse_outlined,
           child: stock.isEmpty
-              ? const Text('No stock available', style: TextStyle(fontSize: 13, color: AppColors.iconDefault))
+              ? const Text(
+                  'No stock available',
+                  style: TextStyle(fontSize: 13, color: AppColors.iconDefault),
+                )
               : Column(
                   children: [
                     for (int i = 0; i < stock.length; i++) ...[
-                      if (i > 0) const Divider(height: 14, color: AppColors.divider),
+                      if (i > 0)
+                        const Divider(height: 14, color: AppColors.divider),
                       Row(
                         children: [
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(stock[i].batch.isEmpty ? 'Batch' : stock[i].batch,
-                                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                                 Text(
-                                  ['Exp ${BillDateFormat.expiry(stock[i].expiry)}', if (stock[i].location.isNotEmpty) stock[i].location]
-                                      .join('  ·  '),
-                                  style: const TextStyle(fontSize: 11.5, color: AppColors.iconDefault),
+                                  stock[i].batch.isEmpty
+                                      ? 'Batch'
+                                      : stock[i].batch,
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  [
+                                    'Exp ${BillDateFormat.expiry(stock[i].expiry)}',
+                                    if (stock[i].location.isNotEmpty)
+                                      stock[i].location,
+                                  ].join('  ·  '),
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    color: AppColors.iconDefault,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                          Text(Money.qty(stock[i].available),
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.success)),
+                          Text(
+                            Money.qty(stock[i].available),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.success,
+                            ),
+                          ),
                         ],
                       ),
                     ],

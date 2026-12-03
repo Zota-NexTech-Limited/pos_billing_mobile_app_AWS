@@ -20,16 +20,36 @@ class AppToast {
   static GlobalKey<_ToastViewState>? _currentKey;
 
   static void success(BuildContext context, String message, {String? title}) =>
-      show(context, message: message, title: title ?? 'Success', type: ToastType.success);
+      show(
+        context,
+        message: message,
+        title: title ?? 'Success',
+        type: ToastType.success,
+      );
 
   static void error(BuildContext context, String message, {String? title}) =>
-      show(context, message: message, title: title ?? 'Something went wrong', type: ToastType.error);
+      show(
+        context,
+        message: message,
+        title: title ?? 'Something went wrong',
+        type: ToastType.error,
+      );
 
   static void warning(BuildContext context, String message, {String? title}) =>
-      show(context, message: message, title: title ?? 'Warning', type: ToastType.warning);
+      show(
+        context,
+        message: message,
+        title: title ?? 'Warning',
+        type: ToastType.warning,
+      );
 
   static void info(BuildContext context, String message, {String? title}) =>
-      show(context, message: message, title: title ?? 'Info', type: ToastType.info);
+      show(
+        context,
+        message: message,
+        title: title ?? 'Info',
+        type: ToastType.info,
+      );
 
   static void show(
     BuildContext context, {
@@ -86,11 +106,27 @@ class _ToastStyle {
   const _ToastStyle(this.color, this.tint, this.icon);
 
   static _ToastStyle of(ToastType type) => switch (type) {
-        ToastType.success => const _ToastStyle(AppColors.success, Color(0xFFE8F6EF), Icons.check_circle_rounded),
-        ToastType.error => const _ToastStyle(AppColors.error, Color(0xFFFDECEC), Icons.error_rounded),
-        ToastType.warning => const _ToastStyle(AppColors.warning, AppColors.goldLight, Icons.warning_amber_rounded),
-        ToastType.info => const _ToastStyle(AppColors.primary, AppColors.accentLight, Icons.info_rounded),
-      };
+    ToastType.success => const _ToastStyle(
+      AppColors.success,
+      Color(0xFFE8F6EF),
+      Icons.check_circle_rounded,
+    ),
+    ToastType.error => const _ToastStyle(
+      AppColors.error,
+      Color(0xFFFDECEC),
+      Icons.error_rounded,
+    ),
+    ToastType.warning => const _ToastStyle(
+      AppColors.warning,
+      AppColors.goldLight,
+      Icons.warning_amber_rounded,
+    ),
+    ToastType.info => const _ToastStyle(
+      AppColors.primary,
+      AppColors.accentLight,
+      Icons.info_rounded,
+    ),
+  };
 }
 
 ///****************************************************
@@ -122,11 +158,23 @@ class _ToastViewState extends State<_ToastView> with TickerProviderStateMixin {
     duration: const Duration(milliseconds: 420),
     reverseDuration: const Duration(milliseconds: 260),
   );
-  late final AnimationController _timerBar = AnimationController(vsync: this, duration: widget.duration);
+  late final AnimationController _timerBar = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  );
 
-  late final Animation<Offset> _slide = Tween(begin: const Offset(0, -1.2), end: Offset.zero)
-      .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack, reverseCurve: Curves.easeIn));
-  late final Animation<double> _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+  late final Animation<Offset> _slide =
+      Tween(begin: const Offset(0, -1.2), end: Offset.zero).animate(
+        CurvedAnimation(
+          parent: _controller,
+          curve: Curves.easeOutBack,
+          reverseCurve: Curves.easeIn,
+        ),
+      );
+  late final Animation<double> _fade = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOut,
+  );
 
   Timer? _timer;
   bool _closing = false;
@@ -200,7 +248,12 @@ class _ToastViewState extends State<_ToastView> with TickerProviderStateMixin {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.xxs, AppSpacing.sm),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.sm,
+                          AppSpacing.sm,
+                          AppSpacing.xxs,
+                          AppSpacing.sm,
+                        ),
                         child: Row(
                           children: [
                             // icon in tinted circle with soft ring
@@ -210,9 +263,16 @@ class _ToastViewState extends State<_ToastView> with TickerProviderStateMixin {
                               decoration: BoxDecoration(
                                 color: style.tint,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: style.color.withValues(alpha: 0.25), width: 3),
+                                border: Border.all(
+                                  color: style.color.withValues(alpha: 0.25),
+                                  width: 3,
+                                ),
                               ),
-                              child: Icon(style.icon, color: style.color, size: 22),
+                              child: Icon(
+                                style.icon,
+                                color: style.color,
+                                size: 22,
+                              ),
                             ),
                             AppSpacing.gapSm,
                             Expanded(
@@ -223,14 +283,23 @@ class _ToastViewState extends State<_ToastView> with TickerProviderStateMixin {
                                   if (widget.title != null)
                                     Text(
                                       widget.title!,
-                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: style.color),
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: style.color,
+                                      ),
                                     ),
-                                  if (widget.title != null) const SizedBox(height: 2),
+                                  if (widget.title != null)
+                                    const SizedBox(height: 2),
                                   Text(
                                     widget.message,
                                     maxLines: 3,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.35),
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: AppColors.textPrimary,
+                                      height: 1.35,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -238,7 +307,11 @@ class _ToastViewState extends State<_ToastView> with TickerProviderStateMixin {
                             IconButton(
                               onPressed: dismiss,
                               visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.iconDefault),
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                size: 18,
+                                color: AppColors.iconDefault,
+                              ),
                             ),
                           ],
                         ),

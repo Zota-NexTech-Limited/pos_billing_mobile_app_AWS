@@ -28,7 +28,9 @@ class SlidingTabView extends StatelessWidget {
         children: List.generate(children.length, (i) {
           final isCurrent = i == currentIndex;
           final isMoving = isCurrent || i == previousIndex;
-          final offset = isCurrent ? Offset.zero : Offset(i < currentIndex ? -1 : 1, 0);
+          final offset = isCurrent
+              ? Offset.zero
+              : Offset(i < currentIndex ? -1 : 1, 0);
 
           return IgnorePointer(
             ignoring: !isCurrent,

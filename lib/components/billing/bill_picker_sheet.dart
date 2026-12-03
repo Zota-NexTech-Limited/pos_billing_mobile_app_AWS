@@ -14,7 +14,10 @@ class BillPickerSheet extends StatefulWidget {
   const BillPickerSheet({super.key});
 
   static Future<PosSaleModel?> show(BuildContext context) {
-    return BillingSheet.show<PosSaleModel>(context, builder: (_) => const BillPickerSheet());
+    return BillingSheet.show<PosSaleModel>(
+      context,
+      builder: (_) => const BillPickerSheet(),
+    );
   }
 
   @override
@@ -48,7 +51,10 @@ class _BillPickerSheetState extends State<BillPickerSheet> {
     });
     try {
       final page = await repo.fetchSales(limit: 100, offset: 0);
-      if (mounted) setState(() => bills = page.items.where((b) => b.canBeReturned).toList());
+      if (mounted)
+        setState(
+          () => bills = page.items.where((b) => b.canBeReturned).toList(),
+        );
     } on ApiException catch (e) {
       if (mounted) setState(() => error = e.message);
     } catch (_) {
@@ -64,13 +70,28 @@ class _BillPickerSheetState extends State<BillPickerSheet> {
     if (q.isEmpty || searchingServer) return;
     setState(() => searchingServer = true);
     try {
-      final byInvoice = await repo.fetchSales(limit: 20, offset: 0, filters: {'invoice_number': q});
+      final byInvoice = await repo.fetchSales(
+        limit: 20,
+        offset: 0,
+        filters: {'invoice_number': q},
+      );
       final byPhone = RegExp(r'^\d{6,}$').hasMatch(q)
-          ? await repo.fetchSales(limit: 20, offset: 0, filters: {'customer_phone': q})
+          ? await repo.fetchSales(
+              limit: 20,
+              offset: 0,
+              filters: {'customer_phone': q},
+            )
           : null;
-      final found = [...byInvoice.items, ...?byPhone?.items].where((b) => b.canBeReturned);
+      final found = [
+        ...byInvoice.items,
+        ...?byPhone?.items,
+      ].where((b) => b.canBeReturned);
       final known = bills.map((b) => b.id).toSet();
-      if (mounted) setState(() => bills = [...bills, ...found.where((b) => !known.contains(b.id))]);
+      if (mounted)
+        setState(
+          () =>
+              bills = [...bills, ...found.where((b) => !known.contains(b.id))],
+        );
     } catch (_) {
       // keep what we have
     } finally {
@@ -82,10 +103,12 @@ class _BillPickerSheetState extends State<BillPickerSheet> {
     final q = searchController.text.trim().toLowerCase();
     if (q.isEmpty) return bills;
     return bills
-        .where((b) =>
-            b.invoiceNumber.toLowerCase().contains(q) ||
-            b.displayCustomer.toLowerCase().contains(q) ||
-            b.customerPhone.contains(q))
+        .where(
+          (b) =>
+              b.invoiceNumber.toLowerCase().contains(q) ||
+              b.displayCustomer.toLowerCase().contains(q) ||
+              b.customerPhone.contains(q),
+        )
         .toList();
   }
 
@@ -112,14 +135,30 @@ class _BillPickerSheetState extends State<BillPickerSheet> {
   }
 
   Widget body() {
-    if (loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
+    if (loading)
+      return const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+          strokeWidth: 2.4,
+        ),
+      );
     if (error != null) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SheetHint(icon: Icons.cloud_off_rounded, title: "Couldn't load bills", message: error!),
-            AppPrimaryButton(label: 'Try again', icon: Icons.refresh_rounded, expand: false, height: 44, onPressed: load),
+            SheetHint(
+              icon: Icons.cloud_off_rounded,
+              title: "Couldn't load bills",
+              message: error!,
+            ),
+            AppPrimaryButton(
+              label: 'Try again',
+              icon: Icons.refresh_rounded,
+              expand: false,
+              height: 44,
+              onPressed: load,
+            ),
           ],
         ),
       );
@@ -152,7 +191,12 @@ class _BillPickerSheetState extends State<BillPickerSheet> {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: list.length,
       separatorBuilder: (_, _) => AppSpacing.gapXs,
@@ -175,30 +219,56 @@ class _BillPickerSheetState extends State<BillPickerSheet> {
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(10)),
-                    child: const Icon(Icons.receipt_long_rounded, size: 20, color: AppColors.primary),
+                    decoration: BoxDecoration(
+                      color: AppColors.navyLight,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.receipt_long_rounded,
+                      size: 20,
+                      color: AppColors.primary,
+                    ),
                   ),
                   AppSpacing.gapSm,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(b.invoiceNumber,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                        Text(
+                          b.invoiceNumber,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           '${b.displayCustomer}  ·  ${BillDateFormat.dateTime(b.created)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppColors.iconDefault, fontWeight: FontWeight.w500),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.iconDefault,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   AppSpacing.gapXs,
-                  Text(Money.format(b.totalAmount),
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.iconDefault),
+                  Text(
+                    Money.format(b.totalAmount),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.iconDefault,
+                  ),
                 ],
               ),
             ),

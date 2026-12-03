@@ -30,20 +30,34 @@ class FamilySectionScreen extends StatelessWidget {
       section: PartySection.familyInfo,
       party: party,
       addLabel: 'Add family member',
-      emptyMessage: 'Add family members who buy on this account or are linked to it.',
+      emptyMessage:
+          'Add family members who buy on this account or are linked to it.',
       load: () => repo.familyMembers(id),
       card: (m) => RecordCardData(
         title: m.fullName.isEmpty ? 'Family member' : m.fullName,
-        subtitle: m.relationship.isEmpty ? null : PartyRules.labelOf(PartyRules.relationships, m.relationship),
+        subtitle: m.relationship.isEmpty
+            ? null
+            : PartyRules.labelOf(PartyRules.relationships, m.relationship),
         lines: [
           [m.phone, m.email].where((e) => e.isNotEmpty).join('  ·  '),
           m.address,
         ],
         isDefault: m.isDefault,
-        chips: [if (m.dobDate != null) InfoChip(label: 'DOB ${DateHelper.format(m.dobDate)}', icon: Icons.cake_outlined)],
+        chips: [
+          if (m.dobDate != null)
+            InfoChip(
+              label: 'DOB ${DateHelper.format(m.dobDate)}',
+              icon: Icons.cake_outlined,
+            ),
+        ],
       ),
       isDefault: (m) => m.isDefault,
-      openForm: (ctx, m, all) => Navigator.push<bool>(ctx, SlidePageRoute(page: FamilyFormScreen(party: party, member: m, all: all))),
+      openForm: (ctx, m, all) => Navigator.push<bool>(
+        ctx,
+        SlidePageRoute(
+          page: FamilyFormScreen(party: party, member: m, all: all),
+        ),
+      ),
       delete: (m) => repo.deleteFamilyMember(id, m.id),
       setDefault: (m, all) => repo.setDefaultFamilyMember(id, m, all),
     );
@@ -55,7 +69,12 @@ class FamilyFormScreen extends StatefulWidget {
   final FamilyMemberModel? member;
   final List<FamilyMemberModel> all;
 
-  const FamilyFormScreen({super.key, required this.party, required this.member, required this.all});
+  const FamilyFormScreen({
+    super.key,
+    required this.party,
+    required this.member,
+    required this.all,
+  });
 
   @override
   State<FamilyFormScreen> createState() => _FamilyFormScreenState();
@@ -93,7 +112,11 @@ class _FamilyFormScreenState extends State<FamilyFormScreen> {
   Future<void> save() async {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!(formKey.currentState?.validate() ?? false)) {
-      AppToast.error(context, 'Please fix the highlighted fields', title: 'Check details');
+      AppToast.error(
+        context,
+        'Please fix the highlighted fields',
+        title: 'Check details',
+      );
       return;
     }
     m
@@ -106,7 +129,12 @@ class _FamilyFormScreenState extends State<FamilyFormScreen> {
       ..isDefault = isDefault;
     setState(() => saving = true);
     try {
-      final sent = await PartySectionRepository.instance.saveFamilyMember(widget.party.id ?? '', m, widget.all, original: original);
+      final sent = await PartySectionRepository.instance.saveFamilyMember(
+        widget.party.id ?? '',
+        m,
+        widget.all,
+        original: original,
+      );
       if (!mounted) return;
       if (!sent) {
         AppToast.info(context, 'Nothing changed.', title: 'No changes');
@@ -116,7 +144,12 @@ class _FamilyFormScreenState extends State<FamilyFormScreen> {
       AppToast.success(context, '${m.fullName} saved');
       Navigator.pop(context, true);
     } on ApiException catch (e) {
-      if (mounted) AppToast.error(context, e.message, title: "Couldn't save family member");
+      if (mounted)
+        AppToast.error(
+          context,
+          e.message,
+          title: "Couldn't save family member",
+        );
     } catch (_) {
       if (mounted) AppToast.error(context, 'Something went wrong');
     } finally {
@@ -157,13 +190,33 @@ class _FamilyFormScreenState extends State<FamilyFormScreen> {
                 value: dob,
                 lastDate: DateTime.now(),
                 onChanged: (d) => setState(() => dob = d),
-                validator: (d) => d != null && d.isAfter(DateTime.now()) ? 'Date of birth cannot be in the future' : null,
+                validator: (d) => d != null && d.isAfter(DateTime.now())
+                    ? 'Date of birth cannot be in the future'
+                    : null,
               ),
             ),
-            AppTextField(controller: phone, label: 'Phone', type: FieldType.phone, validator: PartyRules.phoneOptional),
-            AppTextField(controller: email, label: 'Email', type: FieldType.email, validator: PartyRules.emailOptional),
-            AppTextField(controller: address, label: 'Address', type: FieldType.multiline),
-            DefaultToggle(value: isDefault, onChanged: (v) => setState(() => isDefault = v), hint: 'Primary family member'),
+            AppTextField(
+              controller: phone,
+              label: 'Phone',
+              type: FieldType.phone,
+              validator: PartyRules.phoneOptional,
+            ),
+            AppTextField(
+              controller: email,
+              label: 'Email',
+              type: FieldType.email,
+              validator: PartyRules.emailOptional,
+            ),
+            AppTextField(
+              controller: address,
+              label: 'Address',
+              type: FieldType.multiline,
+            ),
+            DefaultToggle(
+              value: isDefault,
+              onChanged: (v) => setState(() => isDefault = v),
+              hint: 'Primary family member',
+            ),
           ],
         ),
       ],
