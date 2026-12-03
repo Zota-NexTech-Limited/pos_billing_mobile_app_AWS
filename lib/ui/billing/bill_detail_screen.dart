@@ -5,6 +5,7 @@ import 'package:pos_billing/bloc/return_bill/return_bill_bloc/return_bill_bloc.d
 import 'package:pos_billing/components/animation_components/animated_entry.dart';
 import 'package:pos_billing/components/animation_components/slide_page_route.dart';
 import 'package:pos_billing/components/app_bars/app_header_bar.dart';
+import 'package:pos_billing/components/app_bars/header_action_button.dart';
 import 'package:pos_billing/components/billing/bill_bottom_bar.dart';
 import 'package:pos_billing/components/billing/bill_line_tiles.dart';
 import 'package:pos_billing/components/billing/bill_section_card.dart';
@@ -14,10 +15,13 @@ import 'package:pos_billing/components/billing/status_pill.dart';
 import 'package:pos_billing/components/common/app_primary_button.dart';
 import 'package:pos_billing/components/common/app_state_view.dart';
 import 'package:pos_billing/components/common/success_banner.dart';
+import 'package:pos_billing/components/toast/app_toast.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/billing_calc.dart';
 import 'package:pos_billing/helper/colors.dart';
 import 'package:pos_billing/models/billing/pos_sale_model.dart';
+import 'package:pos_billing/repository/invoice_print_repository.dart';
+import 'package:pos_billing/ui/billing/invoice_print_preview_screen.dart';
 import 'package:pos_billing/ui/billing/new_bill_screen.dart';
 import 'package:pos_billing/ui/return_bill/new_return_screen.dart';
 
@@ -45,6 +49,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
   String? errorMessage;
   late bool showPaidBanner = widget.justPaid;
   bool changed = false;
+  bool preparingPrint = false;
 
   @override
   void initState() {
@@ -102,6 +107,38 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
     );
   }
 
+  /// Fill the tax invoice template with this bill and open the print preview.
+  Future<void> printInvoice() async {
+    final d = detail;
+    if (d == null || preparingPrint) return;
+    setState(() => preparingPrint = true);
+    try {
+      final html = await InvoicePrintRepository.instance.buildHtml(d);
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        SlidePageRoute(
+          page: InvoicePrintPreviewScreen(
+            html: html,
+            documentName: d.sale.invoiceNumber.isNotEmpty
+                ? d.sale.invoiceNumber
+                : 'Invoice',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        AppToast.error(
+          context,
+          'Please try again.',
+          title: "Couldn't prepare the invoice",
+        );
+      }
+    } finally {
+      if (mounted) setState(() => preparingPrint = false);
+    }
+  }
+
   void close() => Navigator.pop(context, changed || widget.justPaid);
 
   @override
@@ -126,6 +163,26 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                     ? 'Loading…'
                     : BillDateFormat.dateTime(d.sale.created),
                 onBack: close,
+                actions: [
+                  if (d != null && d.sale.orderStatus != BillOrderStatus.draft)
+                    preparingPrint
+                        ? const Padding(
+                            padding: EdgeInsets.all(10),
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.iconOnPrimary,
+                              ),
+                            ),
+                          )
+                        : HeaderActionButton(
+                            icon: Icons.print_outlined,
+                            tooltip: 'Print invoice',
+                            onTap: printInvoice,
+                          ),
+                ],
               ),
               Expanded(child: body()),
             ],
