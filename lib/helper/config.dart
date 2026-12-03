@@ -1,32 +1,37 @@
 import 'dart:io';
 
+/// API base URL and the signed-in session.
+///
+/// The session fields are written only by [SessionStore] (login, restore, sign-out) and read
+/// everywhere else – nothing else should assign them.
 class Config {
-  static String googleApiKey = 'AIzaSyC3SiXSMHfbKuo_a9FNO-XUQKApFOtupWc';
-  static double latitude = 0.0;
-  static double longitude = 0.0;
-  static String mapLocation = "";
-  static String sessionCookie = "";
+  Config._();
 
-  static String fcmToken = "";
+  static String url = "https://dyvq5c74epxx1.cloudfront.net/api";
 
-  static String url = "http://localhost:3600/api";
+  // "Bearer <token>" – set by SessionStore after login (empty = signed out).
   static String accessToken = "";
   static String userName = "";
   static String userId = "";
   static String userEmail = "";
   static String userPhoneNumber = "";
-  static String userCode = "";
+  static String userRole = "";
 
-  static Map<String, String> headers(){
-    return {
-      HttpHeaders.contentTypeHeader : "application/json",
-    };
+  // Active store (warehouse) the session is bound to.
+  static String warehouseId = "";
+  static String warehouseName = "";
+  static String warehouseCode = "";
+
+  /// Plain JSON headers – login and public third-party APIs (never carries the token).
+  static Map<String, String> headers() {
+    return {HttpHeaders.contentTypeHeader: "application/json"};
   }
 
+  /// JSON headers with the bearer token – every call to our own API.
   static Map<String, String> authHeaders() {
     return {
       HttpHeaders.contentTypeHeader: "application/json",
-      "Authorization" :Config.accessToken
+      "Authorization": Config.accessToken,
     };
   }
 }

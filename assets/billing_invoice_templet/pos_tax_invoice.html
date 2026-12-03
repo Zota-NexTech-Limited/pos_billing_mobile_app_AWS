@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!--
+  POS TAX INVOICE — "Boxed" template (A4)
+  ------------------------------------------------------------
+  For mobile app integration (WebView / HTML-to-PDF):
+    • Replace every {{placeholder}} with real data (HTML-escape values).
+    • Repeat the <tr> between the ITEM_ROW_START and ITEM_ROW_END markers
+      once per line item.
+    • {{logo_src}} = Veeros logo as a URL or base64 data URI
+      e.g. data:image/png;base64,iVBORw0KGgo...
+    • Layout uses tables only (no flex/grid) so it renders the same in
+      Android WebView, iOS WKWebView, react-native-html-to-pdf,
+      Flutter `printing`, wkhtmltopdf, etc.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice {{invoice_no}}</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  body {
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    font-size: 12px;
+    color: #111111;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page { width: 100%; max-width: 794px; margin: 0 auto; padding: 24px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { vertical-align: top; }
+ 
+  /* ---------- Header ---------- */
+  .hdr td { padding: 0; }
+  .logo { width: 72px; height: 72px; object-fit: contain; display: block; }
+  .shop-name { font-size: 28px; font-weight: 700; letter-spacing: .5px; margin: 0 0 6px; line-height: 1.1; }
+  .shop-line { margin: 0; font-size: 12px; }
+  .doc-title { font-size: 22px; font-weight: 700; text-align: right; margin: 0 0 12px; }
+  .meta td { padding: 2px 0; font-size: 12px; white-space: nowrap; }
+  .meta .k { padding-right: 12px; }
+  .meta .c { padding-right: 12px; }
+ 
+  /* ---------- Boxes ---------- */
+  .box { border: 1px solid #555555; }
+  .box-h { font-weight: 700; padding: 8px 14px; border-bottom: 1px solid #555555; }
+  .box-b { padding: 10px 14px; }
+  .box-b p { margin: 0; }
+  .b { font-weight: 700; }
+ 
+  /* ---------- Items ---------- */
+  .items th, .items td { border: 1px solid #555555; padding: 6px 5px; font-size: 11px; }
+  .items th { font-weight: 700; text-align: center; background: #f5f5f5; }
+  .items th.name-h { min-width: 140px; }
+  .items td.n { text-align: right; white-space: nowrap; }
+  .items td.ctr { text-align: center; white-space: nowrap; }
+  .items td.name { font-weight: 700; }
+ 
+  /* ---------- Totals ---------- */
+  .tot td { border: 1px solid #555555; padding: 7px 14px; font-size: 12px; }
+  .tot td.v { text-align: right; white-space: nowrap; width: 38%; }
+  .tot tr.net td { font-size: 16px; font-weight: 700; background: #f2f2f2; padding: 10px 14px; }
+ 
+  .box-b .words-h { font-weight: 700; margin: 0 0 2px; }
+  .box-b .words-p { margin: 0 0 12px; }
+  .box-b .words-p:last-child { margin-bottom: 0; }
+ 
+  .gap { height: 20px; }
+  .gap-s { height: 18px; }
+  .no-break { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+<div class="page">
+ 
+  <!-- ================= HEADER ================= -->
+<table class="hdr">
+<tr>
+<td style="width:88px;">
+<img class="logo" src="{{logo_src}}" alt="Veeros">
+</td>
+<td>
+<h1 class="shop-name">{{shop_name}}</h1>
+<p class="shop-line">{{shop_address}}</p>
+<p class="shop-line">Ph: {{shop_phone}}</p>
+<p class="shop-line">GSTIN: {{shop_gstin}} | PAN: {{shop_pan}} | State: {{shop_state}} ({{shop_state_code}})</p>
+</td>
+<td style="width:260px;">
+<div class="doc-title">TAX INVOICE</div>
+<table class="meta" style="width:auto; margin-left:auto;">
+<tr><td class="k">Invoice No.</td><td class="c">:</td><td>{{invoice_no}}</td></tr>
+<tr><td class="k">Date</td><td class="c">:</td><td>{{invoice_date}}</td></tr>
+<tr><td class="k">Payment</td><td class="c">:</td><td>{{payment_mode}}</td></tr>
+</table>
+</td>
+</tr>
+</table>
+ 
+  <div class="gap"></div>
+ 
+  <!-- ================= BILL TO / SOLD BY ================= -->
+<table>
+<tr>
+<td style="width:49%;">
+<div class="box">
+<div class="box-h">Bill To / Patient</div>
+<div class="box-b">
+<p class="b">{{customer_name}}</p>
+<p>Mob: {{customer_mobile}}</p>
+<p>{{customer_address}}</p>
+</div>
+</div>
+</td>
+<td style="width:2%;"></td>
+<td style="width:49%;">
+<div class="box">
+<div class="box-h">Sold By</div>
+<div class="box-b">
+<p class="b">{{seller_name}}</p>
+<p>{{seller_address}} · Ph: {{seller_phone}}</p>
+<p>GSTIN: {{seller_gstin}} · PAN: {{seller_pan}}</p>
+</div>
+</div>
+</td>
+</tr>
+</table>
+ 
+  <div class="gap"></div>
+ 
+  <!-- ================= ITEMS ================= -->
+<table class="items">
+<thead>
+<tr>
+<th>S.No</th>
+<th class="name-h">Item Name</th>
+<th>Pack</th>
+<th>HSN</th>
+<th>Batch</th>
+<th>Exp</th>
+<th>Qty</th>
+<th>Rate (incl. GST)</th>
+<th>GST</th>
+<th>CGST</th>
+<th>SGST</th>
+<th>IGST</th>
+<th>Amount</th>
+</tr>
+</thead>
+<tbody>
+<!-- ITEM_ROW_START -->
+<tr>
+<td class="ctr">{{sno}}</td>
+<td class="name">{{item_name}}</td>
+<td class="ctr">{{pack}}</td>
+<td class="ctr">{{hsn}}</td>
+<td class="ctr">{{batch}}</td>
+<td class="ctr">{{exp}}</td>
+<td class="ctr">{{qty}}</td>
+<td class="n">{{rate}}</td>
+<td class="ctr">{{gst_percent}}%</td>
+<td class="n">{{cgst}}</td>
+<td class="n">{{sgst}}</td>
+<td class="n">{{igst}}</td>
+<td class="n b">{{amount}}</td>
+</tr>
+<!-- ITEM_ROW_END -->
+</tbody>
+</table>
+ 
+  <div class="gap-s"></div>
+ 
+  <!-- ================= FOOTER: WORDS + TOTALS ================= -->
+<table class="no-break">
+<tr>
+<td style="width:60%;">
+<div class="box">
+<div class="box-b">
+<p class="words-h">Amount in words</p>
+<p class="words-p">{{amount_in_words}}</p>
+ 
+            <p class="words-h">Terms</p>
+<p class="words-p">{{terms}}</p>
+ 
+            <p class="words-h">Remarks</p>
+<p class="words-p">{{remarks}}</p>
+</div>
+</div>
+</td>
+<td style="width:3%;"></td>
+<td style="width:37%;">
+<table class="tot">
+<tr><td>Taxable Amount</td><td class="v">&#8377; {{taxable_amount}}</td></tr>
+<tr><td>CGST @ {{cgst_rate}}%</td><td class="v">&#8377; {{total_cgst}}</td></tr>
+<tr><td>SGST @ {{sgst_rate}}%</td><td class="v">&#8377; {{total_sgst}}</td></tr>
+<tr><td>IGST</td><td class="v">&#8377; {{total_igst}}</td></tr>
+<tr class="net"><td>Net Payable (&#8377;)</td><td class="v">&#8377; {{net_payable}}</td></tr>
+</table>
+</td>
+</tr>
+</table>
+ 
+</div>
+</body>
+</html>

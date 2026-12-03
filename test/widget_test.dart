@@ -1,30 +1,23 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:pos_billing/main.dart';
+import 'package:pos_billing/models/party/party_list_model.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('parses party list model', () {
+    final party = PartyListModel.fromJson({
+      'id': '1',
+      'party_code': 'TMP-1',
+      'party_type': 'business',
+      'business_type': 'Vendor,Inter Company Vendor,Store',
+      'first_name': 'Revanth',
+      'opening_balance': '0.00',
+      'is_active': true,
+      'vendor_for': ['a', 'b'],
+      'created': '2026-08-11T12:34:07.890Z',
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(party.displayName, 'Revanth');
+    expect(party.initials, 'R');
+    expect(party.businessTypes, ['Vendor', 'Inter Company Vendor', 'Store']);
+    expect(party.vendorFor, ['a', 'b']);
   });
 }
