@@ -21,7 +21,10 @@ class BillingCalc {
   }
 
   /// Prices are tax-inclusive: GST is backed OUT of the post-discount net, never added on top.
-  /// A counter sale is intra-state, so GST splits into CGST + SGST (odd paisa on SGST).
+  /// A counter sale is intra-state, so GST splits into CGST + SGST at half the rate each.
+  /// Each half is computed from the taxable value and rounded on its own, so CGST and SGST
+  /// are always equal; the taxable value is then taken as net − tax so the line still adds
+  /// up exactly to the tax-inclusive total.
   static LineAmounts lineAmounts({
     required double qty,
     required double price,
@@ -31,10 +34,11 @@ class BillingCalc {
     final gross = round2(qty * price);
     final discAmt = round2(gross * discountPercentage / 100);
     final net = round2((gross - discAmt) < 0 ? 0.0 : gross - discAmt);
-    final taxable = gstPercentage > 0 ? round2(net / (1 + gstPercentage / 100)) : net;
-    final tax = round2(net - taxable);
-    final cgst = ((tax * 100).round() ~/ 2) / 100;
-    final sgst = round2(tax - cgst);
+    final approxTaxable = gstPercentage > 0 ? round2(net / (1 + gstPercentage / 100)) : net;
+    final cgst = gstPercentage > 0 ? round2(approxTaxable * (gstPercentage / 2) / 100) : 0.0;
+    final sgst = cgst;
+    final tax = round2(cgst + sgst);
+    final taxable = round2(net - tax);
     return LineAmounts(
       gross: gross,
       discount: discAmt,

@@ -12,8 +12,9 @@ import 'package:pos_billing/models/billing/bill_row.dart';
 /// Collect payment (Billing) or pay a refund (Return Bill).
 ///
 /// The bill can be split across modes (part cash, part UPI …). A newly ticked mode is
-/// pre-filled with whatever is left, and Cash alone always covers the whole amount – same
-/// rules as the web drawer. Confirm stays disabled until the modes add up to the total.
+/// pre-filled with whatever is left (₹0 if nothing is left), and a single mode always covers
+/// the whole amount. Removing a mode moves its amount to the active mode (the one last
+/// ticked or edited), so the split still adds up. Confirm stays disabled until the modes add up to the total.
 ///
 ///   final ok = await PaymentSheet.show(context, total: 540, onSubmit: (payments) async => …);
 class PaymentSheet extends StatefulWidget {
@@ -42,6 +43,10 @@ class PaymentSheet extends StatefulWidget {
 
 class _PaymentSheetState extends State<PaymentSheet> {
   final List<PaymentMode> selected = [PaymentMode.cash];
+
+  /// The mode the cashier last ticked, edited or filled – it receives the amount of a
+  /// mode that gets removed.
+  PaymentMode? active = PaymentMode.cash;
   final Map<PaymentMode, TextEditingController> amountControllers = {};
   final Map<PaymentMode, TextEditingController> refControllers = {};
   final TextEditingController cashReceivedController = TextEditingController();
@@ -80,16 +85,26 @@ class _PaymentSheetState extends State<PaymentSheet> {
     setState(() {
       if (selected.contains(mode)) {
         if (selected.length == 1) return; // keep at least one mode
+        final moved = amountOf(mode);
         selected.remove(mode);
         amountControllers[mode]!.clear();
+        refControllers[mode]!.clear();
+        // Hand the removed amount to the active mode (or the first one left).
+        final target = (active != null && selected.contains(active)) ? active! : selected.first;
+        active = target;
+        if (moved > 0) {
+          amountControllers[target]!.text = BillingCalc.round2(amountOf(target) + moved).toStringAsFixed(2);
+        }
       } else {
         final already = selected.fold(0.0, (s, m) => s + amountOf(m));
-        final left = total - already;
+        final left = BillingCalc.round2(total - already);
         selected.add(mode);
+        active = mode;
         amountControllers[mode]!.text = (left < 0 ? 0 : left).toStringAsFixed(2);
       }
-      if (selected.length == 1 && selected.first == PaymentMode.cash) {
-        amountControllers[PaymentMode.cash]!.text = total.toStringAsFixed(2);
+      // A single mode always covers the whole amount.
+      if (selected.length == 1) {
+        amountControllers[selected.first]!.text = total.toStringAsFixed(2);
       }
       // keep the modes in their fixed order
       selected.sort((a, b) => a.index.compareTo(b.index));
@@ -99,8 +114,11 @@ class _PaymentSheetState extends State<PaymentSheet> {
   /// One tap: give the whole remaining balance to this mode.
   void fillRemaining(PaymentMode mode) {
     final others = selected.where((m) => m != mode).fold(0.0, (s, m) => s + amountOf(m));
-    final left = total - others;
-    setState(() => amountControllers[mode]!.text = (left < 0 ? 0 : left).toStringAsFixed(2));
+    final left = BillingCalc.round2(total - others);
+    setState(() {
+      active = mode;
+      amountControllers[mode]!.text = (left < 0 ? 0 : left).toStringAsFixed(2);
+    });
   }
 
   Future<void> submit() async {
@@ -168,7 +186,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
                     showReference: m.hasReference && !widget.isRefund,
                     showFill: selected.length > 1,
                     onFill: () => fillRemaining(m),
-                    onChanged: () => setState(() {}),
+                    onChanged: () => setState(() => active = m),
                     enabled: !submitting,
                   ),
                 ),
