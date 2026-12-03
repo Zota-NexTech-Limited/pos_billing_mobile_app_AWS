@@ -4,7 +4,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:usesCleartextTraffic="true"
-        android:label="pos_billing"
+        android:label="Pos Billing"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
