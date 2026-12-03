@@ -12,17 +12,19 @@ enum PartySearchColumn {
   const PartySearchColumn(this.label);
 }
 
+/// "Customer type" in the filter sheet → sent to the API as party_type.
 enum CustomerStatusFilter {
-  active('Active Customers'),
-  inactive('Inactive Customers');
+  individual('Individual', 'individual'),
+  business('Business', 'business');
 
   final String label;
-  const CustomerStatusFilter(this.label);
+  final String apiValue;
+  const CustomerStatusFilter(this.label, this.apiValue);
 }
 
 /// Everything selected in the filter bottom sheet.
-/// Date range is applied on the loaded list.
-/// Customer type / business associations are UI only – backend doesn't support them yet.
+/// Customer type is sent to the server as party_type.
+/// Date range / business associations are UI only – the search API doesn't support them yet.
 class PartyFilterSelection {
   static const List<String> businessAssociationOptions = [
     'E-commerce',

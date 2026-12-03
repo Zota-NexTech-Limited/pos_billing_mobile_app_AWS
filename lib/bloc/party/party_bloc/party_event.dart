@@ -12,10 +12,22 @@ class GetPartyListEvent extends PartyEvent {
   final int limit;
   final int offset;
 
-  const GetPartyListEvent({required this.limit, required this.offset});
+  /// Server-side search. Name typed → GET /parties/search?name&party_type;
+  /// no name → GET /parties?party_type (party_type only when a customer type is picked).
+  final String name;
+  final String partyType;
+
+  const GetPartyListEvent({
+    required this.limit,
+    required this.offset,
+    this.name = '',
+    this.partyType = '',
+  });
+
+  bool get isSearch => name.isNotEmpty;
 
   @override
-  List<Object> get props => [limit, offset];
+  List<Object> get props => [limit, offset, name, partyType];
 }
 
 ///********************************************************

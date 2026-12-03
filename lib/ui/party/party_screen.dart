@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos_billing/helper/tab_activation.dart';
@@ -14,7 +16,6 @@ import 'package:pos_billing/components/party/party_filter_sheet.dart';
 import 'package:pos_billing/components/party/party_list_view.dart';
 import 'package:pos_billing/components/party/party_search_bar.dart';
 import 'package:pos_billing/helper/colors.dart';
-import 'package:pos_billing/helper/party_search_helper.dart';
 import 'package:pos_billing/models/party/party_filter_model.dart';
 import 'package:pos_billing/models/party/party_list_model.dart';
 import 'package:pos_billing/ui/party/general_info_screen.dart';
@@ -56,14 +57,37 @@ class _PartyScreenState extends State<PartyScreen> {
   /// Search / filter
   PartySearchColumn selectedColumn = PartySearchColumn.all;
   PartyFilterSelection filterSelection = const PartyFilterSelection();
+  Timer? searchDebounce;
+
+  /// What the server is asked for: the search box text as name, and "Customer type"
+  /// from the filter sheet as party_type. No filtering on the phone.
+  String get searchName => searchController.text.trim();
+
+  String get searchPartyType => filterSelection.status?.apiValue ?? '';
+
+  GetPartyListEvent pageEvent() => GetPartyListEvent(
+        limit: limit,
+        offset: offset,
+        name: searchName,
+        partyType: searchPartyType,
+      );
 
   void callEvent() {
+    searchDebounce?.cancel();
     offset = 0;
     refreshing = true;
     loading = false;
     hasReachedEnd = false;
     loadMoreError = null;
-    partyBloc.add(GetPartyListEvent(limit: limit, offset: offset));
+    partyBloc.add(pageEvent());
+  }
+
+  /// Typing → wait for a pause, then ask the server.
+  void onSearchChanged() {
+    searchDebounce?.cancel();
+    searchDebounce = Timer(const Duration(milliseconds: 400), () {
+      if (mounted) callEvent();
+    });
   }
 
   void loadMore() {
@@ -73,7 +97,7 @@ class _PartyScreenState extends State<PartyScreen> {
       loadMoreError = null;
     });
     offset = offset + limit;
-    partyBloc.add(GetPartyListEvent(limit: limit, offset: offset));
+    partyBloc.add(pageEvent());
   }
 
   void retryLoadMore() {
@@ -99,6 +123,7 @@ class _PartyScreenState extends State<PartyScreen> {
 
   @override
   void dispose() {
+    searchDebounce?.cancel();
     TabActivation.current.removeListener(onTabActivated);
     scrollController.dispose();
     searchController.dispose();
@@ -141,7 +166,10 @@ class _PartyScreenState extends State<PartyScreen> {
 
   Future<void> openFilter() async {
     final result = await PartyFilterSheet.show(context, filterSelection);
-    if (result != null) setState(() => filterSelection = result);
+    if (result == null) return;
+    final typeChanged = result.status != filterSelection.status;
+    setState(() => filterSelection = result);
+    if (typeChanged) callEvent();
   }
 
   ///****************************************************
@@ -154,6 +182,8 @@ class _PartyScreenState extends State<PartyScreen> {
         isLoading = true;
       });
     } else if (state is GetPartyListSuccessState) {
+      // a page for an older search (the text changed since) is ignored
+      if (state.name != searchName || state.partyType != searchPartyType) return;
       final isFirstPage = state.offset == 0;
       // a late page from before a refresh (or a repeat) is ignored
       if (!isFirstPage && (refreshing || state.offset != offset)) return;
@@ -216,16 +246,21 @@ class _PartyScreenState extends State<PartyScreen> {
                   controller: searchController,
                   column: selectedColumn,
                   onColumnChanged: (c) => setState(() => selectedColumn = c),
-                  onSearchChanged: (_) => setState(() {}),
-                  onSearchCleared: () => setState(searchController.clear),
+                  onSearchChanged: (_) => onSearchChanged(),
+                  onSearchCleared: () {
+                    setState(searchController.clear);
+                    callEvent();
+                  },
                 ),
               ),
               ActiveFilterBar(
                 count: filterSelection.count,
                 onEdit: openFilter,
-                onClear: () => setState(
-                  () => filterSelection = const PartyFilterSelection(),
-                ),
+                onClear: () {
+                  final hadType = filterSelection.status != null;
+                  setState(() => filterSelection = const PartyFilterSelection());
+                  if (hadType) callEvent();
+                },
               ),
               Expanded(
                 child: RefreshIndicator(
@@ -264,13 +299,8 @@ class _PartyScreenState extends State<PartyScreen> {
       );
     }
 
-    final visibleList = PartySearchHelper.apply(
-      parties: partyList,
-      query: searchController.text,
-      column: selectedColumn,
-      fromDate: filterSelection.fromDate,
-      toDate: filterSelection.toDate,
-    );
+    // The server already searched / filtered – show exactly what it returned.
+    final visibleList = partyList;
 
     if (visibleList.isEmpty) {
       return const ScrollableStateView(

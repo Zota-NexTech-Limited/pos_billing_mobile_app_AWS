@@ -24,18 +24,24 @@ class GetPartyListSuccessState extends PartyState {
   final int offset;
   final int count;
 
+  /// The search this page answers – lets the screen drop pages of an older search.
+  final String name;
+  final String partyType;
+
   const GetPartyListSuccessState({
     required this.partyList,
     required this.limit,
     required this.offset,
     required this.count,
+    this.name = '',
+    this.partyType = '',
   });
 
   /// count < limit  ->  this was the last page.
   bool get isLastPage => count < limit;
 
   @override
-  List<Object> get props => [partyList, limit, offset, count];
+  List<Object> get props => [partyList, limit, offset, count, name, partyType];
 }
 
 class GetPartyListFailedState extends PartyState {

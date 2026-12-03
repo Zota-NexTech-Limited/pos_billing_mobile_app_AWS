@@ -2,14 +2,38 @@ import 'package:http/http.dart' as http;
 import 'package:pos_billing/dao/api_client.dart';
 
 class PartyDao {
-  /// GET /parties?limit&offset
+  /// GET /parties?party_type&limit&offset (party_type left out when empty)
   Future<http.Response> getPartyList({
+    String partyType = '',
     required int limit,
     required int offset,
   }) {
     return ApiClient.get(
       'getPartyList',
-      ApiClient.uri('/parties', {'limit': '$limit', 'offset': '$offset'}),
+      ApiClient.uri('/parties', {
+        if (partyType.isNotEmpty) 'party_type': partyType,
+        'limit': '$limit',
+        'offset': '$offset',
+      }),
+    );
+  }
+
+  /// GET /parties/search?name&party_type&limit&offset
+  /// Search and filters run on the server; empty values are left out of the query.
+  Future<http.Response> searchParties({
+    String name = '',
+    String partyType = '',
+    required int limit,
+    required int offset,
+  }) {
+    return ApiClient.get(
+      'searchParties',
+      ApiClient.uri('/parties/search', {
+        if (name.isNotEmpty) 'name': name,
+        if (partyType.isNotEmpty) 'party_type': partyType,
+        'limit': '$limit',
+        'offset': '$offset',
+      }),
     );
   }
 

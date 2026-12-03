@@ -39,10 +39,18 @@ class PartyBloc extends Bloc<PartyEvent, PartyState> {
     try {
       emit(const GetPartyListLoadingState());
 
-      var response = await partyDao.getPartyList(
-        limit: event.limit,
-        offset: event.offset,
-      );
+      var response = event.isSearch
+          ? await partyDao.searchParties(
+              name: event.name,
+              partyType: event.partyType,
+              limit: event.limit,
+              offset: event.offset,
+            )
+          : await partyDao.getPartyList(
+              partyType: event.partyType,
+              limit: event.limit,
+              offset: event.offset,
+            );
 
       Map<String, dynamic> jsonDecoded = jsonDecode(response.body);
 
@@ -69,6 +77,8 @@ class PartyBloc extends Bloc<PartyEvent, PartyState> {
             limit: limit,
             offset: offset,
             count: count,
+            name: event.name,
+            partyType: event.partyType,
           ),
         );
       } else {

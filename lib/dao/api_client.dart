@@ -82,6 +82,7 @@ class ApiClient {
       _ => await client.get(url, headers: headers),
     };
 
+    _log('url : ${url}');
     _log('$name  Response Status Code : ${response.statusCode}');
     if (logResponseBody) _log('$name  Response body : ${response.body}');
     return response;
