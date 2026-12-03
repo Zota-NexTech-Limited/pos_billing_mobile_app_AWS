@@ -124,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
       child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           AppLogoBadge(size: 60),
           SizedBox(height: AppSpacing.md),
