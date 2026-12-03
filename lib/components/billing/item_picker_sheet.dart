@@ -89,6 +89,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
   List<StockQuantModel>?
   quants; // GET /inventory/quants – null while loading / on failure
   bool stockLoading = false;
+  String? checkingStockId; // item whose stock is being checked before it opens
   List<BatchOptionModel> batches =
       []; // GET /inventory/transfers/items/:id/batches
   bool batchesLoading = false;
@@ -321,7 +322,9 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
   ///****************************************************
   /// Pick
 
-  void pickItem(ItemSearchModel picked) {
+  /// Checks stock first – an item with 0 available qty can't be selected.
+  Future<void> pickItem(ItemSearchModel picked) async {
+    if (checkingStockId != null) return; // a check is already running
     if (widget.itemIdsOnBill.contains(picked.id)) {
       AppToast.warning(
         context,
@@ -331,13 +334,38 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => checkingStockId = picked.id);
+    List<StockQuantModel>? stock;
+    try {
+      stock = await repo.quants(picked.id);
+    } catch (_) {
+      stock = null; // lookup failed – open the item anyway, add-to-bill checks again
+    }
+    if (!mounted) return;
+    setState(() => checkingStockId = null);
+    if (stock != null) {
+      final available = stock.fold<double>(0, (s, q) => s + q.available);
+      if (available <= 0) {
+        HapticFeedback.heavyImpact();
+        AppToast.warning(
+          context,
+          'Available qty is 0, so it can\'t be selected.',
+          title: '${picked.displayName} is out of stock',
+        );
+        return;
+      }
+    }
+    _openItem(picked, stock);
+  }
+
+  void _openItem(ItemSearchModel picked, List<StockQuantModel>? stock) {
     setState(() {
       item = picked;
       itemDetail = null;
       mfgName = picked.mfgBy;
       uomName = picked.uomName;
-      quants = null;
-      stockLoading = true;
+      quants = stock;
+      stockLoading = stock == null;
       batches = [];
       batchesLoading = true;
       manualBatchId = null;
@@ -345,18 +373,21 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
       discountController.clear();
     });
 
-    repo
-        .quants(picked.id)
-        .then<List<StockQuantModel>?>((v) => v)
-        .catchError((Object _) => null)
-        .then((v) {
-          if (mounted && item?.id == picked.id) {
-            setState(() {
-              quants = v;
-              stockLoading = false;
-            });
-          }
-        });
+    if (stock == null) {
+      // first lookup failed – try once more for the detail view
+      repo
+          .quants(picked.id)
+          .then<List<StockQuantModel>?>((v) => v)
+          .catchError((Object _) => null)
+          .then((v) {
+            if (mounted && item?.id == picked.id) {
+              setState(() {
+                quants = v;
+                stockLoading = false;
+              });
+            }
+          });
+    }
     if (uomName.isEmpty && picked.baseUomId.isNotEmpty) {
       repo.uomNames().then((names) {
         if (mounted && item?.id == picked.id)
@@ -788,7 +819,16 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
                     ),
                   ),
                   AppSpacing.gapXs,
-                  onBill
+                  checkingStockId == r.id
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.primary,
+                          ),
+                        )
+                      : onBill
                       ? const InfoChip(
                           label: 'On bill',
                           icon: Icons.check_rounded,
