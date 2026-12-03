@@ -1009,13 +1009,13 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
                       ),
                     ),
                   ),
-                  AppSpacing.gapSm,
+                /*  AppSpacing.gapSm,
                   Expanded(
                     child: _ReadOnlyField(
                       label: 'Price',
                       value: it.unitPrice > 0 ? Money.format(it.unitPrice) : '',
                     ),
-                  ),
+                  ),*/
                 ],
               ),
               if (avail != null && qty > avail) ...[
