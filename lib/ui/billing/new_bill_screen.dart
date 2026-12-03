@@ -771,7 +771,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
               ],
             ),
       child: rows.isEmpty
-          ? _AddFirstItem(onTap: addItems, onScan: () => addItems(scan: true))
+          ? Center(child: _AddFirstItem(onTap: addItems, onScan: () => addItems(scan: true)))
           : Column(
               children: [
                 for (int i = 0; i < rows.length; i++) ...[

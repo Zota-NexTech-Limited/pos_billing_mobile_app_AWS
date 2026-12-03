@@ -224,7 +224,7 @@ class _BillingScreenState extends State<BillingScreen> {
                   ChipOption(value: BillFilter.completed, label: 'Completed', count: _count(BillFilter.completed)),
                   ChipOption(value: BillFilter.draft, label: 'Drafts', count: _count(BillFilter.draft)),
                   ChipOption(value: BillFilter.returned, label: 'Returned', count: _count(BillFilter.returned)),
-                  ChipOption(value: BillFilter.cancelled, label: 'Cancelled', count: _count(BillFilter.cancelled)),
+                  //ChipOption(value: BillFilter.cancelled, label: 'Cancelled', count: _count(BillFilter.cancelled)),
                 ],
               ),
               Expanded(
