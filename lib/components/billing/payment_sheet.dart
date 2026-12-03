@@ -149,22 +149,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
         )
         .where((p) => p.amount > 0)
         .toList();
-    bool ok = false;
-    try {
-      ok = await widget.onSubmit(payments);
-    } catch (e, st) {
-      // A thrown error (network, parsing …) must not leave the sheet stuck on a spinner.
-      debugPrint('PaymentSheet submit failed: $e\n$st');
-      if (mounted) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(
-            content: Text(
-              widget.isRefund ? 'Could not record the refund. Please try again.' : 'Could not record the payment. Please try again.',
-            ),
-          ),
-        );
-      }
-    }
+    final ok = await widget.onSubmit(payments);
     if (!mounted) return;
     if (ok) {
       Navigator.pop(context, true);
