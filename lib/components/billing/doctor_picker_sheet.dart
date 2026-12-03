@@ -134,7 +134,7 @@ class _DoctorPickerSheetState extends State<DoctorPickerSheet> {
         SizedBox(
           height: 3,
           child: searching
-              ? const LinearProgressIndicator(minHeight: 2, color: COLORS.primary, backgroundColor: Colors.transparent)
+              ? const LinearProgressIndicator(minHeight: 2, color: AppColors.primary, backgroundColor: Colors.transparent)
               : null,
         ),
         Expanded(
@@ -199,7 +199,7 @@ class _DoctorPickerSheetState extends State<DoctorPickerSheet> {
           children: [
             TextButton.icon(
               onPressed: saving ? null : () => setState(() => adding = false),
-              style: TextButton.styleFrom(foregroundColor: COLORS.primary, padding: EdgeInsets.zero),
+              style: TextButton.styleFrom(foregroundColor: AppColors.primary, padding: EdgeInsets.zero),
               icon: const Icon(Icons.arrow_back_rounded, size: 18),
               label: const Text('Back to search', style: TextStyle(fontWeight: FontWeight.w700)),
             ),
@@ -233,7 +233,7 @@ class _DoctorTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected || highlight ? COLORS.accentLight : COLORS.cardBackground,
+      color: selected || highlight ? AppColors.accentLight : AppColors.cardBackground,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: InkWell(
         onTap: onTap,
@@ -242,7 +242,7 @@ class _DoctorTile extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: selected ? COLORS.primary : (highlight ? COLORS.secondary : COLORS.border)),
+            border: Border.all(color: selected ? AppColors.primary : (highlight ? AppColors.secondary : AppColors.border)),
           ),
           child: Row(
             children: [
@@ -250,10 +250,10 @@ class _DoctorTile extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: highlight ? COLORS.primary : COLORS.navyLight,
+                  color: highlight ? AppColors.primary : AppColors.navyLight,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, size: 19, color: highlight ? COLORS.iconOnPrimary : COLORS.primary),
+                child: Icon(icon, size: 19, color: highlight ? AppColors.iconOnPrimary : AppColors.primary),
               ),
               AppSpacing.gapSm,
               Expanded(
@@ -266,13 +266,13 @@ class _DoctorTile extends StatelessWidget {
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: highlight ? COLORS.accentDark : COLORS.textPrimary)),
+                            color: highlight ? AppColors.accentDark : AppColors.textPrimary)),
                     if (subtitle.isNotEmpty)
-                      Text(subtitle, style: const TextStyle(fontSize: 12, color: COLORS.iconDefault)),
+                      Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.iconDefault)),
                   ],
                 ),
               ),
-              if (selected) const Icon(Icons.check_circle_rounded, color: COLORS.primary, size: 20),
+              if (selected) const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20),
             ],
           ),
         ),

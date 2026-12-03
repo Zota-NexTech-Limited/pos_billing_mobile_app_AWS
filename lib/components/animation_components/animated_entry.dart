@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// Which side the widget slides in from.
 enum AnimationDirection {
   left,
   right,
@@ -7,6 +8,8 @@ enum AnimationDirection {
   bottom,
 }
 
+/// Slides + fades its child in once, after an optional [delay]. Used for single components –
+/// never for list rows.
 class AnimatedEntry extends StatefulWidget {
   final Widget child;
   final AnimationDirection direction;
@@ -67,13 +70,15 @@ class _AnimatedEntryState extends State<AnimatedEntry>
       ),
     );
 
+    // Opacity must stay within 0–1, so an overshooting curve (e.g. easeOutBack) is clamped
+    // for the fade; the slide keeps the full curve.
     _fadeAnimation = Tween<double>(
       begin: 0,
       end: 1,
     ).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: widget.curve,
+        curve: _ClampedCurve(widget.curve),
       ),
     );
 
@@ -106,4 +111,13 @@ class _AnimatedEntryState extends State<AnimatedEntry>
       ),
     );
   }
+}
+
+/// [curve] with its output held to 0–1.
+class _ClampedCurve extends Curve {
+  final Curve curve;
+  const _ClampedCurve(this.curve);
+
+  @override
+  double transformInternal(double t) => curve.transform(t).clamp(0.0, 1.0);
 }

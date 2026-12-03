@@ -39,7 +39,7 @@ class DatePickerTextField extends StatelessWidget {
       lastDate: last,
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: Theme.of(context).colorScheme.copyWith(primary: COLORS.primary),
+          colorScheme: Theme.of(context).colorScheme.copyWith(primary: AppColors.primary),
         ),
         child: child!,
       ),
@@ -69,9 +69,9 @@ class DatePickerTextField extends StatelessWidget {
                 hint: 'dd/mm/yyyy',
                 errorText: state.errorText,
                 suffix: value == null
-                    ? const Icon(Icons.calendar_today_rounded, size: 18, color: COLORS.iconDefault)
+                    ? const Icon(Icons.calendar_today_rounded, size: 18, color: AppColors.iconDefault)
                     : IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 18, color: COLORS.iconDefault),
+                        icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.iconDefault),
                         onPressed: () => onChanged(null),
                       ),
               ),

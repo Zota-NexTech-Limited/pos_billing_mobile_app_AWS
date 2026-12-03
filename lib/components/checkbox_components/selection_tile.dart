@@ -37,13 +37,13 @@ class SelectionTile extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: isRadio ? BoxShape.circle : BoxShape.rectangle,
                 borderRadius: isRadio ? null : BorderRadius.circular(6),
-                color: selected && !isRadio ? COLORS.selectionActive : COLORS.cardBackground,
+                color: selected && !isRadio ? AppColors.selectionActive : AppColors.cardBackground,
                 border: Border.all(
-                  color: selected ? COLORS.selectionActive : COLORS.selectionInactive,
+                  color: selected ? AppColors.selectionActive : AppColors.selectionInactive,
                   width: selected && isRadio ? 6.5 : 1.5,
                 ),
               ),
-              child: selected && !isRadio ? const Icon(Icons.check_rounded, size: 16, color: COLORS.selectionCheck) : null,
+              child: selected && !isRadio ? const Icon(Icons.check_rounded, size: 16, color: AppColors.selectionCheck) : null,
             ),
             AppSpacing.gapSm,
             Flexible(
@@ -51,7 +51,7 @@ class SelectionTile extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontSize: 14.5,
-                  color: COLORS.textPrimary,
+                  color: AppColors.textPrimary,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),

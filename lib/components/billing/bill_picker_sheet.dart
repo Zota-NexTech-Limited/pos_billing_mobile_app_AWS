@@ -112,7 +112,7 @@ class _BillPickerSheetState extends State<BillPickerSheet> {
   }
 
   Widget body() {
-    if (loading) return const Center(child: CircularProgressIndicator(color: COLORS.primary, strokeWidth: 2.4));
+    if (loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
     if (error != null) {
       return Center(
         child: Column(
@@ -159,7 +159,7 @@ class _BillPickerSheetState extends State<BillPickerSheet> {
       itemBuilder: (context, i) {
         final b = list[i];
         return Material(
-          color: COLORS.cardBackground,
+          color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           child: InkWell(
             onTap: () => Navigator.pop(context, b),
@@ -168,15 +168,15 @@ class _BillPickerSheetState extends State<BillPickerSheet> {
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                border: Border.all(color: COLORS.border),
+                border: Border.all(color: AppColors.border),
               ),
               child: Row(
                 children: [
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(color: COLORS.navyLight, borderRadius: BorderRadius.circular(10)),
-                    child: const Icon(Icons.receipt_long_rounded, size: 20, color: COLORS.primary),
+                    decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(10)),
+                    child: const Icon(Icons.receipt_long_rounded, size: 20, color: AppColors.primary),
                   ),
                   AppSpacing.gapSm,
                   Expanded(
@@ -184,21 +184,21 @@ class _BillPickerSheetState extends State<BillPickerSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(b.invoiceNumber,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.primary)),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
                         const SizedBox(height: 2),
                         Text(
                           '${b.displayCustomer}  ·  ${BillDateFormat.dateTime(b.created)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: COLORS.iconDefault, fontWeight: FontWeight.w500),
+                          style: const TextStyle(fontSize: 12, color: AppColors.iconDefault, fontWeight: FontWeight.w500),
                         ),
                       ],
                     ),
                   ),
                   AppSpacing.gapXs,
                   Text(Money.format(b.totalAmount),
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: COLORS.textPrimary)),
-                  const Icon(Icons.chevron_right_rounded, color: COLORS.iconDefault),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                  const Icon(Icons.chevron_right_rounded, color: AppColors.iconDefault),
                 ],
               ),
             ),

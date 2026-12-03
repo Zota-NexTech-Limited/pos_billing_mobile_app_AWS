@@ -1,8 +1,5 @@
-import 'dart:convert';
-
 import 'package:http/http.dart' as http;
-import 'package:pos_billing/dao/http_client_function.dart';
-import 'package:pos_billing/helper/config.dart';
+import 'package:pos_billing/dao/api_client.dart';
 
 /// Every API the Billing screens call – same endpoints the zota web Billing page uses.
 class BillingDao {
@@ -170,45 +167,14 @@ class BillingDao {
   }
 
   ///****************************************************
-  /// Plumbing – same logging style as the other DAOs
+  /// Plumbing
 
-  Uri _uri(String path, Map<String, String> query) {
-    final base = Uri.parse('${Config.url}$path');
-    return query.isEmpty ? base : base.replace(queryParameters: query);
-  }
+  Future<http.Response> _get(String name, String path, Map<String, String> query) =>
+      ApiClient.get(name, ApiClient.uri(path, query));
 
-  Future<http.Response> _get(String name, String path, Map<String, String> query) async {
-    final url = _uri(path, query);
-    print("----------Dao 1----------");
-    final response = await CustomHttpClient.client.get(url, headers: Config.authHeaders());
-    print("----------Dao 2-----------");
-    print("$name  Response Status Code : ${response.statusCode}");
-    print("$name  Response body : ${response.body}");
-    print("----------Dao 3-----------");
-    return response;
-  }
+  Future<http.Response> _post(String name, String path, Map<String, dynamic> body, {Map<String, String> query = const {}}) =>
+      ApiClient.post(name, ApiClient.uri(path, query), body);
 
-  Future<http.Response> _post(String name, String path, Map<String, dynamic> body, {Map<String, String> query = const {}}) async {
-    final url = _uri(path, query);
-    print("----------Dao 1----------");
-    print("$name  Request body : ${jsonEncode(body)}");
-    final response = await CustomHttpClient.client.post(url, headers: Config.authHeaders(), body: jsonEncode(body));
-    print("----------Dao 2-----------");
-    print("$name  Response Status Code : ${response.statusCode}");
-    print("$name  Response body : ${response.body}");
-    print("----------Dao 3-----------");
-    return response;
-  }
-
-  Future<http.Response> _patch(String name, String path, Map<String, dynamic> body) async {
-    final url = _uri(path, const {});
-    print("----------Dao 1----------");
-    print("$name  Request body : ${jsonEncode(body)}");
-    final response = await CustomHttpClient.client.patch(url, headers: Config.authHeaders(), body: jsonEncode(body));
-    print("----------Dao 2-----------");
-    print("$name  Response Status Code : ${response.statusCode}");
-    print("$name  Response body : ${response.body}");
-    print("----------Dao 3-----------");
-    return response;
-  }
+  Future<http.Response> _patch(String name, String path, Map<String, dynamic> body) =>
+      ApiClient.patch(name, ApiClient.uri(path), body);
 }

@@ -1,48 +1,14 @@
-import 'package:pos_billing/dao/http_client_function.dart';
-import 'package:pos_billing/helper/config.dart';
+import 'package:http/http.dart' as http;
+import 'package:pos_billing/dao/api_client.dart';
 
 class WarehouseDao {
-  Future getWarehouseByCode({
-    required String warehouseCode,
-  }) async {
-    var url = '${Config.url}/warehouse/code/${Uri.encodeComponent(warehouseCode)}';
-
-    print("----------Dao 1----------");
-
-    final response = await CustomHttpClient.client.get(
-      Uri.parse(url),
-      headers: Config.authHeaders(),
-    );
-
-    print("----------Dao 2-----------");
-
-    print("getWarehouseByCode  Response Status Code : ${response.statusCode}");
-    print("getWarehouseByCode  Response body : ${response.body}");
-
-    print("----------Dao 3-----------");
-
-    return response;
+  /// GET /warehouse/code/:code
+  Future<http.Response> getWarehouseByCode({required String warehouseCode}) {
+    return ApiClient.get('getWarehouseByCode', ApiClient.uri('/warehouse/code/${Uri.encodeComponent(warehouseCode)}'));
   }
 
-  Future getWarehouseById({
-    required String warehouseId,
-  }) async {
-    var url = '${Config.url}/warehouse/$warehouseId';
-
-    print("----------Dao 1----------");
-
-    final response = await CustomHttpClient.client.get(
-      Uri.parse(url),
-      headers: Config.authHeaders(),
-    );
-
-    print("----------Dao 2-----------");
-
-    print("getWarehouseById  Response Status Code : ${response.statusCode}");
-    print("getWarehouseById  Response body : ${response.body}");
-
-    print("----------Dao 3-----------");
-
-    return response;
+  /// GET /warehouse/:id
+  Future<http.Response> getWarehouseById({required String warehouseId}) {
+    return ApiClient.get('getWarehouseById', ApiClient.uri('/warehouse/$warehouseId'));
   }
 }

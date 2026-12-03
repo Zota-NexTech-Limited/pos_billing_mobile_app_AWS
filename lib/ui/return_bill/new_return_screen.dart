@@ -230,7 +230,7 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
-          backgroundColor: COLORS.background,
+          backgroundColor: AppColors.background,
           body: Column(
             children: [
               AppHeaderBar(
@@ -246,7 +246,7 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
               : BillBottomBar(
                   caption: 'Refund',
                   amount: t.total,
-                  amountColor: COLORS.error,
+                  amountColor: AppColors.error,
                   subtitle: selectedRows.isEmpty
                       ? 'No items selected'
                       : '${selectedRows.length} ${selectedRows.length == 1 ? 'item' : 'items'} · ${Money.qty(t.itemCount)} qty',
@@ -296,23 +296,23 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
                 children: [
                   SummaryRow(label: 'Items value', value: Money.format(t.subtotal)),
                   if (t.lineDiscount > 0)
-                    SummaryRow(label: 'Item discounts', value: '− ${Money.format(t.lineDiscount)}', valueColor: COLORS.success),
+                    SummaryRow(label: 'Item discounts', value: '− ${Money.format(t.lineDiscount)}', valueColor: AppColors.success),
                   if (t.invoiceDiscount > 0)
                     SummaryRow(
                       label: 'Invoice discount share',
                       value: '− ${Money.format(t.invoiceDiscount)}',
-                      valueColor: COLORS.success,
+                      valueColor: AppColors.success,
                     ),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-                    child: Divider(height: 1, color: COLORS.divider),
+                    child: Divider(height: 1, color: AppColors.divider),
                   ),
-                  SummaryRow(label: 'Refund total', value: Money.format(t.total), emphasis: true, valueColor: COLORS.error),
+                  SummaryRow(label: 'Refund total', value: Money.format(t.total), emphasis: true, valueColor: AppColors.error),
                   const SizedBox(height: 2),
                   const Align(
                     alignment: Alignment.centerLeft,
                     child: Text('Rounded to the nearest rupee, same as the bill',
-                        style: TextStyle(fontSize: 11, color: COLORS.inputHint)),
+                        style: TextStyle(fontSize: 11, color: AppColors.inputHint)),
                   ),
                 ],
               ),
@@ -333,7 +333,7 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
           ? _SelectBillPrompt(onTap: pickBill, error: loadError, loading: loadingBill)
           : Container(
               padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: BoxDecoration(color: COLORS.accentLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+              decoration: BoxDecoration(color: AppColors.accentLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
               child: Row(
                 children: [
                   Expanded(
@@ -341,22 +341,22 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(b.sale.invoiceNumber,
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: COLORS.accentDark)),
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.accentDark)),
                         const SizedBox(height: 2),
                         Text(b.sale.displayCustomer,
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: COLORS.textPrimary)),
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                         const SizedBox(height: 2),
                         Text('${BillDateFormat.dateTime(b.sale.created)}  ·  ${b.paymentSummary.isEmpty ? '—' : b.paymentSummary}',
-                            style: const TextStyle(fontSize: 11.5, color: COLORS.iconDefault)),
+                            style: const TextStyle(fontSize: 11.5, color: AppColors.iconDefault)),
                       ],
                     ),
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Text('Billed', style: TextStyle(fontSize: 11, color: COLORS.iconDefault)),
+                      const Text('Billed', style: TextStyle(fontSize: 11, color: AppColors.iconDefault)),
                       Text(Money.format(b.sale.totalAmount),
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: COLORS.textPrimary)),
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                     ],
                   ),
                 ],
@@ -390,7 +390,7 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
           if (rows.isEmpty)
             const Padding(
               padding: EdgeInsets.all(AppSpacing.md),
-              child: Text('This bill has no returnable items', style: TextStyle(color: COLORS.iconDefault)),
+              child: Text('This bill has no returnable items', style: TextStyle(color: AppColors.iconDefault)),
             ),
         ],
       ),
@@ -403,9 +403,9 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
     final perUnit = r.billedQty > 0 ? r.lineTotal / r.billedQty : r.price;
     LineDetailsSheet.showSaleLine(context, src, extra: [
       InfoItem('Sold', Money.qty(r.billedQty)),
-      InfoItem('Returning', Money.qty(r.returnQty), color: COLORS.primary),
+      InfoItem('Returning', Money.qty(r.returnQty), color: AppColors.primary),
       InfoItem('Paid per unit', Money.format(perUnit)),
-      InfoItem('Est. refund', Money.format(perUnit * r.returnQty), color: COLORS.error),
+      InfoItem('Est. refund', Money.format(perUnit * r.returnQty), color: AppColors.error),
     ]);
   }
 
@@ -431,13 +431,13 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
                           reasonController.text = r;
                           showReasonError = false;
                         }),
-                selectedColor: COLORS.accentLight,
-                backgroundColor: COLORS.cardBackground,
-                side: BorderSide(color: sel ? COLORS.primary : COLORS.border),
+                selectedColor: AppColors.accentLight,
+                backgroundColor: AppColors.cardBackground,
+                side: BorderSide(color: sel ? AppColors.primary : AppColors.border),
                 labelStyle: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: sel ? COLORS.primary : COLORS.textPrimary,
+                  color: sel ? AppColors.primary : AppColors.textPrimary,
                 ),
                 visualDensity: VisualDensity.compact,
               );
@@ -450,7 +450,7 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
             maxLength: 200,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => setState(() => showReasonError = false),
-            cursorColor: COLORS.inputCursor,
+            cursorColor: AppColors.inputCursor,
             style: const TextStyle(fontSize: 14),
             decoration: _decoration(
               hint: 'Why is the customer returning? *',
@@ -465,7 +465,7 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
             minLines: 1,
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
-            cursorColor: COLORS.inputCursor,
+            cursorColor: AppColors.inputCursor,
             style: const TextStyle(fontSize: 14),
             decoration: _decoration(hint: 'Remarks (optional)'),
           ),
@@ -477,31 +477,31 @@ class _NewReturnScreenState extends State<NewReturnScreen> {
   static InputDecoration _decoration({required String hint, String? error}) => InputDecoration(
         isDense: true,
         hintText: hint,
-        hintStyle: const TextStyle(color: COLORS.inputHint, fontSize: 14),
+        hintStyle: const TextStyle(color: AppColors.inputHint, fontSize: 14),
         errorText: error,
         counterText: '',
         filled: true,
-        fillColor: COLORS.inputFill,
+        fillColor: AppColors.inputFill,
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.inputBorder),
+          borderSide: const BorderSide(color: AppColors.inputBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.inputBorder),
+          borderSide: const BorderSide(color: AppColors.inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.inputBorderFocused, width: 1.4),
+          borderSide: const BorderSide(color: AppColors.inputBorderFocused, width: 1.4),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.inputBorderError),
+          borderSide: const BorderSide(color: AppColors.inputBorderError),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.inputBorderError, width: 1.4),
+          borderSide: const BorderSide(color: AppColors.inputBorderError, width: 1.4),
         ),
       );
 }
@@ -516,7 +516,7 @@ class _SelectBillPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: COLORS.accentLight,
+      color: AppColors.accentLight,
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
         onTap: loading ? null : onTap,
@@ -526,7 +526,7 @@ class _SelectBillPrompt extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(color: COLORS.secondary, width: 1.4),
+            border: Border.all(color: AppColors.secondary, width: 1.4),
           ),
           child: Column(
             children: [
@@ -534,25 +534,25 @@ class _SelectBillPrompt extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: COLORS.primary,
+                  color: AppColors.primary,
                   shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: COLORS.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))],
+                  boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))],
                 ),
                 child: loading
                     ? const Padding(
                         padding: EdgeInsets.all(15),
-                        child: CircularProgressIndicator(strokeWidth: 2.4, color: COLORS.iconOnPrimary),
+                        child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.iconOnPrimary),
                       )
-                    : const Icon(Icons.search_rounded, color: COLORS.iconOnPrimary, size: 26),
+                    : const Icon(Icons.search_rounded, color: AppColors.iconOnPrimary, size: 26),
               ),
               AppSpacing.gapSm,
               const Text('Select the bill',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: COLORS.accentDark)),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.accentDark)),
               const SizedBox(height: 2),
               Text(
                 error ?? 'Search by invoice number, customer or phone',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: error != null ? COLORS.error : COLORS.iconDefault),
+                style: TextStyle(fontSize: 12, color: error != null ? AppColors.error : AppColors.iconDefault),
               ),
             ],
           ),
@@ -585,9 +585,9 @@ class _ReturnRowTile extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: selected ? COLORS.cardBackground : COLORS.inputFill,
+        color: selected ? AppColors.cardBackground : AppColors.inputFill,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: selected ? COLORS.primary.withValues(alpha: 0.55) : COLORS.border, width: selected ? 1.3 : 1),
+        border: Border.all(color: selected ? AppColors.primary.withValues(alpha: 0.55) : AppColors.border, width: selected ? 1.3 : 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -598,7 +598,7 @@ class _ReturnRowTile extends StatelessWidget {
               Icon(
                 selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
                 size: 20,
-                color: selected ? COLORS.primary : COLORS.iconDisabled,
+                color: selected ? AppColors.primary : AppColors.iconDisabled,
               ),
               AppSpacing.gapXs,
               Expanded(
@@ -609,7 +609,7 @@ class _ReturnRowTile extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: selected ? COLORS.textPrimary : COLORS.iconDefault,
+                          color: selected ? AppColors.textPrimary : AppColors.iconDefault,
                         )),
                     const SizedBox(height: 2),
                     Text(
@@ -618,7 +618,7 @@ class _ReturnRowTile extends StatelessWidget {
                         if (row.expiryDate != null) 'Exp ${BillDateFormat.expiry(row.expiryDate)}',
                         'Sold ${Money.qty(row.billedQty)}${row.uomName.isEmpty ? '' : ' ${row.uomName}'}',
                       ].join('  ·  '),
-                      style: const TextStyle(fontSize: 11.5, color: COLORS.inputHint, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: 11.5, color: AppColors.inputHint, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -631,8 +631,8 @@ class _ReturnRowTile extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Details', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: COLORS.primary)),
-                      Icon(Icons.chevron_right_rounded, size: 18, color: COLORS.primary),
+                      Text('Details', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                      Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.primary),
                     ],
                   ),
                 ),
@@ -647,13 +647,13 @@ class _ReturnRowTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('${Money.format(perUnit)} / unit paid',
-                        style: const TextStyle(fontSize: 11.5, color: COLORS.iconDefault)),
+                        style: const TextStyle(fontSize: 11.5, color: AppColors.iconDefault)),
                     Text(
                       selected ? Money.format(perUnit * row.returnQty) : 'Not returned',
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w800,
-                        color: selected ? COLORS.error : COLORS.iconDisabled,
+                        color: selected ? AppColors.error : AppColors.iconDisabled,
                       ),
                     ),
                   ],
@@ -674,7 +674,7 @@ class _ReturnRowTile extends StatelessWidget {
             Row(
               children: [
                 const Expanded(
-                  child: Text('Free quantity', style: TextStyle(fontSize: 12, color: COLORS.iconDefault, fontWeight: FontWeight.w600)),
+                  child: Text('Free quantity', style: TextStyle(fontSize: 12, color: AppColors.iconDefault, fontWeight: FontWeight.w600)),
                 ),
                 QtyStepper(
                   value: row.freeQty,

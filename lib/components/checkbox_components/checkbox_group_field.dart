@@ -52,7 +52,7 @@ class CheckboxGroupField extends StatelessWidget {
                 .toList(),
           ),
           if (state.hasError)
-            Text(state.errorText!, style: const TextStyle(color: COLORS.inputErrorText, fontSize: 12)),
+            Text(state.errorText!, style: const TextStyle(color: AppColors.inputErrorText, fontSize: 12)),
         ],
       ),
     );

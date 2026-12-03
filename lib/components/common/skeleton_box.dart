@@ -14,7 +14,7 @@ class SkeletonBox extends StatelessWidget {
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(color: COLORS.divider, borderRadius: BorderRadius.circular(radius)),
+      decoration: BoxDecoration(color: AppColors.divider, borderRadius: BorderRadius.circular(radius)),
     );
   }
 }

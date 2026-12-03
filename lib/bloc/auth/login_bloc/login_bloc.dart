@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:pos_billing/dao/auth_dao.dart';
 import 'package:pos_billing/models/auth/auth_session_model.dart';
+import 'package:pos_billing/helper/app_log.dart';
 
 part 'login_event.dart';
 part 'login_state.dart';
@@ -55,7 +56,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         ));
       }
     } catch (error) {
-      print("The error of LoginFailedState : $error");
+      AppLog.d("The error of LoginFailedState : $error");
       emit(const LoginFailedState(message: "Couldn't reach the server. Check your internet connection."));
     }
   }

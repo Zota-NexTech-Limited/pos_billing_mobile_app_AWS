@@ -29,7 +29,7 @@ class BillingSheet extends StatelessWidget {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      barrierColor: COLORS.overlay,
+      barrierColor: AppColors.overlay,
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: expand ? FractionallySizedBox(heightFactor: 0.92, child: builder(ctx)) : builder(ctx),
@@ -41,7 +41,7 @@ class BillingSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: COLORS.background,
+        color: AppColors.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusXl)),
       ),
       child: Column(
@@ -56,9 +56,9 @@ class BillingSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
               decoration: BoxDecoration(
-                color: COLORS.cardBackground,
+                color: AppColors.cardBackground,
                 boxShadow: [
-                  BoxShadow(color: COLORS.shadow.withValues(alpha: 0.15), blurRadius: 14, offset: const Offset(0, -4)),
+                  BoxShadow(color: AppColors.shadow.withValues(alpha: 0.15), blurRadius: 14, offset: const Offset(0, -4)),
                 ],
               ),
               child: SafeArea(top: false, child: footer!),
@@ -88,15 +88,15 @@ class SheetHint extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
-              decoration: BoxDecoration(color: COLORS.primary.withValues(alpha: 0.08), shape: BoxShape.circle),
-              child: Icon(icon, size: 34, color: COLORS.primary),
+              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), shape: BoxShape.circle),
+              child: Icon(icon, size: 34, color: AppColors.primary),
             ),
             AppSpacing.gapMd,
-            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
             AppSpacing.gapXxs,
             Text(message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, color: COLORS.iconDefault, height: 1.4)),
+                style: const TextStyle(fontSize: 13, color: AppColors.iconDefault, height: 1.4)),
           ],
         ),
       ),

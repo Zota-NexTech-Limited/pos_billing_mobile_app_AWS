@@ -44,9 +44,9 @@ class QtyStepper extends StatelessWidget {
     final canInc = enabled && (max == null || value < max!);
     return Container(
       decoration: BoxDecoration(
-        color: COLORS.inputFill,
+        color: AppColors.inputFill,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: COLORS.border),
+        border: Border.all(color: AppColors.border),
       ),
       padding: const EdgeInsets.all(3),
       child: Row(
@@ -70,7 +70,7 @@ class QtyStepper extends StatelessWidget {
                 style: TextStyle(
                   fontSize: compact ? 14 : 15.5,
                   fontWeight: FontWeight.w800,
-                  color: enabled ? COLORS.textPrimary : COLORS.iconDisabled,
+                  color: enabled ? AppColors.textPrimary : AppColors.iconDisabled,
                 ),
               ),
             ),
@@ -101,13 +101,13 @@ class _StepButton extends StatelessWidget {
     final bg = !enabled
         ? Colors.transparent
         : filled
-            ? COLORS.primary
-            : COLORS.cardBackground;
+            ? AppColors.primary
+            : AppColors.cardBackground;
     final fg = !enabled
-        ? COLORS.iconDisabled
+        ? AppColors.iconDisabled
         : filled
-            ? COLORS.iconOnPrimary
-            : COLORS.primary;
+            ? AppColors.iconOnPrimary
+            : AppColors.primary;
     return Material(
       color: bg,
       borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -152,7 +152,7 @@ class _QtyDialogState extends State<_QtyDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: COLORS.cardBackground,
+      backgroundColor: AppColors.cardBackground,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
       title: const Text('Quantity', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
       content: TextField(
@@ -160,22 +160,22 @@ class _QtyDialogState extends State<_QtyDialog> {
         autofocus: true,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}'))],
-        cursorColor: COLORS.inputCursor,
+        cursorColor: AppColors.inputCursor,
         onSubmitted: (_) => _submit(),
         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
         decoration: InputDecoration(
           helperText: widget.max == null ? null : 'Max ${Money.qty(widget.max!)}',
-          focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: COLORS.primary, width: 2)),
+          focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.primary, width: 2)),
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel', style: TextStyle(color: COLORS.iconDefault)),
+          child: const Text('Cancel', style: TextStyle(color: AppColors.iconDefault)),
         ),
         TextButton(
           onPressed: _submit,
-          child: const Text('Done', style: TextStyle(color: COLORS.primary, fontWeight: FontWeight.w700)),
+          child: const Text('Done', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
         ),
       ],
     );

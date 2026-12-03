@@ -26,7 +26,7 @@ class SectionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: COLORS.cardBackground,
+      color: AppColors.cardBackground,
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
         onTap: onTap,
@@ -35,7 +35,7 @@ class SectionTile extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(color: COLORS.border),
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
@@ -43,10 +43,10 @@ class SectionTile extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: _hasData ? COLORS.navyLight : COLORS.inputFill,
+                  color: _hasData ? AppColors.navyLight : AppColors.inputFill,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                 ),
-                child: Icon(section.icon, size: 22, color: _hasData ? COLORS.primary : COLORS.iconDefault),
+                child: Icon(section.icon, size: 22, color: _hasData ? AppColors.primary : AppColors.iconDefault),
               ),
               AppSpacing.gapSm,
               Expanded(
@@ -60,7 +60,7 @@ class SectionTile extends StatelessWidget {
                             section.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+                            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                           ),
                         ),
                         if (isRequired && !_hasData) ...[
@@ -68,7 +68,7 @@ class SectionTile extends StatelessWidget {
                           Container(
                             width: 7,
                             height: 7,
-                            decoration: const BoxDecoration(color: COLORS.error, shape: BoxShape.circle),
+                            decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
                           ),
                         ],
                       ],
@@ -78,14 +78,14 @@ class SectionTile extends StatelessWidget {
                       subtitle ?? section.description,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12.5, color: COLORS.iconDefault),
+                      style: const TextStyle(fontSize: 12.5, color: AppColors.iconDefault),
                     ),
                   ],
                 ),
               ),
               AppSpacing.gapXs,
               _statusWidget(),
-              const Icon(Icons.chevron_right_rounded, color: COLORS.iconDisabled),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.iconDisabled),
             ],
           ),
         ),
@@ -97,34 +97,34 @@ class SectionTile extends StatelessWidget {
     if (section.readOnly) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: COLORS.inputFill, border: Border.all(color: COLORS.border)),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: AppColors.inputFill, border: Border.all(color: AppColors.border)),
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.visibility_outlined, size: 14, color: COLORS.iconDefault),
+            Icon(Icons.visibility_outlined, size: 14, color: AppColors.iconDefault),
             SizedBox(width: 3),
-            Text('View', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: COLORS.iconDefault)),
+            Text('View', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.iconDefault)),
           ],
         ),
       );
     }
     // filled (or has at least one record) → green tick
     if (_hasData) {
-      return const Icon(Icons.check_circle_rounded, size: 22, color: COLORS.success);
+      return const Icon(Icons.check_circle_rounded, size: 22, color: AppColors.success);
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        color: COLORS.accentLight,
-        border: Border.all(color: COLORS.accent.withValues(alpha: 0.4)),
+        color: AppColors.accentLight,
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
       ),
       child: const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Add', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: COLORS.accent)),
+          Text('Add', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.accent)),
           SizedBox(width: 2),
-          Icon(Icons.add_rounded, size: 14, color: COLORS.accent),
+          Icon(Icons.add_rounded, size: 14, color: AppColors.accent),
         ],
       ),
     );

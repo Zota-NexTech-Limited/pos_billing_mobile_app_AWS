@@ -20,7 +20,7 @@ class AppStateView extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
-    this.iconColor = COLORS.iconPrimary,
+    this.iconColor = AppColors.iconPrimary,
   });
 
   @override
@@ -45,14 +45,14 @@ class AppStateView extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
               ),
               if (message != null) ...[
                 AppSpacing.gapXs,
                 Text(
                   message!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 13.5, color: COLORS.iconDefault, height: 1.4),
+                  style: const TextStyle(fontSize: 13.5, color: AppColors.iconDefault, height: 1.4),
                 ),
               ],
               if (actionLabel != null && onAction != null) ...[

@@ -165,11 +165,11 @@ class AppTextField extends StatelessWidget {
     if (prefix != null) return prefix;
     switch (type) {
       case FieldType.phone:
-        return const Icon(Icons.phone_outlined, size: 20, color: COLORS.inputPrefixIcon);
+        return const Icon(Icons.phone_outlined, size: 20, color: AppColors.inputPrefixIcon);
       case FieldType.pincode:
-        return const Icon(Icons.location_on_outlined, size: 20, color: COLORS.inputPrefixIcon);
+        return const Icon(Icons.location_on_outlined, size: 20, color: AppColors.inputPrefixIcon);
       case FieldType.amount:
-        return const Icon(Icons.currency_rupee_rounded, size: 18, color: COLORS.inputPrefixIcon);
+        return const Icon(Icons.currency_rupee_rounded, size: 18, color: AppColors.inputPrefixIcon);
       default:
         return null;
     }
@@ -180,11 +180,11 @@ class AppTextField extends StatelessWidget {
     if (isLoading) {
       return const Padding(
         padding: EdgeInsets.all(14),
-        child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: COLORS.primary)),
+        child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
       );
     }
-    if (isVerified) return const Icon(Icons.check_circle_rounded, size: 20, color: COLORS.success);
-    if (type == FieldType.locked) return const Icon(Icons.lock_outline_rounded, size: 18, color: COLORS.iconDisabled);
+    if (isVerified) return const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.success);
+    if (type == FieldType.locked) return const Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.iconDisabled);
     if (suggestions.isNotEmpty) return _suggestionMenu();
     return null;
   }
@@ -192,8 +192,8 @@ class AppTextField extends StatelessWidget {
   Widget _suggestionMenu() {
     return PopupMenuButton<String>(
       tooltip: 'Choose $label',
-      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: COLORS.iconDefault),
-      color: COLORS.dropdownBackground,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.iconDefault),
+      color: AppColors.dropdownBackground,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
       onSelected: (value) {
         controller.text = value;
@@ -206,7 +206,7 @@ class AppTextField extends StatelessWidget {
                   s,
                   style: TextStyle(
                     fontSize: 14,
-                    color: s == controller.text ? COLORS.primary : COLORS.dropdownText,
+                    color: s == controller.text ? AppColors.primary : AppColors.dropdownText,
                     fontWeight: s == controller.text ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),

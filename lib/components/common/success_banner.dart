@@ -15,22 +15,22 @@ class SuccessBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.xxs, AppSpacing.sm),
       decoration: BoxDecoration(
-        color: COLORS.success.withValues(alpha: 0.08),
+        color: AppColors.success.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: COLORS.success.withValues(alpha: 0.3)),
+        border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle_rounded, color: COLORS.success, size: 24),
+          const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 24),
           AppSpacing.gapSm,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.success)),
+                Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.success)),
                 if (message != null) ...[
                   AppSpacing.gapXxs,
-                  Text(message!, style: const TextStyle(fontSize: 12.5, color: COLORS.textPrimary, height: 1.35)),
+                  Text(message!, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary, height: 1.35)),
                 ],
               ],
             ),
@@ -38,7 +38,7 @@ class SuccessBanner extends StatelessWidget {
           if (onClose != null)
             IconButton(
               onPressed: onClose,
-              icon: const Icon(Icons.close_rounded, size: 18, color: COLORS.iconDefault),
+              icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.iconDefault),
             ),
         ],
       ),

@@ -190,12 +190,12 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
                 height: AppSpacing.fieldHeight,
                 width: AppSpacing.fieldHeight,
                 child: Material(
-                  color: COLORS.primary,
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                   child: InkWell(
                     onTap: openAddForm,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                    child: const Icon(Icons.person_add_alt_1_rounded, color: COLORS.iconOnPrimary, size: 22),
+                    child: const Icon(Icons.person_add_alt_1_rounded, color: AppColors.iconOnPrimary, size: 22),
                   ),
                 ),
               ),
@@ -210,7 +210,7 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
 
   Widget listBody() {
     if (loading) {
-      return const Center(child: CircularProgressIndicator(color: COLORS.primary, strokeWidth: 2.4));
+      return const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
     }
     if (error != null) {
       return Center(
@@ -232,8 +232,8 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
           leading: Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: COLORS.inputFill, shape: BoxShape.circle, border: Border.all(color: COLORS.border)),
-            child: const Icon(Icons.storefront_rounded, size: 20, color: COLORS.iconDefault),
+            decoration: BoxDecoration(color: AppColors.inputFill, shape: BoxShape.circle, border: Border.all(color: AppColors.border)),
+            child: const Icon(Icons.storefront_rounded, size: 20, color: AppColors.iconDefault),
           ),
           title: 'Walk-in customer',
           subtitle: 'Bill without a customer',
@@ -281,7 +281,7 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: saving ? null : () => setState(() => adding = false),
-                style: TextButton.styleFrom(foregroundColor: COLORS.primary, padding: EdgeInsets.zero),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary, padding: EdgeInsets.zero),
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
                 label: const Text('Back to list', style: TextStyle(fontWeight: FontWeight.w700)),
               ),
@@ -296,10 +296,10 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
               showSelectedIcon: false,
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? COLORS.accentLight : COLORS.cardBackground),
+                    (states) => states.contains(WidgetState.selected) ? AppColors.accentLight : AppColors.cardBackground),
                 foregroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? COLORS.primary : COLORS.textPrimary),
-                side: const WidgetStatePropertyAll(BorderSide(color: COLORS.border)),
+                    (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textPrimary),
+                side: const WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
               ),
             ),
             AppSpacing.gapMd,
@@ -341,7 +341,7 @@ class _CustomerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? COLORS.accentLight : COLORS.cardBackground,
+      color: selected ? AppColors.accentLight : AppColors.cardBackground,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: InkWell(
         onTap: onTap,
@@ -350,7 +350,7 @@ class _CustomerTile extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: selected ? COLORS.primary : COLORS.border),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.border),
           ),
           child: Row(
             children: [
@@ -363,18 +363,18 @@ class _CustomerTile extends StatelessWidget {
                     Text(title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                     if (subtitle.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: COLORS.iconDefault, fontWeight: FontWeight.w500)),
+                          style: const TextStyle(fontSize: 12, color: AppColors.iconDefault, fontWeight: FontWeight.w500)),
                     ],
                   ],
                 ),
               ),
-              if (selected) const Icon(Icons.check_circle_rounded, color: COLORS.primary, size: 20),
+              if (selected) const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20),
             ],
           ),
         ),

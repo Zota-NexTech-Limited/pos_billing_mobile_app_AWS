@@ -86,10 +86,10 @@ class _ToastStyle {
   const _ToastStyle(this.color, this.tint, this.icon);
 
   static _ToastStyle of(ToastType type) => switch (type) {
-        ToastType.success => const _ToastStyle(COLORS.success, Color(0xFFE8F6EF), Icons.check_circle_rounded),
-        ToastType.error => const _ToastStyle(COLORS.error, Color(0xFFFDECEC), Icons.error_rounded),
-        ToastType.warning => const _ToastStyle(COLORS.warning, COLORS.goldLight, Icons.warning_amber_rounded),
-        ToastType.info => const _ToastStyle(COLORS.primary, COLORS.accentLight, Icons.info_rounded),
+        ToastType.success => const _ToastStyle(AppColors.success, Color(0xFFE8F6EF), Icons.check_circle_rounded),
+        ToastType.error => const _ToastStyle(AppColors.error, Color(0xFFFDECEC), Icons.error_rounded),
+        ToastType.warning => const _ToastStyle(AppColors.warning, AppColors.goldLight, Icons.warning_amber_rounded),
+        ToastType.info => const _ToastStyle(AppColors.primary, AppColors.accentLight, Icons.info_rounded),
       };
 }
 
@@ -177,7 +177,7 @@ class _ToastViewState extends State<_ToastView> with TickerProviderStateMixin {
               color: Colors.transparent,
               child: Container(
                 decoration: BoxDecoration(
-                  color: COLORS.cardBackground,
+                  color: AppColors.cardBackground,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   border: Border.all(color: style.color, width: 1.4),
                   boxShadow: [
@@ -188,7 +188,7 @@ class _ToastViewState extends State<_ToastView> with TickerProviderStateMixin {
                       offset: const Offset(0, 8),
                     ),
                     BoxShadow(
-                      color: COLORS.shadow.withValues(alpha: 0.18),
+                      color: AppColors.shadow.withValues(alpha: 0.18),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -230,7 +230,7 @@ class _ToastViewState extends State<_ToastView> with TickerProviderStateMixin {
                                     widget.message,
                                     maxLines: 3,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 13, color: COLORS.textPrimary, height: 1.35),
+                                    style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.35),
                                   ),
                                 ],
                               ),
@@ -238,7 +238,7 @@ class _ToastViewState extends State<_ToastView> with TickerProviderStateMixin {
                             IconButton(
                               onPressed: dismiss,
                               visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.close_rounded, size: 18, color: COLORS.iconDefault),
+                              icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.iconDefault),
                             ),
                           ],
                         ),

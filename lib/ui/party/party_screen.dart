@@ -183,7 +183,7 @@ class _PartyScreenState extends State<PartyScreen> {
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
-          backgroundColor: COLORS.background,
+          backgroundColor: AppColors.background,
           body: Column(
             children: [
               /// Fixed header – doesn't scroll with the list
@@ -221,7 +221,7 @@ class _PartyScreenState extends State<PartyScreen> {
               ),
               Expanded(
                 child: RefreshIndicator(
-                  color: COLORS.primary,
+                  color: AppColors.primary,
                   onRefresh: () {
                     return Future.delayed(const Duration(milliseconds: 200), () {
                       callEvent();
@@ -245,7 +245,7 @@ class _PartyScreenState extends State<PartyScreen> {
     if (isError) {
       return ScrollableStateView(
         icon: Icons.cloud_off_rounded,
-        iconColor: COLORS.error,
+        iconColor: AppColors.error,
         title: 'Couldn\'t load parties',
         message: errorMessage,
         actionLabel: 'Try again',

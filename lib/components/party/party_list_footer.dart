@@ -31,26 +31,26 @@ class PartyListFooter extends StatelessWidget {
       return const SizedBox(
         width: 24,
         height: 24,
-        child: CircularProgressIndicator(strokeWidth: 2.4, color: COLORS.primary),
+        child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.primary),
       );
     }
     if (error != null) {
       return TextButton.icon(
         onPressed: onRetry,
-        icon: const Icon(Icons.refresh_rounded, color: COLORS.error, size: 18),
-        label: const Text('Couldn\'t load more · Retry', style: TextStyle(color: COLORS.error)),
+        icon: const Icon(Icons.refresh_rounded, color: AppColors.error, size: 18),
+        label: const Text('Couldn\'t load more · Retry', style: TextStyle(color: AppColors.error)),
       );
     }
     if (hasReachedEnd) {
       return const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(width: 28, child: Divider(color: COLORS.border)),
+          SizedBox(width: 28, child: Divider(color: AppColors.border)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            child: Text('You\'ve reached the end', style: TextStyle(fontSize: 12, color: COLORS.inputHint)),
+            child: Text('You\'ve reached the end', style: TextStyle(fontSize: 12, color: AppColors.inputHint)),
           ),
-          SizedBox(width: 28, child: Divider(color: COLORS.border)),
+          SizedBox(width: 28, child: Divider(color: AppColors.border)),
         ],
       );
     }

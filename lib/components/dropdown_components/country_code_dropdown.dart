@@ -24,7 +24,7 @@ class CountryCodeDropdown extends StatelessWidget {
       initialValue: value,
       onSelected: onChanged,
       offset: Offset(0, height + AppSpacing.xxs),
-      color: COLORS.dropdownBackground,
+      color: AppColors.dropdownBackground,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
       itemBuilder: (_) => CountryCode.all
           .map((c) => PopupMenuItem<CountryCode>(
@@ -33,12 +33,12 @@ class CountryCodeDropdown extends StatelessWidget {
                   children: [
                     Text(c.flag, style: const TextStyle(fontSize: 18)),
                     AppSpacing.gapXs,
-                    Expanded(child: Text(c.name, style: const TextStyle(fontSize: 14, color: COLORS.dropdownText))),
+                    Expanded(child: Text(c.name, style: const TextStyle(fontSize: 14, color: AppColors.dropdownText))),
                     Text(c.dialCode,
-                        style: const TextStyle(fontSize: 14, color: COLORS.iconDefault, fontWeight: FontWeight.w600)),
+                        style: const TextStyle(fontSize: 14, color: AppColors.iconDefault, fontWeight: FontWeight.w600)),
                     if (c.isoCode == value.isoCode) ...[
                       AppSpacing.gapXs,
-                      const Icon(Icons.check_rounded, size: 18, color: COLORS.primary),
+                      const Icon(Icons.check_rounded, size: 18, color: AppColors.primary),
                     ],
                   ],
                 ),
@@ -48,9 +48,9 @@ class CountryCodeDropdown extends StatelessWidget {
         height: height,
         padding: const EdgeInsets.only(left: AppSpacing.sm, right: AppSpacing.xxs),
         decoration: BoxDecoration(
-          color: COLORS.inputFillFocused,
+          color: AppColors.inputFillFocused,
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          border: Border.all(color: COLORS.inputBorder),
+          border: Border.all(color: AppColors.inputBorder),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -58,8 +58,8 @@ class CountryCodeDropdown extends StatelessWidget {
             Text(value.flag, style: const TextStyle(fontSize: 18)),
             AppSpacing.gapXs,
             Text(value.dialCode,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: COLORS.inputText)),
-            const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: COLORS.iconDefault),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.inputText)),
+            const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: AppColors.iconDefault),
           ],
         ),
       ),

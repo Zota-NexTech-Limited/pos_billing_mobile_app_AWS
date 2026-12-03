@@ -42,8 +42,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       backgroundColor: Colors.black,
       appBar: AppBar(
         title: const Text('Scan Barcode', style: TextStyle(fontWeight: FontWeight.w700)),
-        backgroundColor: COLORS.primary,
-        foregroundColor: COLORS.iconOnPrimary,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.iconOnPrimary,
       ),
       body: MobileScanner(
         controller: controller,

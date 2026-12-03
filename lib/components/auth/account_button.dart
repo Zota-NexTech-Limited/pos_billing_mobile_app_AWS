@@ -75,9 +75,9 @@ class AccountSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(s.displayName,
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: COLORS.textPrimary)),
+                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                       const SizedBox(height: 2),
-                      Text(s.email, style: const TextStyle(fontSize: 13, color: COLORS.iconDefault)),
+                      Text(s.email, style: const TextStyle(fontSize: 13, color: AppColors.iconDefault)),
                     ],
                   ),
                 ),
@@ -90,23 +90,23 @@ class AccountSheet extends StatelessWidget {
               items: [
                 InfoItem('Role', s.roleName),
                 InfoItem('Phone', s.phone),
-                InfoItem('Store', store.isEmpty ? 'Store' : store, color: s.isBackOffice ? COLORS.warning : COLORS.primary),
+                InfoItem('Store', store.isEmpty ? 'Store' : store, color: s.isBackOffice ? AppColors.warning : AppColors.primary),
               ],
             ),
             if (s.isBackOffice) ...[
               AppSpacing.gapSm,
               Container(
                 padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(color: COLORS.goldLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+                decoration: BoxDecoration(color: AppColors.goldLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline_rounded, size: 16, color: COLORS.tertiary),
+                    Icon(Icons.info_outline_rounded, size: 16, color: AppColors.tertiary),
                     SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
                         'No store selected. To bill or take returns, log out and sign in with your Warehouse Code.',
-                        style: TextStyle(fontSize: 12.5, color: COLORS.tertiary, height: 1.4, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 12.5, color: AppColors.tertiary, height: 1.4, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -120,8 +120,8 @@ class AccountSheet extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => logout(context),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: COLORS.error,
-                  side: BorderSide(color: COLORS.error.withValues(alpha: 0.5)),
+                  foregroundColor: AppColors.error,
+                  side: BorderSide(color: AppColors.error.withValues(alpha: 0.5)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
                 ),
                 icon: const Icon(Icons.logout_rounded),

@@ -29,7 +29,7 @@ class DateRangeField extends StatelessWidget {
         Expanded(child: AppDateField(hint: 'From date', value: fromDate, onTap: onFromTap, onClear: onFromClear)),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          child: Icon(Icons.arrow_forward_rounded, size: 16, color: COLORS.iconDisabled),
+          child: Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.iconDisabled),
         ),
         Expanded(child: AppDateField(hint: 'To date', value: toDate, onTap: onToTap, onClear: onToClear)),
       ],

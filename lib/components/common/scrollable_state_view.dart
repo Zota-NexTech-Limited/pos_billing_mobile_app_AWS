@@ -18,7 +18,7 @@ class ScrollableStateView extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
-    this.iconColor = COLORS.iconPrimary,
+    this.iconColor = AppColors.iconPrimary,
   });
 
   @override

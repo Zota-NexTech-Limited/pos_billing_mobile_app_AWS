@@ -6,6 +6,7 @@ import 'package:pos_billing/helper/billing_calc.dart';
 import 'package:pos_billing/models/billing/pos_sale_model.dart';
 import 'package:pos_billing/models/return_bill/credit_note_model.dart';
 import 'package:pos_billing/repository/billing_repository.dart';
+import 'package:pos_billing/helper/app_log.dart';
 
 part 'return_bill_event.dart';
 part 'return_bill_state.dart';
@@ -53,7 +54,7 @@ class ReturnBillBloc extends Bloc<ReturnBillEvent, ReturnBillState> {
     } on ApiException catch (e) {
       emit(GetReturnBillListFailedState(message: e.message));
     } catch (error) {
-      print("The error of GetReturnBillListFailedState : $error");
+      AppLog.d("The error of GetReturnBillListFailedState : $error");
       emit(const GetReturnBillListFailedState(message: "Something went wrong"));
     }
   }
@@ -67,7 +68,7 @@ class ReturnBillBloc extends Bloc<ReturnBillEvent, ReturnBillState> {
     } on ApiException catch (e) {
       emit(GetReturnBillDetailFailedState(message: e.message));
     } catch (error) {
-      print("The error of GetReturnBillDetailFailedState : $error");
+      AppLog.d("The error of GetReturnBillDetailFailedState : $error");
       emit(const GetReturnBillDetailFailedState(message: "Something went wrong"));
     }
   }
@@ -92,7 +93,7 @@ class ReturnBillBloc extends Bloc<ReturnBillEvent, ReturnBillState> {
     } on ApiException catch (e) {
       emit(LoadBillForReturnFailedState(message: e.message));
     } catch (error) {
-      print("The error of LoadBillForReturnFailedState : $error");
+      AppLog.d("The error of LoadBillForReturnFailedState : $error");
       emit(const LoadBillForReturnFailedState(message: "Failed to load bill lines"));
     }
   }
@@ -122,7 +123,7 @@ class ReturnBillBloc extends Bloc<ReturnBillEvent, ReturnBillState> {
             message: BillingRepository.messageOf(json, "Failed to save return bill (${response.statusCode})")));
       }
     } catch (error) {
-      print("The error of CreateReturnBillFailedState : $error");
+      AppLog.d("The error of CreateReturnBillFailedState : $error");
       emit(const CreateReturnBillFailedState(message: "Couldn't reach the server"));
     }
   }
@@ -145,7 +146,7 @@ class ReturnBillBloc extends Bloc<ReturnBillEvent, ReturnBillState> {
                 BillingRepository.decode(response), "Failed to void return bill (${response.statusCode})")));
       }
     } catch (error) {
-      print("The error of VoidReturnBillFailedState : $error");
+      AppLog.d("The error of VoidReturnBillFailedState : $error");
       emit(const VoidReturnBillFailedState(message: "Couldn't reach the server"));
     }
   }

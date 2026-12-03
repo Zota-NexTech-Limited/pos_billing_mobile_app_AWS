@@ -193,7 +193,7 @@ class _PatientInfoSectionScreenState extends State<PatientInfoSectionScreen> {
           else
             AppStateView(
               icon: Icons.cloud_off_rounded,
-              iconColor: COLORS.error,
+              iconColor: AppColors.error,
               title: "Couldn't load",
               message: error,
               actionLabel: 'Try again',

@@ -152,7 +152,7 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
         SizedBox(
           height: 3,
           child: searching
-              ? const LinearProgressIndicator(minHeight: 2, color: COLORS.primary, backgroundColor: Colors.transparent)
+              ? const LinearProgressIndicator(minHeight: 2, color: AppColors.primary, backgroundColor: Colors.transparent)
               : null,
         ),
         Expanded(
@@ -162,7 +162,7 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
             children: [
               if (searchController.text.trim().length < 2 && widget.itemsOnBill.isNotEmpty) ...[
                 const Text('ITEMS ON THIS BILL',
-                    style: TextStyle(fontSize: 11.5, letterSpacing: 0.6, color: COLORS.iconDefault, fontWeight: FontWeight.w700)),
+                    style: TextStyle(fontSize: 11.5, letterSpacing: 0.6, color: AppColors.iconDefault, fontWeight: FontWeight.w700)),
                 AppSpacing.gapXs,
                 Wrap(
                   spacing: AppSpacing.xs,
@@ -170,10 +170,10 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
                   children: widget.itemsOnBill
                       .map((i) => ActionChip(
                             label: Text(i.label),
-                            avatar: const Icon(Icons.swap_horiz_rounded, size: 16, color: COLORS.primary),
-                            labelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
-                            backgroundColor: COLORS.cardBackground,
-                            side: const BorderSide(color: COLORS.border),
+                            avatar: const Icon(Icons.swap_horiz_rounded, size: 16, color: AppColors.primary),
+                            labelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                            backgroundColor: AppColors.cardBackground,
+                            side: const BorderSide(color: AppColors.border),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                             onPressed: () => setTarget(i),
                           ))
@@ -190,7 +190,7 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
                 _ItemTile(
                   title: r.displayName,
                   subtitle: [r.itemCode, if (r.genericName.isNotEmpty) r.genericName].join('  ·  '),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: COLORS.iconDefault),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.iconDefault),
                   onTap: () => setTarget(AltTarget(r.id, r.itemCode.isNotEmpty ? r.itemCode : r.itemName)),
                 ),
                 AppSpacing.gapXs,
@@ -203,7 +203,7 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
   }
 
   Widget alternativesView() {
-    if (loading) return const Center(child: CircularProgressIndicator(color: COLORS.primary, strokeWidth: 2.4));
+    if (loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
     if (error != null) {
       return Center(
         child: Column(
@@ -251,7 +251,7 @@ class _AlternativesSheetState extends State<AlternativesSheet> {
               : FilledButton(
                   onPressed: out ? null : () => Navigator.pop(context, it),
                   style: FilledButton.styleFrom(
-                    backgroundColor: COLORS.primary,
+                    backgroundColor: AppColors.primary,
                     visualDensity: VisualDensity.compact,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusSm)),
                   ),
@@ -275,7 +275,7 @@ class _ItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: COLORS.cardBackground,
+      color: AppColors.cardBackground,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: InkWell(
         onTap: onTap,
@@ -284,27 +284,27 @@ class _ItemTile extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: COLORS.border),
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: COLORS.navyLight, borderRadius: BorderRadius.circular(10)),
-                child: const Icon(Icons.medication_rounded, size: 20, color: COLORS.primary),
+                decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(10)),
+                child: const Icon(Icons.medication_rounded, size: 20, color: AppColors.primary),
               ),
               AppSpacing.gapSm,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                    Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                     const SizedBox(height: 2),
                     Text(subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11.5, color: COLORS.inputHint, fontWeight: FontWeight.w600)),
+                        style: const TextStyle(fontSize: 11.5, color: AppColors.inputHint, fontWeight: FontWeight.w600)),
                     if (extra != null) ...[AppSpacing.gapXs, extra!],
                   ],
                 ),

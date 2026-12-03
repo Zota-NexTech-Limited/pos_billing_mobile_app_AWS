@@ -15,22 +15,22 @@ class AppInputDecoration {
     return InputDecoration(
       isDense: true,
       hintText: hint,
-      hintStyle: const TextStyle(color: COLORS.inputHint, fontSize: 14),
+      hintStyle: const TextStyle(color: AppColors.inputHint, fontSize: 14),
       prefixIcon: prefix,
       suffixIcon: suffix,
       errorText: errorText,
       errorMaxLines: 2,
-      errorStyle: const TextStyle(color: COLORS.inputErrorText, fontSize: 12),
+      errorStyle: const TextStyle(color: AppColors.inputErrorText, fontSize: 12),
       counterText: counterText,
       filled: true,
-      fillColor: locked ? COLORS.inputFillDisabled : COLORS.inputFillFocused,
+      fillColor: locked ? AppColors.inputFillDisabled : AppColors.inputFillFocused,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 14),
-      border: _border(COLORS.inputBorderEnabled),
-      enabledBorder: _border(COLORS.inputBorder),
-      disabledBorder: _border(COLORS.inputBorder),
-      focusedBorder: _border(locked ? COLORS.inputBorder : COLORS.inputBorderFocused, locked ? 1 : 1.4),
-      errorBorder: _border(COLORS.inputBorderError),
-      focusedErrorBorder: _border(COLORS.inputBorderError, 1.4),
+      border: _border(AppColors.inputBorderEnabled),
+      enabledBorder: _border(AppColors.inputBorder),
+      disabledBorder: _border(AppColors.inputBorder),
+      focusedBorder: _border(locked ? AppColors.inputBorder : AppColors.inputBorderFocused, locked ? 1 : 1.4),
+      errorBorder: _border(AppColors.inputBorderError),
+      focusedErrorBorder: _border(AppColors.inputBorderError, 1.4),
     );
   }
 
@@ -39,5 +39,5 @@ class AppInputDecoration {
         borderSide: BorderSide(color: color, width: width),
       );
 
-  static const TextStyle inputText = TextStyle(fontSize: 14, color: COLORS.inputText, fontWeight: FontWeight.w500);
+  static const TextStyle inputText = TextStyle(fontSize: 14, color: AppColors.inputText, fontWeight: FontWeight.w500);
 }

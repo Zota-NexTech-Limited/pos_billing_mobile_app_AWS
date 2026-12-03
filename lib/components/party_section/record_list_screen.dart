@@ -141,7 +141,7 @@ class _RecordListScreenState<T> extends State<RecordListScreen<T>> {
         if (!didPop) close();
       },
       child: Scaffold(
-        backgroundColor: COLORS.background,
+        backgroundColor: AppColors.background,
         body: Column(
           children: [
             AppHeaderBar(
@@ -149,9 +149,9 @@ class _RecordListScreenState<T> extends State<RecordListScreen<T>> {
               subtitle: loading ? widget.party.displayName : '${widget.party.displayName} · ${records.length} saved',
               onBack: close,
             ),
-            if (busy) const LinearProgressIndicator(minHeight: 2, color: COLORS.primary, backgroundColor: Colors.transparent),
+            if (busy) const LinearProgressIndicator(minHeight: 2, color: AppColors.primary, backgroundColor: Colors.transparent),
             Expanded(
-              child: RefreshIndicator(color: COLORS.primary, onRefresh: load, child: body()),
+              child: RefreshIndicator(color: AppColors.primary, onRefresh: load, child: body()),
             ),
           ],
         ),
@@ -167,7 +167,7 @@ class _RecordListScreenState<T> extends State<RecordListScreen<T>> {
         const SizedBox(height: 80),
         AppStateView(
           icon: Icons.cloud_off_rounded,
-          iconColor: COLORS.error,
+          iconColor: AppColors.error,
           title: "Couldn't load",
           message: error,
           actionLabel: 'Try again',
@@ -191,7 +191,7 @@ class _RecordListScreenState<T> extends State<RecordListScreen<T>> {
         children.add(Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.xs, left: AppSpacing.xxs),
           child: Text(group.toUpperCase(),
-              style: const TextStyle(fontSize: 11.5, letterSpacing: 0.6, color: COLORS.iconDefault, fontWeight: FontWeight.w700)),
+              style: const TextStyle(fontSize: 11.5, letterSpacing: 0.6, color: AppColors.iconDefault, fontWeight: FontWeight.w700)),
         ));
         lastGroup = group;
       }
@@ -233,7 +233,7 @@ class _RecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: COLORS.cardBackground,
+      color: AppColors.cardBackground,
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
         onTap: enabled ? onTap : null,
@@ -242,7 +242,7 @@ class _RecordCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.xxs, AppSpacing.md),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(color: data.isDefault ? COLORS.primary : COLORS.border, width: data.isDefault ? 1.4 : 1),
+            border: Border.all(color: data.isDefault ? AppColors.primary : AppColors.border, width: data.isDefault ? 1.4 : 1),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,8 +252,8 @@ class _RecordCard extends StatelessWidget {
                 child: Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: COLORS.navyLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
-                  child: Icon(icon, size: 20, color: COLORS.primary),
+                  decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+                  child: Icon(icon, size: 20, color: AppColors.primary),
                 ),
               ),
               AppSpacing.gapSm,
@@ -266,14 +266,14 @@ class _RecordCard extends StatelessWidget {
                       Text(data.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                       if ((data.subtitle ?? '').isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(data.subtitle!, style: const TextStyle(fontSize: 12.5, color: COLORS.iconDefault, fontWeight: FontWeight.w600)),
+                        Text(data.subtitle!, style: const TextStyle(fontSize: 12.5, color: AppColors.iconDefault, fontWeight: FontWeight.w600)),
                       ],
                       for (final l in data.lines.where((l) => l.trim().isNotEmpty)) ...[
                         const SizedBox(height: 3),
-                        Text(l, style: const TextStyle(fontSize: 12.5, color: COLORS.textPrimary, height: 1.35)),
+                        Text(l, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary, height: 1.35)),
                       ],
                       if (data.isDefault || data.chips.isNotEmpty) ...[
                         AppSpacing.gapXs,
@@ -292,8 +292,8 @@ class _RecordCard extends StatelessWidget {
               ),
               PopupMenuButton<String>(
                 enabled: enabled,
-                icon: const Icon(Icons.more_vert_rounded, color: COLORS.iconDefault),
-                color: COLORS.dropdownBackground,
+                icon: const Icon(Icons.more_vert_rounded, color: AppColors.iconDefault),
+                color: AppColors.dropdownBackground,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                 onSelected: (v) {
                   if (v == 'edit') onTap();
@@ -306,7 +306,7 @@ class _RecordCard extends StatelessWidget {
                     const PopupMenuItem(value: 'default', child: _MenuRow(icon: Icons.star_border_rounded, label: 'Set as default')),
                   const PopupMenuItem(
                     value: 'delete',
-                    child: _MenuRow(icon: Icons.delete_outline_rounded, label: 'Delete', color: COLORS.error),
+                    child: _MenuRow(icon: Icons.delete_outline_rounded, label: 'Delete', color: AppColors.error),
                   ),
                 ],
               ),
@@ -323,7 +323,7 @@ class _MenuRow extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _MenuRow({required this.icon, required this.label, this.color = COLORS.textPrimary});
+  const _MenuRow({required this.icon, required this.label, this.color = AppColors.textPrimary});
 
   @override
   Widget build(BuildContext context) => Row(

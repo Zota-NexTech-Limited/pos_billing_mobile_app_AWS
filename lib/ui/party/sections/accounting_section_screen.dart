@@ -66,7 +66,7 @@ class _AccountingSectionScreenState extends State<AccountingSectionScreen> {
   Widget build(BuildContext context) {
     final a = accounting;
     return Scaffold(
-      backgroundColor: COLORS.background,
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           AppHeaderBar(
@@ -80,7 +80,7 @@ class _AccountingSectionScreenState extends State<AccountingSectionScreen> {
                 : error != null
                     ? AppStateView(
                         icon: Icons.cloud_off_rounded,
-                        iconColor: COLORS.error,
+                        iconColor: AppColors.error,
                         title: "Couldn't load",
                         message: error,
                         actionLabel: 'Try again',
@@ -151,17 +151,17 @@ class _ReadOnlyRow extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: COLORS.inputFillDisabled,
+        color: AppColors.inputFillDisabled,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: COLORS.inputBorder),
+        border: Border.all(color: AppColors.inputBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label.toUpperCase(),
-              style: const TextStyle(fontSize: 10, letterSpacing: 0.6, color: COLORS.inputHint, fontWeight: FontWeight.w600)),
+              style: const TextStyle(fontSize: 10, letterSpacing: 0.6, color: AppColors.inputHint, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
-          Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+          Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
         ],
       ),
     );
@@ -180,14 +180,14 @@ class _FlagRow extends StatelessWidget {
     return Row(
       children: [
         Icon(value ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-            color: value ? COLORS.primary : COLORS.iconDisabled),
+            color: value ? AppColors.primary : AppColors.iconDisabled),
         AppSpacing.gapSm,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
-              Text(hint, style: const TextStyle(fontSize: 12, color: COLORS.iconDefault)),
+              Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              Text(hint, style: const TextStyle(fontSize: 12, color: AppColors.iconDefault)),
             ],
           ),
         ),

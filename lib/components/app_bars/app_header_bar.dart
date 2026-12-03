@@ -38,7 +38,7 @@ class AppHeaderBar extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppSpacing.radiusXl)),
         boxShadow: [
           BoxShadow(
-            color: COLORS.primary.withValues(alpha: 0.25),
+            color: AppColors.primary.withValues(alpha: 0.25),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -68,10 +68,10 @@ class AppHeaderBar extends StatelessWidget {
                             width: 44,
                             height: 44,
                             decoration: BoxDecoration(
-                              color: COLORS.textOnPrimary.withValues(alpha: 0.12),
+                              color: AppColors.textOnPrimary.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                             ),
-                            child: Icon(leadingIcon, color: COLORS.iconOnPrimary, size: 22),
+                            child: Icon(leadingIcon, color: AppColors.iconOnPrimary, size: 22),
                           ),
                           AppSpacing.gapSm,
                         ],
@@ -84,7 +84,7 @@ class AppHeaderBar extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  color: COLORS.textOnPrimary,
+                                  color: AppColors.textOnPrimary,
                                   fontSize: 20,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -97,7 +97,7 @@ class AppHeaderBar extends StatelessWidget {
                                     subtitle!,
                                     key: ValueKey(subtitle),
                                     style: TextStyle(
-                                      color: COLORS.textOnPrimary.withValues(alpha: 0.75),
+                                      color: AppColors.textOnPrimary.withValues(alpha: 0.75),
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -141,7 +141,7 @@ class _Bubble extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: COLORS.textOnPrimary.withValues(alpha: alpha),
+        color: AppColors.textOnPrimary.withValues(alpha: alpha),
       ),
     );
   }

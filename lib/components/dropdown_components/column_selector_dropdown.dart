@@ -25,9 +25,9 @@ class AppDropdownSelector<T> extends StatelessWidget {
       initialValue: value,
       onSelected: onSelected,
       offset: const Offset(0, AppSpacing.fieldHeight + AppSpacing.xxs),
-      color: COLORS.dropdownBackground,
+      color: AppColors.dropdownBackground,
       elevation: 8,
-      shadowColor: COLORS.shadow.withValues(alpha: 0.4),
+      shadowColor: AppColors.shadow.withValues(alpha: 0.4),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
       itemBuilder: (_) => items
           .map((e) => PopupMenuItem<T>(
@@ -38,13 +38,13 @@ class AppDropdownSelector<T> extends StatelessWidget {
                       child: Text(
                         labelOf(e),
                         style: TextStyle(
-                          color: e == value ? COLORS.primary : COLORS.dropdownText,
+                          color: e == value ? AppColors.primary : AppColors.dropdownText,
                           fontSize: 14,
                           fontWeight: e == value ? FontWeight.w600 : FontWeight.w400,
                         ),
                       ),
                     ),
-                    if (e == value) const Icon(Icons.check_rounded, size: 18, color: COLORS.primary),
+                    if (e == value) const Icon(Icons.check_rounded, size: 18, color: AppColors.primary),
                   ],
                 ),
               ))
@@ -54,23 +54,23 @@ class AppDropdownSelector<T> extends StatelessWidget {
         height: AppSpacing.fieldHeight,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         decoration: BoxDecoration(
-          color: COLORS.inputFillFocused,
+          color: AppColors.inputFillFocused,
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          border: Border.all(color: COLORS.inputBorder),
+          border: Border.all(color: AppColors.inputBorder),
         ),
         child: Row(
           children: [
-            const Icon(Icons.view_column_outlined, size: 18, color: COLORS.iconDefault),
+            const Icon(Icons.view_column_outlined, size: 18, color: AppColors.iconDefault),
             AppSpacing.gapXxs,
             Expanded(
               child: Text(
                 labelOf(value),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, color: COLORS.textPrimary, fontWeight: FontWeight.w600),
+                style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, fontWeight: FontWeight.w600),
               ),
             ),
-            const Icon(Icons.keyboard_arrow_down_rounded, color: COLORS.iconDefault, size: 20),
+            const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.iconDefault, size: 20),
           ],
         ),
       ),

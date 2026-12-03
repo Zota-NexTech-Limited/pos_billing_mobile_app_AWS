@@ -163,10 +163,10 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
                     setState(() => itemId = t.itemId);
                     load();
                   },
-                  selectedColor: COLORS.accentLight,
-                  backgroundColor: COLORS.cardBackground,
-                  side: BorderSide(color: sel ? COLORS.primary : COLORS.border),
-                  labelStyle: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sel ? COLORS.primary : COLORS.textPrimary),
+                  selectedColor: AppColors.accentLight,
+                  backgroundColor: AppColors.cardBackground,
+                  side: BorderSide(color: sel ? AppColors.primary : AppColors.border),
+                  labelStyle: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sel ? AppColors.primary : AppColors.textPrimary),
                 );
               },
             ),
@@ -175,7 +175,7 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
 
     Widget content;
     if (loading) {
-      content = const Center(child: CircularProgressIndicator(color: COLORS.primary, strokeWidth: 2.4));
+      content = const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
     } else if (error != null) {
       content = Center(
         child: Column(
@@ -206,10 +206,10 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xxs, AppSpacing.md, AppSpacing.lg),
       children: [
-        Text(v('item_name'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: COLORS.textPrimary)),
+        Text(v('item_name'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
         if (v('item_generic_name').isNotEmpty) ...[
           const SizedBox(height: 2),
-          Text(v('item_generic_name'), style: const TextStyle(fontSize: 13, color: COLORS.iconDefault)),
+          Text(v('item_generic_name'), style: const TextStyle(fontSize: 13, color: AppColors.iconDefault)),
         ],
         AppSpacing.gapSm,
         Wrap(
@@ -241,7 +241,7 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
           ],
           child: v('item_description').isEmpty
               ? null
-              : Text(v('item_description'), style: const TextStyle(fontSize: 13, color: COLORS.textPrimary, height: 1.4)),
+              : Text(v('item_description'), style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.4)),
         ),
         if (molecules.isNotEmpty) ...[
           AppSpacing.gapSm,
@@ -300,11 +300,11 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
           title: 'Stock in this store',
           icon: Icons.warehouse_outlined,
           child: stock.isEmpty
-              ? const Text('No stock available', style: TextStyle(fontSize: 13, color: COLORS.iconDefault))
+              ? const Text('No stock available', style: TextStyle(fontSize: 13, color: AppColors.iconDefault))
               : Column(
                   children: [
                     for (int i = 0; i < stock.length; i++) ...[
-                      if (i > 0) const Divider(height: 14, color: COLORS.divider),
+                      if (i > 0) const Divider(height: 14, color: AppColors.divider),
                       Row(
                         children: [
                           Expanded(
@@ -312,17 +312,17 @@ class _ProductDetailsSheetState extends State<ProductDetailsSheet> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(stock[i].batch.isEmpty ? 'Batch' : stock[i].batch,
-                                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                                 Text(
                                   ['Exp ${BillDateFormat.expiry(stock[i].expiry)}', if (stock[i].location.isNotEmpty) stock[i].location]
                                       .join('  ·  '),
-                                  style: const TextStyle(fontSize: 11.5, color: COLORS.iconDefault),
+                                  style: const TextStyle(fontSize: 11.5, color: AppColors.iconDefault),
                                 ),
                               ],
                             ),
                           ),
                           Text(Money.qty(stock[i].available),
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: COLORS.success)),
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.success)),
                         ],
                       ),
                     ],

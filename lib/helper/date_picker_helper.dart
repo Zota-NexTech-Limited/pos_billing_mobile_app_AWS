@@ -37,7 +37,7 @@ class DatePickerHelper {
       lastDate: last,
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: Theme.of(context).colorScheme.copyWith(primary: COLORS.primary),
+          colorScheme: Theme.of(context).colorScheme.copyWith(primary: AppColors.primary),
         ),
         child: child!,
       ),

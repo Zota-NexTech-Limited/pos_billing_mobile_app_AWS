@@ -17,7 +17,7 @@ class BottomSheetHeader extends StatelessWidget {
         Container(
           width: 40,
           height: 4,
-          decoration: BoxDecoration(color: COLORS.disabled, borderRadius: BorderRadius.circular(4)),
+          decoration: BoxDecoration(color: AppColors.disabled, borderRadius: BorderRadius.circular(4)),
         ),
         AppSpacing.gapMd,
         Row(
@@ -25,14 +25,14 @@ class BottomSheetHeader extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
               ),
             ),
             if (actionLabel != null && onAction != null)
               TextButton(
                 onPressed: onAction,
                 style: TextButton.styleFrom(
-                  foregroundColor: COLORS.accent,
+                  foregroundColor: AppColors.accent,
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                   minimumSize: const Size(0, 32),
                 ),

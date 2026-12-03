@@ -17,7 +17,7 @@ class ReturnCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final voided = note.isVoided;
     return Material(
-      color: COLORS.cardBackground,
+      color: AppColors.cardBackground,
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
         onTap: onTap,
@@ -26,7 +26,7 @@ class ReturnCard extends StatelessWidget {
           padding: AppSpacing.card,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(color: COLORS.border),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,13 +37,13 @@ class ReturnCard extends StatelessWidget {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: voided ? COLORS.inputFill : COLORS.navyLight,
+                      color: voided ? AppColors.inputFill : AppColors.navyLight,
                       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                     ),
                     child: Icon(
                       Icons.assignment_return_rounded,
                       size: 20,
-                      color: voided ? COLORS.iconDisabled : COLORS.iconPrimary,
+                      color: voided ? AppColors.iconDisabled : AppColors.iconPrimary,
                     ),
                   ),
                   AppSpacing.gapSm,
@@ -58,7 +58,7 @@ class ReturnCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: voided ? COLORS.iconDefault : COLORS.primary,
+                            color: voided ? AppColors.iconDefault : AppColors.primary,
                             decoration: voided ? TextDecoration.lineThrough : null,
                           ),
                         ),
@@ -67,7 +67,7 @@ class ReturnCard extends StatelessWidget {
                           note.displayCustomer,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13, color: COLORS.textPrimary, fontWeight: FontWeight.w600),
+                          style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -81,7 +81,7 @@ class ReturnCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w800,
-                          color: voided ? COLORS.iconDisabled : COLORS.error,
+                          color: voided ? AppColors.iconDisabled : AppColors.error,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -92,7 +92,7 @@ class ReturnCard extends StatelessWidget {
                 ],
               ),
               AppSpacing.gapSm,
-              const Divider(height: 1, color: COLORS.divider),
+              const Divider(height: 1, color: AppColors.divider),
               AppSpacing.gapSm,
               Row(
                 children: [
@@ -102,11 +102,11 @@ class ReturnCard extends StatelessWidget {
                     style: InfoChipStyle.primary,
                   ),
                   const Spacer(),
-                  const Icon(Icons.schedule_rounded, size: 13, color: COLORS.inputHint),
+                  const Icon(Icons.schedule_rounded, size: 13, color: AppColors.inputHint),
                   AppSpacing.gapXxs,
                   Text(
                     BillDateFormat.dateTime(note.created),
-                    style: const TextStyle(fontSize: 11.5, color: COLORS.inputHint, fontWeight: FontWeight.w500),
+                    style: const TextStyle(fontSize: 11.5, color: AppColors.inputHint, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -116,7 +116,7 @@ class ReturnCard extends StatelessWidget {
                   '“${note.reason}”',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: COLORS.iconDefault, fontStyle: FontStyle.italic),
+                  style: const TextStyle(fontSize: 12, color: AppColors.iconDefault, fontStyle: FontStyle.italic),
                 ),
               ],
             ],

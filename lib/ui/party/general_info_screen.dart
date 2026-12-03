@@ -281,7 +281,7 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
         child: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: Scaffold(
-            backgroundColor: COLORS.background,
+            backgroundColor: AppColors.background,
             body: Column(
               children: [
                 AppHeaderBar(
@@ -295,7 +295,7 @@ class _GeneralInfoScreenState extends State<GeneralInfoScreen> {
                 AnimatedSize(
                   duration: const Duration(milliseconds: 200),
                   child: isLoadingParty
-                      ? const LinearProgressIndicator(minHeight: 3, color: COLORS.primary, backgroundColor: COLORS.navyLight)
+                      ? const LinearProgressIndicator(minHeight: 3, color: AppColors.primary, backgroundColor: AppColors.navyLight)
                       : const SizedBox(width: double.infinity),
                 ),
                 Expanded(

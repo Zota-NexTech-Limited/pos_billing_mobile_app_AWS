@@ -17,7 +17,7 @@ class SectionTitle extends StatelessWidget {
         style: const TextStyle(
           fontSize: 11.5,
           letterSpacing: 0.6,
-          color: COLORS.iconDefault,
+          color: AppColors.iconDefault,
           fontWeight: FontWeight.w700,
         ),
       ),

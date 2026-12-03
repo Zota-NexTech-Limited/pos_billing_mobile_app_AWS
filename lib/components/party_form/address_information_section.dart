@@ -45,7 +45,7 @@ class AddressInformationSection extends StatelessWidget {
             AppSpacing.gapXs,
             const Text(
               'Region, State and City come from the pincode (locked). Area is pre-filled and editable.',
-              style: TextStyle(fontSize: 12, color: COLORS.iconDefault, height: 1.4),
+              style: TextStyle(fontSize: 12, color: AppColors.iconDefault, height: 1.4),
             ),
           ],
         ),

@@ -5,6 +5,7 @@ import 'package:pos_billing/helper/app_session.dart';
 import 'package:pos_billing/helper/billing_calc.dart';
 import 'package:pos_billing/models/billing/pos_sale_model.dart';
 import 'package:pos_billing/repository/billing_repository.dart';
+import 'package:pos_billing/helper/app_log.dart';
 
 part 'billing_event.dart';
 part 'billing_state.dart';
@@ -54,7 +55,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     } on ApiException catch (e) {
       emit(GetBillListFailedState(message: e.message));
     } catch (error) {
-      print("The error of GetBillListFailedState : $error");
+      AppLog.d("The error of GetBillListFailedState : $error");
       emit(const GetBillListFailedState(message: "Something went wrong"));
     }
   }
@@ -68,7 +69,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     } on ApiException catch (e) {
       emit(GetBillDetailFailedState(message: e.message));
     } catch (error) {
-      print("The error of GetBillDetailFailedState : $error");
+      AppLog.d("The error of GetBillDetailFailedState : $error");
       emit(const GetBillDetailFailedState(message: "Something went wrong"));
     }
   }
@@ -112,7 +113,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
             message: BillingRepository.messageOf(json, "Failed to start a new bill (${response.statusCode})")));
       }
     } catch (error) {
-      print("The error of CreateDraftBillFailedState : $error");
+      AppLog.d("The error of CreateDraftBillFailedState : $error");
       emit(const CreateDraftBillFailedState(message: "Something went wrong"));
     }
   }
@@ -145,7 +146,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
         ));
       }
     } catch (error) {
-      print("The error of UpdateDraftBillFailedState : $error");
+      AppLog.d("The error of UpdateDraftBillFailedState : $error");
       emit(UpdateDraftBillFailedState(requestId: event.requestId, message: "Couldn't reach the server"));
     }
   }
@@ -175,7 +176,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
             message: BillingRepository.messageOf(json, "Payment couldn't be saved (${response.statusCode})")));
       }
     } catch (error) {
-      print("The error of PayBillFailedState : $error");
+      AppLog.d("The error of PayBillFailedState : $error");
       emit(const PayBillFailedState(message: "Couldn't reach the server"));
     }
   }

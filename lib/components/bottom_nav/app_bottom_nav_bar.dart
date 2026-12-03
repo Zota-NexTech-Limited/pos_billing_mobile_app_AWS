@@ -31,12 +31,12 @@ class AppBottomNavBar extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
         padding: const EdgeInsets.all(AppSpacing.xs),
         decoration: BoxDecoration(
-          color: COLORS.cardBackground,
+          color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(36),
-          border: Border.all(color: COLORS.border),
+          border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
-              color: COLORS.shadow.withValues(alpha: 0.25),
+              color: AppColors.shadow.withValues(alpha: 0.25),
               blurRadius: 24,
               offset: const Offset(0, 8),
             ),
@@ -68,7 +68,7 @@ class AppBottomNavBar extends StatelessWidget {
                         borderRadius: BorderRadius.circular(30),
                         boxShadow: [
                           BoxShadow(
-                            color: COLORS.primary.withValues(alpha: 0.35),
+                            color: AppColors.primary.withValues(alpha: 0.35),
                             blurRadius: 14,
                             offset: const Offset(0, 6),
                           ),

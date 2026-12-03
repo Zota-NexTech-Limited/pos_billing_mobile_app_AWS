@@ -35,11 +35,11 @@ class InfoGrid extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(i.label.toUpperCase(),
-                        style: const TextStyle(fontSize: 10, letterSpacing: 0.6, color: COLORS.inputHint, fontWeight: FontWeight.w600)),
+                        style: const TextStyle(fontSize: 10, letterSpacing: 0.6, color: AppColors.inputHint, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
                     Text(
                       i.value.trim().isEmpty ? '—' : i.value,
-                      style: TextStyle(fontSize: 13, color: i.color ?? COLORS.textPrimary, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 13, color: i.color ?? AppColors.textPrimary, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -66,19 +66,19 @@ class InfoSection extends StatelessWidget {
       width: double.infinity,
       padding: AppSpacing.card,
       decoration: BoxDecoration(
-        color: COLORS.cardBackground,
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: COLORS.border),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: COLORS.primary),
+              Icon(icon, size: 16, color: AppColors.primary),
               AppSpacing.gapXs,
               Text(title.toUpperCase(),
-                  style: const TextStyle(fontSize: 11.5, letterSpacing: 0.6, color: COLORS.iconDefault, fontWeight: FontWeight.w800)),
+                  style: const TextStyle(fontSize: 11.5, letterSpacing: 0.6, color: AppColors.iconDefault, fontWeight: FontWeight.w800)),
             ],
           ),
           AppSpacing.gapSm,
@@ -148,7 +148,7 @@ class LineDetailsSheet extends StatelessWidget {
             InfoItem('GST', '${Money.qty(l.gstPercentage)}%'),
             InfoItem('Taxable', Money.format(l.taxable)),
             InfoItem('CGST + SGST', '${Money.format(l.cgst)} + ${Money.format(l.sgst)}'),
-            InfoItem('Line total', Money.format(l.totalAmount), color: COLORS.primary),
+            InfoItem('Line total', Money.format(l.totalAmount), color: AppColors.primary),
           ],
         ),
       ],
@@ -164,10 +164,10 @@ class LineDetailsSheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: COLORS.textPrimary)),
+            Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
             if (subtitle.isNotEmpty) ...[
               const SizedBox(height: 2),
-              Text(subtitle, style: const TextStyle(fontSize: 12.5, color: COLORS.iconDefault)),
+              Text(subtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.iconDefault)),
             ],
             for (final s in sections) ...[AppSpacing.gapSm, s],
           ],

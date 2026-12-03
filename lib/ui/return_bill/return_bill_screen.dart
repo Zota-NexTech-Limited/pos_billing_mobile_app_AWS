@@ -182,7 +182,7 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
-          backgroundColor: COLORS.background,
+          backgroundColor: AppColors.background,
           body: Column(
             children: [
               AppHeaderBar(
@@ -212,7 +212,7 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
               ),
               Expanded(
                 child: RefreshIndicator(
-                  color: COLORS.primary,
+                  color: AppColors.primary,
                   onRefresh: () => Future.delayed(const Duration(milliseconds: 200), callEvent),
                   child: listContent(),
                 ),
@@ -230,7 +230,7 @@ class _ReturnBillScreenState extends State<ReturnBillScreen> {
     if (isError) {
       return ScrollableStateView(
         icon: Icons.cloud_off_rounded,
-        iconColor: COLORS.error,
+        iconColor: AppColors.error,
         title: 'Couldn\'t load return bills',
         message: errorMessage,
         actionLabel: 'Try again',

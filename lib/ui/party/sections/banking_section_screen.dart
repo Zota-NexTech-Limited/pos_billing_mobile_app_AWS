@@ -232,7 +232,7 @@ class _BankFormScreenState extends State<BankFormScreen> {
                 if (s.isEmpty) return 'Account number is required';
                 return PartyRules.accountNumber.hasMatch(s) ? null : 'Account number must be 9–18 digits';
               },
-              prefix: const Icon(Icons.numbers_rounded, size: 20, color: COLORS.inputPrefixIcon),
+              prefix: const Icon(Icons.numbers_rounded, size: 20, color: AppColors.inputPrefixIcon),
             ),
             AppTextField(
               controller: branch,

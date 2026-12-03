@@ -36,25 +36,25 @@ class SplashScreen extends StatelessWidget {
                       const AppLogoBadge(size: 84),
                       AppSpacing.gapMd,
                       const Text('POS Billing',
-                          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: COLORS.textOnPrimary)),
+                          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.textOnPrimary)),
                       const SizedBox(height: 4),
                       Text('Billing · Returns · Parties',
-                          style: TextStyle(fontSize: 13, color: COLORS.textOnPrimary.withValues(alpha: 0.8))),
+                          style: TextStyle(fontSize: 13, color: AppColors.textOnPrimary.withValues(alpha: 0.8))),
                       const SizedBox(height: 40),
                       if (!isError)
                         const SizedBox(
                           width: 26,
                           height: 26,
-                          child: CircularProgressIndicator(strokeWidth: 2.6, color: COLORS.textOnPrimary),
+                          child: CircularProgressIndicator(strokeWidth: 2.6, color: AppColors.textOnPrimary),
                         )
                       else
                         AnimatedEntry(
                           child: Container(
                             padding: const EdgeInsets.all(AppSpacing.lg),
                             decoration: BoxDecoration(
-                              color: COLORS.cardBackground,
+                              color: AppColors.cardBackground,
                               borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-                              boxShadow: [BoxShadow(color: COLORS.shadow.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 10))],
+                              boxShadow: [BoxShadow(color: AppColors.shadow.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 10))],
                             ),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -62,18 +62,18 @@ class SplashScreen extends StatelessWidget {
                                 Container(
                                   width: 56,
                                   height: 56,
-                                  decoration: BoxDecoration(color: COLORS.error.withValues(alpha: 0.1), shape: BoxShape.circle),
-                                  child: const Icon(Icons.cloud_off_rounded, color: COLORS.error, size: 28),
+                                  decoration: BoxDecoration(color: AppColors.error.withValues(alpha: 0.1), shape: BoxShape.circle),
+                                  child: const Icon(Icons.cloud_off_rounded, color: AppColors.error, size: 28),
                                 ),
                                 AppSpacing.gapSm,
                                 Text(errorTitle!,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                                 if ((errorMessage ?? '').isNotEmpty) ...[
                                   AppSpacing.gapXs,
                                   Text(errorMessage!,
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(fontSize: 13.5, color: COLORS.iconDefault, height: 1.4)),
+                                      style: const TextStyle(fontSize: 13.5, color: AppColors.iconDefault, height: 1.4)),
                                 ],
                                 AppSpacing.gapLg,
                                 AppPrimaryButton(label: 'Retry', icon: Icons.refresh_rounded, onPressed: onRetry),
@@ -81,7 +81,7 @@ class SplashScreen extends StatelessWidget {
                                 TextButton(
                                   onPressed: onBackToLogin,
                                   child: const Text('Back to login',
-                                      style: TextStyle(color: COLORS.primary, fontWeight: FontWeight.w700)),
+                                      style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
                                 ),
                               ],
                             ),
@@ -111,11 +111,11 @@ class AppLogoBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: COLORS.cardBackground,
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(size * 0.28),
-        boxShadow: [BoxShadow(color: COLORS.primaryGradientEnd.withValues(alpha: 0.35), blurRadius: 20, offset: const Offset(0, 8))],
+        boxShadow: [BoxShadow(color: AppColors.primaryGradientEnd.withValues(alpha: 0.35), blurRadius: 20, offset: const Offset(0, 8))],
       ),
-      child: Icon(Icons.receipt_long_rounded, size: size * 0.5, color: COLORS.primary),
+      child: Icon(Icons.receipt_long_rounded, size: size * 0.5, color: AppColors.primary),
     );
   }
 }
@@ -130,6 +130,6 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: COLORS.textOnPrimary.withValues(alpha: alpha)),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.textOnPrimary.withValues(alpha: alpha)),
       );
 }

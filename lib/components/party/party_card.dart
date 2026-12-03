@@ -19,7 +19,7 @@ class PartyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isActive = party.isActive ?? false;
     return Material(
-      color: COLORS.cardBackground,
+      color: AppColors.cardBackground,
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
         onTap: onTap,
@@ -28,7 +28,7 @@ class PartyCard extends StatelessWidget {
           padding: AppSpacing.card,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(color: COLORS.border),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,12 +46,12 @@ class PartyCard extends StatelessWidget {
                           party.displayName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: COLORS.primary),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary),
                         ),
                         AppSpacing.gapXxs,
                         Text(
                           party.partyCode ?? '',
-                          style: const TextStyle(fontSize: 12, color: COLORS.inputHint, fontWeight: FontWeight.w500),
+                          style: const TextStyle(fontSize: 12, color: AppColors.inputHint, fontWeight: FontWeight.w500),
                         ),
                       ],
                     ),
@@ -79,7 +79,7 @@ class PartyCard extends StatelessWidget {
                 ),
               ],
               AppSpacing.gapSm,
-              const Divider(height: 1, color: COLORS.divider),
+              const Divider(height: 1, color: AppColors.divider),
               AppSpacing.gapSm,
               Row(
                 children: [

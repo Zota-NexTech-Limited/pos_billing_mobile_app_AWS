@@ -20,7 +20,7 @@ class PartyProfileSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isActive = party.isActive ?? true;
-    final onPrimaryMuted = COLORS.textOnPrimary.withValues(alpha: 0.8);
+    final onPrimaryMuted = AppColors.textOnPrimary.withValues(alpha: 0.8);
 
     return Column(
       children: [
@@ -30,10 +30,10 @@ class PartyProfileSummary extends StatelessWidget {
               width: 56,
               height: 56,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(color: COLORS.cardBackground, shape: BoxShape.circle),
+              decoration: const BoxDecoration(color: AppColors.cardBackground, shape: BoxShape.circle),
               child: Text(
                 party.initials,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: COLORS.primary),
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
               ),
             ),
             AppSpacing.gapSm,
@@ -45,7 +45,7 @@ class PartyProfileSummary extends StatelessWidget {
                     party.displayName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: COLORS.textOnPrimary),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textOnPrimary),
                   ),
                   AppSpacing.gapXxs,
                   Text(
@@ -59,7 +59,7 @@ class PartyProfileSummary extends StatelessWidget {
                     spacing: AppSpacing.xs,
                     children: [
                       if (party.partyTypeLabel.isNotEmpty) _HeaderPill(text: party.partyTypeLabel),
-                      _HeaderPill(text: isActive ? 'Active' : 'Inactive', dotColor: isActive ? COLORS.success : COLORS.error),
+                      _HeaderPill(text: isActive ? 'Active' : 'Inactive', dotColor: isActive ? AppColors.success : AppColors.error),
                     ],
                   ),
                 ],
@@ -85,7 +85,7 @@ class _HeaderPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 3),
       decoration: BoxDecoration(
-        color: COLORS.textOnPrimary.withValues(alpha: 0.16),
+        color: AppColors.textOnPrimary.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -98,12 +98,12 @@ class _HeaderPill extends StatelessWidget {
               decoration: BoxDecoration(
                 color: dotColor,
                 shape: BoxShape.circle,
-                border: Border.all(color: COLORS.textOnPrimary, width: 1),
+                border: Border.all(color: AppColors.textOnPrimary, width: 1),
               ),
             ),
             AppSpacing.gapXxs,
           ],
-          Text(text, style: const TextStyle(fontSize: 11.5, color: COLORS.textOnPrimary, fontWeight: FontWeight.w600)),
+          Text(text, style: const TextStyle(fontSize: 11.5, color: AppColors.textOnPrimary, fontWeight: FontWeight.w600)),
         ],
       ),
     );

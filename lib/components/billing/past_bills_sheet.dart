@@ -145,7 +145,7 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
       initialDateRange: range,
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: Theme.of(context).colorScheme.copyWith(primary: COLORS.primary, onPrimary: COLORS.textOnPrimary),
+          colorScheme: Theme.of(context).colorScheme.copyWith(primary: AppColors.primary, onPrimary: AppColors.textOnPrimary),
         ),
         child: child!,
       ),
@@ -279,14 +279,14 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
                               setState(() => onlyCustomer = v);
                               search();
                             },
-                            selectedColor: COLORS.accentLight,
-                            checkmarkColor: COLORS.primary,
-                            side: BorderSide(color: onlyCustomer ? COLORS.primary : COLORS.border),
-                            labelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: onlyCustomer ? COLORS.primary : COLORS.textPrimary),
+                            selectedColor: AppColors.accentLight,
+                            checkmarkColor: AppColors.primary,
+                            side: BorderSide(color: onlyCustomer ? AppColors.primary : AppColors.border),
+                            labelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: onlyCustomer ? AppColors.primary : AppColors.textPrimary),
                             visualDensity: VisualDensity.compact,
                           ),
                         InputChip(
-                          avatar: const Icon(Icons.date_range_rounded, size: 16, color: COLORS.primary),
+                          avatar: const Icon(Icons.date_range_rounded, size: 16, color: AppColors.primary),
                           label: Text(range == null
                               ? 'Any date'
                               : '${BillDateFormat.date(range!.start)} – ${BillDateFormat.date(range!.end)}'),
@@ -297,9 +297,9 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
                                   setState(() => range = null);
                                   search();
                                 },
-                          backgroundColor: COLORS.cardBackground,
-                          side: const BorderSide(color: COLORS.border),
-                          labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+                          backgroundColor: AppColors.cardBackground,
+                          side: const BorderSide(color: AppColors.border),
+                          labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                           visualDensity: VisualDensity.compact,
                         ),
                       ],
@@ -319,7 +319,7 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
   }
 
   Widget results() {
-    if (loading) return const Center(child: CircularProgressIndicator(color: COLORS.primary, strokeWidth: 2.4));
+    if (loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
     if (error != null) {
       return SheetHint(icon: Icons.cloud_off_rounded, title: "Couldn't load past bills", message: error!);
     }
@@ -337,17 +337,17 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
             child: loadingMore
                 ? const Padding(
                     padding: EdgeInsets.all(AppSpacing.sm),
-                    child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: COLORS.primary)),
+                    child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
                   )
                 : TextButton(
                     onPressed: () => search(more: true),
-                    child: const Text('Load more', style: TextStyle(color: COLORS.primary, fontWeight: FontWeight.w700)),
+                    child: const Text('Load more', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
                   ),
           );
         }
         final b = bills[i];
         return Material(
-          color: COLORS.cardBackground,
+          color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           child: InkWell(
             onTap: () => openBill(b),
@@ -356,7 +356,7 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                border: Border.all(color: COLORS.border),
+                border: Border.all(color: AppColors.border),
               ),
               child: Row(
                 children: [
@@ -365,20 +365,20 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(b.invoiceNumber.isEmpty ? 'Draft' : b.invoiceNumber,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.primary)),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
                         const SizedBox(height: 2),
                         Text('${b.displayCustomer}  ·  ${BillDateFormat.dateTime(b.created)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, color: COLORS.iconDefault)),
+                            style: const TextStyle(fontSize: 12, color: AppColors.iconDefault)),
                         const SizedBox(height: 4),
                         StatusPill.order(b.orderStatus),
                       ],
                     ),
                   ),
                   Text(Money.format(b.totalAmount),
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: COLORS.textPrimary)),
-                  const Icon(Icons.chevron_right_rounded, color: COLORS.iconDefault),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                  const Icon(Icons.chevron_right_rounded, color: AppColors.iconDefault),
                 ],
               ),
             ),
@@ -393,7 +393,7 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
 
   Widget detailView() {
     final d = detail;
-    if (detailLoading || d == null) return const Center(child: CircularProgressIndicator(color: COLORS.primary, strokeWidth: 2.4));
+    if (detailLoading || d == null) return const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
     final lines = d.paidLines;
     final allSelected = lines.isNotEmpty && selected.length == lines.length;
     return ListView(
@@ -401,26 +401,26 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
       children: [
         Container(
           padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(color: COLORS.accentLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+          decoration: BoxDecoration(color: AppColors.accentLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(d.sale.displayCustomer, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.accentDark)),
-                    Text(BillDateFormat.dateTime(d.sale.created), style: const TextStyle(fontSize: 12, color: COLORS.iconDefault)),
+                    Text(d.sale.displayCustomer, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.accentDark)),
+                    Text(BillDateFormat.dateTime(d.sale.created), style: const TextStyle(fontSize: 12, color: AppColors.iconDefault)),
                   ],
                 ),
               ),
-              Text(Money.format(d.sale.totalAmount), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: COLORS.textPrimary)),
+              Text(Money.format(d.sale.totalAmount), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
             ],
           ),
         ),
         AppSpacing.gapSm,
         Row(
           children: [
-            Text('${lines.length} items', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+            Text('${lines.length} items', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
             const Spacer(),
             TextButton(
               onPressed: () => setState(() {
@@ -433,7 +433,7 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
                 }
               }),
               child: Text(allSelected ? 'Clear all' : 'Select all',
-                  style: const TextStyle(color: COLORS.primary, fontWeight: FontWeight.w700)),
+                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
             ),
           ],
         ),
@@ -459,27 +459,27 @@ class _PastBillsSheetState extends State<PastBillsSheet> {
         inputFormatters: number ? [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)] : null,
         textInputAction: TextInputAction.search,
         onSubmitted: (_) => search(),
-        cursorColor: COLORS.inputCursor,
+        cursorColor: AppColors.inputCursor,
         style: const TextStyle(fontSize: 13.5),
         decoration: InputDecoration(
           isDense: true,
           hintText: hint,
-          hintStyle: const TextStyle(color: COLORS.inputHint, fontSize: 13.5),
-          prefixIcon: Icon(icon, size: 18, color: COLORS.inputPrefixIcon),
+          hintStyle: const TextStyle(color: AppColors.inputHint, fontSize: 13.5),
+          prefixIcon: Icon(icon, size: 18, color: AppColors.inputPrefixIcon),
           filled: true,
-          fillColor: COLORS.cardBackground,
+          fillColor: AppColors.cardBackground,
           contentPadding: EdgeInsets.zero,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            borderSide: const BorderSide(color: COLORS.border),
+            borderSide: const BorderSide(color: AppColors.border),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            borderSide: const BorderSide(color: COLORS.border),
+            borderSide: const BorderSide(color: AppColors.border),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            borderSide: const BorderSide(color: COLORS.primary, width: 1.4),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
           ),
         ),
       ),
@@ -498,7 +498,7 @@ class _LineCheckTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? COLORS.accentLight : COLORS.cardBackground,
+      color: selected ? AppColors.accentLight : AppColors.cardBackground,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: InkWell(
         onTap: onTap,
@@ -507,31 +507,31 @@ class _LineCheckTile extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: selected ? COLORS.primary : COLORS.border),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.border),
           ),
           child: Row(
             children: [
               Icon(selected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                  color: selected ? COLORS.primary : COLORS.iconDisabled),
+                  color: selected ? AppColors.primary : AppColors.iconDisabled),
               AppSpacing.gapSm,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(line.displayName, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                    Text(line.displayName, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                     Text(
                       [
                         'Qty ${Money.qty(line.quantity)}${line.uomName.isEmpty ? '' : ' ${line.uomName}'}',
                         if (line.batchNumber.isNotEmpty) 'Batch ${line.batchNumber}',
                         if (onBill) 'already on bill',
                       ].join('  ·  '),
-                      style: TextStyle(fontSize: 11.5, color: onBill ? COLORS.warning : COLORS.iconDefault),
+                      style: TextStyle(fontSize: 11.5, color: onBill ? AppColors.warning : AppColors.iconDefault),
                     ),
                   ],
                 ),
               ),
               Text(Money.format(line.totalAmount),
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: COLORS.textPrimary)),
+                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
             ],
           ),
         ),

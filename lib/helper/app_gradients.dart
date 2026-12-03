@@ -4,9 +4,9 @@ import 'package:pos_billing/helper/colors.dart';
 /// 3-shade orange gradients used on app bars and buttons.
 class AppGradients {
   static const List<Color> _shades = [
-    COLORS.primaryGradientStart, // light
-    COLORS.primaryGradientCenter, // brand
-    COLORS.primaryGradientEnd, // dark
+    AppColors.primaryGradientStart, // light
+    AppColors.primaryGradientCenter, // brand
+    AppColors.primaryGradientEnd, // dark
   ];
 
   /// App bars / headers (diagonal).
@@ -27,6 +27,6 @@ class AppGradients {
 
   /// Disabled button.
   static const LinearGradient disabled = LinearGradient(
-    colors: [COLORS.buttonDisabled, COLORS.buttonDisabled],
+    colors: [AppColors.buttonDisabled, AppColors.buttonDisabled],
   );
 }

@@ -18,17 +18,17 @@ class InitialsAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         gradient: isActive
             ? const LinearGradient(
-                colors: [COLORS.primaryGradientStart, COLORS.primaryGradientCenter],
+                colors: [AppColors.primaryGradientStart, AppColors.primaryGradientCenter],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               )
             : null,
-        color: isActive ? null : COLORS.disabled,
+        color: isActive ? null : AppColors.disabled,
       ),
       child: Text(
         initials,
         style: TextStyle(
-          color: COLORS.textOnPrimary,
+          color: AppColors.textOnPrimary,
           fontWeight: FontWeight.w700,
           fontSize: size * 0.34,
         ),

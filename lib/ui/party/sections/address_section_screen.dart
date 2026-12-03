@@ -202,10 +202,10 @@ class _AddressFormScreenState extends State<AddressFormScreen> with PincodeLooku
               onSelectionChanged: (s) => setState(() => type = s.first),
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.resolveWith(
-                    (st) => st.contains(WidgetState.selected) ? COLORS.accentLight : COLORS.cardBackground),
+                    (st) => st.contains(WidgetState.selected) ? AppColors.accentLight : AppColors.cardBackground),
                 foregroundColor:
-                    WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? COLORS.primary : COLORS.textPrimary),
-                side: const WidgetStatePropertyAll(BorderSide(color: COLORS.border)),
+                    WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? AppColors.primary : AppColors.textPrimary),
+                side: const WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
               ),
             ),
             AppTextField(controller: label, label: 'Company / Label', hint: 'e.g. Main store, Warehouse'),
@@ -259,7 +259,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> with PincodeLooku
               type: FieldType.pincode, // digits only
               maxLength: 14,
               hint: '14 digits',
-              prefix: const Icon(Icons.restaurant_outlined, size: 20, color: COLORS.inputPrefixIcon),
+              prefix: const Icon(Icons.restaurant_outlined, size: 20, color: AppColors.inputPrefixIcon),
               validator: (v) => PartyRules.check(v, PartyRules.fssai, 'FSSAI number must be 14 digits'),
             ),
             FieldPair(

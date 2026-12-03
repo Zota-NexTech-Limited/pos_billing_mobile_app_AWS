@@ -23,9 +23,9 @@ class FormSectionCard extends StatelessWidget {
       width: double.infinity,
       padding: AppSpacing.card,
       decoration: BoxDecoration(
-        color: COLORS.cardBackground,
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: COLORS.border),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,10 +37,10 @@ class FormSectionCard extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: COLORS.navyLight,
+                    color: AppColors.navyLight,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                   ),
-                  child: Icon(icon, size: 20, color: COLORS.iconPrimary),
+                  child: Icon(icon, size: 20, color: AppColors.iconPrimary),
                 ),
                 AppSpacing.gapSm,
               ],
@@ -49,10 +49,10 @@ class FormSectionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                     if (subtitle != null) ...[
                       AppSpacing.gapXxs,
-                      Text(subtitle!, style: const TextStyle(fontSize: 12.5, color: COLORS.iconDefault)),
+                      Text(subtitle!, style: const TextStyle(fontSize: 12.5, color: AppColors.iconDefault)),
                     ],
                   ],
                 ),

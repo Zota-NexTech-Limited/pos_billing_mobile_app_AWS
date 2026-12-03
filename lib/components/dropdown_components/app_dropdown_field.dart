@@ -45,8 +45,8 @@ class AppDropdownField<T> extends StatelessWidget {
           autovalidateMode: AutovalidateMode.onUserInteraction,
           validator: (v) => Validators.selection(v, isRequired: isRequired, fieldName: label),
           onChanged: enabled ? onChanged : null,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: COLORS.iconDefault),
-          dropdownColor: COLORS.dropdownBackground,
+          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.iconDefault),
+          dropdownColor: AppColors.dropdownBackground,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           style: AppInputDecoration.inputText,
           decoration: AppInputDecoration.build(hint: hint ?? 'Select $label', locked: !enabled),
@@ -83,7 +83,7 @@ class _MenuItem extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs + 2),
       decoration: BoxDecoration(
-        color: selected ? COLORS.dropdownSelected : Colors.transparent,
+        color: selected ? AppColors.dropdownSelected : Colors.transparent,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
       ),
       child: Text(
@@ -92,7 +92,7 @@ class _MenuItem extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 14.5,
-          color: COLORS.dropdownText,
+          color: AppColors.dropdownText,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
         ),
       ),

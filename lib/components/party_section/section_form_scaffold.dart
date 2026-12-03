@@ -34,7 +34,7 @@ class SectionFormScaffold extends StatelessWidget {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: COLORS.background,
+        backgroundColor: AppColors.background,
         body: Column(
           children: [
             AppHeaderBar(title: title, subtitle: subtitle, onBack: () => Navigator.pop(context), actions: headerActions),
@@ -78,17 +78,17 @@ class DefaultToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: value ? COLORS.accentLight : COLORS.inputFill,
+        color: value ? AppColors.accentLight : AppColors.inputFill,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: value ? COLORS.secondary : COLORS.border),
+        border: Border.all(color: value ? AppColors.secondary : AppColors.border),
       ),
       child: SwitchListTile.adaptive(
         value: value,
         onChanged: onChanged,
-        activeTrackColor: COLORS.primary,
+        activeTrackColor: AppColors.primary,
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-        title: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
-        subtitle: hint == null ? null : Text(hint!, style: const TextStyle(fontSize: 12, color: COLORS.iconDefault)),
+        title: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        subtitle: hint == null ? null : Text(hint!, style: const TextStyle(fontSize: 12, color: AppColors.iconDefault)),
       ),
     );
   }
@@ -105,13 +105,13 @@ class FormHint extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(color: COLORS.accentLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+      decoration: BoxDecoration(color: AppColors.accentLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: COLORS.primary),
+          Icon(icon, size: 16, color: AppColors.primary),
           AppSpacing.gapXs,
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5, color: COLORS.accentDark, height: 1.4))),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5, color: AppColors.accentDark, height: 1.4))),
         ],
       ),
     );

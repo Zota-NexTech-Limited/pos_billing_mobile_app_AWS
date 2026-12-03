@@ -108,7 +108,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
           if (!didPop) close();
         },
         child: Scaffold(
-          backgroundColor: COLORS.background,
+          backgroundColor: AppColors.background,
           body: Column(
             children: [
               AppHeaderBar(
@@ -139,8 +139,8 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
       decoration: BoxDecoration(
-        color: COLORS.cardBackground,
-        boxShadow: [BoxShadow(color: COLORS.shadow.withValues(alpha: 0.18), blurRadius: 16, offset: const Offset(0, -4))],
+        color: AppColors.cardBackground,
+        boxShadow: [BoxShadow(color: AppColors.shadow.withValues(alpha: 0.18), blurRadius: 16, offset: const Offset(0, -4))],
       ),
       child: SafeArea(
         top: false,
@@ -152,8 +152,8 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => Navigator.popUntil(context, (r) => r.isFirst),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: COLORS.textPrimary,
-                    side: const BorderSide(color: COLORS.border),
+                    foregroundColor: AppColors.textPrimary,
+                    side: const BorderSide(color: AppColors.border),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
                   ),
                   icon: const Icon(Icons.home_rounded, size: 18),
@@ -178,7 +178,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
     if (d == null) {
       return AppStateView(
         icon: Icons.cloud_off_rounded,
-        iconColor: COLORS.error,
+        iconColor: AppColors.error,
         title: "Couldn't load the bill",
         message: errorMessage,
         actionLabel: 'Try again',
@@ -247,7 +247,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
             child: Column(
               children: [
                 for (int i = 0; i < d.lines.length; i++) ...[
-                  if (i > 0) const Divider(height: 1, color: COLORS.divider),
+                  if (i > 0) const Divider(height: 1, color: AppColors.divider),
                   InkWell(
                     onTap: () => LineDetailsSheet.showSaleLine(context, d.lines[i]),
                     child: SaleLineTile(line: d.lines[i], index: i),
@@ -256,7 +256,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                 if (d.lines.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(AppSpacing.md),
-                    child: Text('No items on this bill', style: TextStyle(color: COLORS.iconDefault)),
+                    child: Text('No items on this bill', style: TextStyle(color: AppColors.iconDefault)),
                   ),
               ],
             ),
@@ -273,11 +273,11 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
               children: [
                 SummaryRow(label: 'Items total', value: Money.format(d.grossTotal)),
                 if (d.lineDiscountTotal > 0)
-                  SummaryRow(label: 'Item discounts', value: '− ${Money.format(d.lineDiscountTotal)}', valueColor: COLORS.success),
+                  SummaryRow(label: 'Item discounts', value: '− ${Money.format(d.lineDiscountTotal)}', valueColor: AppColors.success),
                 if (s.schemeDiscountAmount > 0)
-                  SummaryRow(label: 'Scheme discount', value: '− ${Money.format(s.schemeDiscountAmount)}', valueColor: COLORS.success),
+                  SummaryRow(label: 'Scheme discount', value: '− ${Money.format(s.schemeDiscountAmount)}', valueColor: AppColors.success),
                 if (d.invoiceDiscount > 0)
-                  SummaryRow(label: 'Invoice discount', value: '− ${Money.format(d.invoiceDiscount)}', valueColor: COLORS.success),
+                  SummaryRow(label: 'Invoice discount', value: '− ${Money.format(d.invoiceDiscount)}', valueColor: AppColors.success),
                 SummaryRow(label: 'Taxable value', value: Money.format(d.taxableTotal)),
                 SummaryRow(label: 'CGST', value: Money.format(d.cgstTotal)),
                 SummaryRow(label: 'SGST', value: Money.format(d.sgstTotal)),
@@ -285,9 +285,9 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                   SummaryRow(label: 'Round off', value: '${roundOff > 0 ? '+' : '−'} ${Money.format(roundOff.abs())}'),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-                  child: Divider(height: 1, color: COLORS.divider),
+                  child: Divider(height: 1, color: AppColors.divider),
                 ),
-                SummaryRow(label: 'Grand total', value: Money.format(s.totalAmount), emphasis: true, valueColor: COLORS.primary),
+                SummaryRow(label: 'Grand total', value: Money.format(s.totalAmount), emphasis: true, valueColor: AppColors.primary),
               ],
             ),
           ),
@@ -313,7 +313,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
           BillSectionCard(
             title: 'Remarks',
             icon: Icons.notes_rounded,
-            child: Text(s.remarks, style: const TextStyle(fontSize: 13.5, color: COLORS.textPrimary, height: 1.4)),
+            child: Text(s.remarks, style: const TextStyle(fontSize: 13.5, color: AppColors.textPrimary, height: 1.4)),
           ),
         ],
       ],

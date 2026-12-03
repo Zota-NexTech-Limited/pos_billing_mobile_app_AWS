@@ -21,9 +21,9 @@ class StatusPill extends StatelessWidget {
         label: s.label,
         onDark: onDark,
         color: switch (s) {
-          BillOrderStatus.completed => COLORS.success,
-          BillOrderStatus.draft => COLORS.tertiary,
-          BillOrderStatus.cancelled => COLORS.error,
+          BillOrderStatus.completed => AppColors.success,
+          BillOrderStatus.draft => AppColors.tertiary,
+          BillOrderStatus.cancelled => AppColors.error,
         },
       );
 
@@ -31,14 +31,14 @@ class StatusPill extends StatelessWidget {
         label: s.label,
         onDark: onDark,
         color: switch (s) {
-          BillPaymentStatus.paid => COLORS.success,
-          BillPaymentStatus.partial => COLORS.warning,
-          BillPaymentStatus.unpaid => COLORS.error,
+          BillPaymentStatus.paid => AppColors.success,
+          BillPaymentStatus.partial => AppColors.warning,
+          BillPaymentStatus.unpaid => AppColors.error,
         },
       );
 
   factory StatusPill.returned({bool onDark = false}) =>
-      StatusPill(label: 'Returned', color: COLORS.info, icon: Icons.assignment_return_rounded, onDark: onDark);
+      StatusPill(label: 'Returned', color: AppColors.info, icon: Icons.assignment_return_rounded, onDark: onDark);
 
   /// Credit note status: confirmed = done, voided = undone, draft = neutral.
   factory StatusPill.returnStatus(String status, {bool onDark = false}) {
@@ -46,17 +46,17 @@ class StatusPill extends StatelessWidget {
     final voided = CreditNoteModel.isVoidedStatus(s);
     final label = voided ? 'Cancelled' : (status.isEmpty ? '—' : status[0].toUpperCase() + status.substring(1));
     final color = voided
-        ? COLORS.error
+        ? AppColors.error
         : switch (s) {
-            'confirmed' => COLORS.success,
-            _ => COLORS.iconDefault,
+            'confirmed' => AppColors.success,
+            _ => AppColors.iconDefault,
           };
     return StatusPill(label: label, color: color, onDark: onDark);
   }
 
   @override
   Widget build(BuildContext context) {
-    final bg = onDark ? COLORS.cardBackground : color.withValues(alpha: 0.10);
+    final bg = onDark ? AppColors.cardBackground : color.withValues(alpha: 0.10);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 3),
       decoration: BoxDecoration(

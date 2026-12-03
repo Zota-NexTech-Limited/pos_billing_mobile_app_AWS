@@ -390,7 +390,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
         SizedBox(
           height: 3,
           child: searching
-              ? const LinearProgressIndicator(minHeight: 2, color: COLORS.primary, backgroundColor: Colors.transparent)
+              ? const LinearProgressIndicator(minHeight: 2, color: AppColors.primary, backgroundColor: Colors.transparent)
               : null,
         ),
         Expanded(child: resultsList()),
@@ -411,7 +411,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
             child: TextField(
               controller: barcodeController,
               onChanged: onBarcodeChanged,
-              cursorColor: COLORS.inputCursor,
+              cursorColor: AppColors.inputCursor,
               textAlignVertical: TextAlignVertical.center,
               textInputAction: TextInputAction.search,
               keyboardType: TextInputType.visiblePassword, // no autocorrect / suggestions mangling codes
@@ -419,23 +419,23 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
               enableSuggestions: false,
               inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
               onSubmitted: lookupBarcode,
-              style: const TextStyle(fontSize: 14, color: COLORS.inputText, letterSpacing: 0.6),
+              style: const TextStyle(fontSize: 14, color: AppColors.inputText, letterSpacing: 0.6),
               decoration: InputDecoration(
                 isDense: true,
                 hintText: 'Enter or scan barcode',
-                hintStyle: const TextStyle(color: COLORS.inputHint, fontSize: 14, letterSpacing: 0),
-                prefixIcon: const Icon(Icons.qr_code_rounded, color: COLORS.inputPrefixIcon, size: 20),
+                hintStyle: const TextStyle(color: AppColors.inputHint, fontSize: 14, letterSpacing: 0),
+                prefixIcon: const Icon(Icons.qr_code_rounded, color: AppColors.inputPrefixIcon, size: 20),
                 suffixIcon: barcodeLoading
                     ? const Padding(
                         padding: EdgeInsets.all(13),
-                        child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: COLORS.primary)),
+                        child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
                       )
                     : ValueListenableBuilder<TextEditingValue>(
                         valueListenable: barcodeController,
                         builder: (_, value, _) => value.text.isEmpty
                             ? const SizedBox.shrink()
                             : IconButton(
-                                icon: const Icon(Icons.close_rounded, size: 18, color: COLORS.inputSuffixIcon),
+                                icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.inputSuffixIcon),
                                 onPressed: () {
                                   barcodeController.clear();
                                   onBarcodeChanged('');
@@ -443,19 +443,19 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
                               ),
                       ),
                 filled: true,
-                fillColor: COLORS.inputFillFocused,
+                fillColor: AppColors.inputFillFocused,
                 contentPadding: EdgeInsets.zero,
-                border: border(COLORS.inputBorder),
-                enabledBorder: border(COLORS.inputBorder),
-                disabledBorder: border(COLORS.inputBorder),
-                focusedBorder: border(COLORS.inputBorderFocused, 1.4),
+                border: border(AppColors.inputBorder),
+                enabledBorder: border(AppColors.inputBorder),
+                disabledBorder: border(AppColors.inputBorder),
+                focusedBorder: border(AppColors.inputBorderFocused, 1.4),
               ),
             ),
           ),
         ),
         AppSpacing.gapXs,
         Material(
-          color: COLORS.primary,
+          color: AppColors.primary,
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           child: InkWell(
             onTap: scanBarcode,
@@ -463,7 +463,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
             child: const SizedBox(
               width: AppSpacing.fieldHeight,
               height: AppSpacing.fieldHeight,
-              child: Icon(Icons.qr_code_scanner_rounded, color: COLORS.iconOnPrimary, size: 22),
+              child: Icon(Icons.qr_code_scanner_rounded, color: AppColors.iconOnPrimary, size: 22),
             ),
           ),
         ),
@@ -511,7 +511,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
         final r = results[i];
         final onBill = widget.itemIdsOnBill.contains(r.id);
         return Material(
-          color: COLORS.cardBackground,
+          color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           child: InkWell(
             onTap: () => pickItem(r),
@@ -520,15 +520,15 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                border: Border.all(color: COLORS.border),
+                border: Border.all(color: AppColors.border),
               ),
               child: Row(
                 children: [
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(color: COLORS.navyLight, borderRadius: BorderRadius.circular(10)),
-                    child: const Icon(Icons.medication_rounded, size: 20, color: COLORS.primary),
+                    decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(10)),
+                    child: const Icon(Icons.medication_rounded, size: 20, color: AppColors.primary),
                   ),
                   AppSpacing.gapSm,
                   Expanded(
@@ -538,13 +538,13 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
                         Text(r.displayName,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                         const SizedBox(height: 2),
                         Text(
                           [r.itemCode, if (r.genericName.isNotEmpty) r.genericName].join('  ·  '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11.5, color: COLORS.inputHint, fontWeight: FontWeight.w600),
+                          style: const TextStyle(fontSize: 11.5, color: AppColors.inputHint, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -554,7 +554,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
                       ? const InfoChip(label: 'On bill', icon: Icons.check_rounded, style: InfoChipStyle.primary)
                       : Text(
                           r.unitPrice > 0 ? Money.format(r.unitPrice) : '',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                         ),
                 ],
               ),
@@ -582,7 +582,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             onPressed: adding ? null : backToSearch,
-            style: TextButton.styleFrom(foregroundColor: COLORS.primary, padding: EdgeInsets.zero),
+            style: TextButton.styleFrom(foregroundColor: AppColors.primary, padding: EdgeInsets.zero),
             icon: const Icon(Icons.arrow_back_rounded, size: 18),
             label: const Text('Change item', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
@@ -590,9 +590,9 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
         Container(
           padding: AppSpacing.card,
           decoration: BoxDecoration(
-            color: COLORS.cardBackground,
+            color: AppColors.cardBackground,
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(color: COLORS.border),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -612,7 +612,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
                 const SizedBox(height: 4),
                 Text(
                   [if (it.genericName.isNotEmpty) it.genericName, if (mfgName.isNotEmpty) mfgName].join('  ·  '),
-                  style: const TextStyle(fontSize: 11.5, color: COLORS.iconDefault),
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.iconDefault),
                 ),
               ],
               AppSpacing.gapSm,
@@ -628,7 +628,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
                       value: batch?.expiryDate == null ? '' : BillDateFormat.date(batch!.expiryDate),
                       hint: batchesLoading ? '' : 'Expiry date',
                       loading: batchesLoading,
-                      valueColor: batch != null && batch.isExpired ? COLORS.error : null,
+                      valueColor: batch != null && batch.isExpired ? AppColors.error : null,
                     ),
                   ),
                 ],
@@ -643,7 +643,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
                       label: 'Available Qty',
                       value: avail == null ? (stockLoading ? '' : '—') : Money.qty(avail),
                       loading: stockLoading,
-                      valueColor: avail == null ? null : (avail <= 0 ? COLORS.error : COLORS.success),
+                      valueColor: avail == null ? null : (avail <= 0 ? AppColors.error : AppColors.success),
                     ),
                   ),
                   AppSpacing.gapSm,
@@ -684,7 +684,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
               if (avail != null && qty > avail) ...[
                 const SizedBox(height: 6),
                 Text('Only ${Money.qty(avail)} available${manualBatchId == null ? '' : ' in this batch'}',
-                    style: const TextStyle(fontSize: 12, color: COLORS.error, fontWeight: FontWeight.w600)),
+                    style: const TextStyle(fontSize: 12, color: AppColors.error, fontWeight: FontWeight.w600)),
               ],
             ],
           ),
@@ -703,17 +703,17 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
         AppSpacing.gapSm,
         Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs + 2),
-          decoration: BoxDecoration(color: COLORS.accentLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+          decoration: BoxDecoration(color: AppColors.accentLight, borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
           child: Row(
             children: [
-              const Icon(Icons.info_outline_rounded, size: 16, color: COLORS.primary),
+              const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.primary),
               AppSpacing.gapXs,
               const Expanded(
                 child: Text('Estimate – final price comes from the price list',
-                    style: TextStyle(fontSize: 11.5, color: COLORS.accentDark, fontWeight: FontWeight.w600)),
+                    style: TextStyle(fontSize: 11.5, color: AppColors.accentDark, fontWeight: FontWeight.w600)),
               ),
              /* Text(Money.format(est.total),
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: COLORS.accentDark)),*/
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.accentDark)),*/
             ],
           ),
         ),
@@ -733,12 +733,12 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
             ? null
             : (v) => setState(() => manualBatchId = (v == null || v.isEmpty) ? null : v),
         icon: batchesLoading
-            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 1.8, color: COLORS.primary))
-            : const Icon(Icons.keyboard_arrow_down_rounded, color: COLORS.iconDefault),
-        dropdownColor: COLORS.dropdownBackground,
+            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 1.8, color: AppColors.primary))
+            : const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.iconDefault),
+        dropdownColor: AppColors.dropdownBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         menuMaxHeight: 360,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: COLORS.textPrimary),
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
         decoration: _boxDecoration(),
         selectedItemBuilder: (_) => [
           const Align(alignment: Alignment.centerLeft, child: Text('Auto', maxLines: 1)),
@@ -755,8 +755,8 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Auto', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
-                Text('Earliest expiry first', style: TextStyle(fontSize: 11.5, color: COLORS.iconDefault)),
+                Text('Auto', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                Text('Earliest expiry first', style: TextStyle(fontSize: 11.5, color: AppColors.iconDefault)),
               ],
             ),
           ),
@@ -768,14 +768,14 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(b.batchNumber.isEmpty ? 'Batch' : b.batchNumber,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: b.isExpired ? COLORS.error : COLORS.textPrimary)),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: b.isExpired ? AppColors.error : AppColors.textPrimary)),
                   Text(
                     [
                       if (b.isExpired) 'Expired',
                       'Exp ${BillDateFormat.date(b.expiryDate)}',
                       if (quants != null) '${Money.qty(quants!.where((q) => q.batchId == b.id).fold<double>(0, (s, q) => s + q.available))} avail',
                     ].join('  ·  '),
-                    style: TextStyle(fontSize: 11.5, color: b.isExpired ? COLORS.error : COLORS.iconDefault),
+                    style: TextStyle(fontSize: 11.5, color: b.isExpired ? AppColors.error : AppColors.iconDefault),
                   ),
                 ],
               ),
@@ -798,8 +798,8 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [FilteringTextInputFormatter.allow(allow)],
       onChanged: (_) => setState(() {}),
-      cursorColor: COLORS.inputCursor,
-      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+      cursorColor: AppColors.inputCursor,
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
       decoration: _boxDecoration(hint: hint, error: error),
     );
   }
@@ -812,14 +812,14 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
     return InputDecoration(
       isDense: true,
       hintText: hint,
-      hintStyle: const TextStyle(color: COLORS.inputHint, fontSize: 14, fontWeight: FontWeight.w500),
+      hintStyle: const TextStyle(color: AppColors.inputHint, fontSize: 14, fontWeight: FontWeight.w500),
       filled: true,
-      fillColor: COLORS.cardBackground,
+      fillColor: AppColors.cardBackground,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 13),
-      border: border(COLORS.inputBorderEnabled),
-      enabledBorder: border(error ? COLORS.inputBorderError : COLORS.inputBorderEnabled),
-      disabledBorder: border(COLORS.inputBorder),
-      focusedBorder: border(error ? COLORS.inputBorderError : COLORS.inputBorderFocused, 1.4),
+      border: border(AppColors.inputBorderEnabled),
+      enabledBorder: border(error ? AppColors.inputBorderError : AppColors.inputBorderEnabled),
+      disabledBorder: border(AppColors.inputBorder),
+      focusedBorder: border(error ? AppColors.inputBorderError : AppColors.inputBorderFocused, 1.4),
     );
   }
 }
@@ -837,7 +837,7 @@ class _FieldBox extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: COLORS.inputLabel)),
+        Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.inputLabel)),
         const SizedBox(height: 6),
         child,
       ],
@@ -876,12 +876,12 @@ class _ReadOnlyField extends StatelessWidget {
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 12),
         decoration: BoxDecoration(
-          color: COLORS.inputFillDisabled,
+          color: AppColors.inputFillDisabled,
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          border: Border.all(color: COLORS.inputBorder),
+          border: Border.all(color: AppColors.inputBorder),
         ),
         child: loading
-            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 1.8, color: COLORS.primary))
+            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 1.8, color: AppColors.primary))
             : Text(
                 empty ? hint : value,
                 maxLines: maxLines,
@@ -889,7 +889,7 @@ class _ReadOnlyField extends StatelessWidget {
                 style: TextStyle(
                   fontSize: strong ? 15 : 14,
                   fontWeight: empty ? FontWeight.w500 : (strong ? FontWeight.w700 : FontWeight.w600),
-                  color: empty ? COLORS.inputHint : (valueColor ?? (strong ? COLORS.textPrimary : COLORS.iconDefault)),
+                  color: empty ? AppColors.inputHint : (valueColor ?? (strong ? AppColors.textPrimary : AppColors.iconDefault)),
                 ),
               ),
       ),
@@ -903,5 +903,5 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: COLORS.inputLabel));
+      Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.inputLabel));
 }

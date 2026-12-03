@@ -165,7 +165,7 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
         if (!didPop) close();
       },
       child: Scaffold(
-        backgroundColor: COLORS.background,
+        backgroundColor: AppColors.background,
         body: Column(
           children: [
             AppHeaderBar(
@@ -185,7 +185,7 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
               ),
             ),
             if (loadingStatuses)
-              const LinearProgressIndicator(minHeight: 2, color: COLORS.primary, backgroundColor: Colors.transparent),
+              const LinearProgressIndicator(minHeight: 2, color: AppColors.primary, backgroundColor: Colors.transparent),
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(

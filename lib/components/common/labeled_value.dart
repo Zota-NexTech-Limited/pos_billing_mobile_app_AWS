@@ -26,7 +26,7 @@ class LabeledValue extends StatelessWidget {
           style: const TextStyle(
             fontSize: 10,
             letterSpacing: 0.6,
-            color: COLORS.inputHint,
+            color: AppColors.inputHint,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -35,7 +35,7 @@ class LabeledValue extends StatelessWidget {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 13, color: COLORS.textPrimary, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, fontWeight: FontWeight.w600),
         ),
       ],
     );

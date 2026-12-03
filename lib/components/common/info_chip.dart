@@ -14,9 +14,9 @@ class InfoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color bg, Color fg) = switch (style) {
-      InfoChipStyle.primary => (COLORS.navyLight, COLORS.primary),
-      InfoChipStyle.secondary => (COLORS.inputFill, COLORS.iconDefault),
-      InfoChipStyle.tertiary => (COLORS.goldLight, COLORS.tertiary),
+      InfoChipStyle.primary => (AppColors.navyLight, AppColors.primary),
+      InfoChipStyle.secondary => (AppColors.inputFill, AppColors.iconDefault),
+      InfoChipStyle.tertiary => (AppColors.goldLight, AppColors.tertiary),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),

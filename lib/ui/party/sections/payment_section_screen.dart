@@ -139,7 +139,7 @@ class _PaymentSectionScreenState extends State<PaymentSectionScreen> {
           else
             AppStateView(
               icon: Icons.cloud_off_rounded,
-              iconColor: COLORS.error,
+              iconColor: AppColors.error,
               title: "Couldn't load",
               message: error,
               actionLabel: 'Try again',
@@ -201,7 +201,7 @@ class _PaymentSectionScreenState extends State<PaymentSectionScreen> {
                 controller: totalDiscount,
                 label: 'Total Discount %',
                 type: FieldType.amount,
-                prefix: const Icon(Icons.percent_rounded, size: 18, color: COLORS.inputPrefixIcon),
+                prefix: const Icon(Icons.percent_rounded, size: 18, color: AppColors.inputPrefixIcon),
                 validator: (v) => PartyRules.amountOptional(v, max: 100, maxMessage: 'Enter a discount between 0 and 100'),
               ),
               AppDropdownField<String>(

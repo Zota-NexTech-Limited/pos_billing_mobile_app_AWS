@@ -506,7 +506,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
     final value = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: COLORS.cardBackground,
+        backgroundColor: AppColors.cardBackground,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
         title: Text('Discount · ${row.displayName}',
             maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
@@ -515,22 +515,22 @@ class _NewBillScreenState extends State<NewBillScreen> {
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,2}(\.\d{0,2})?'))],
-          cursorColor: COLORS.inputCursor,
+          cursorColor: AppColors.inputCursor,
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
           decoration: const InputDecoration(
             suffixText: '%',
             hintText: '0',
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: COLORS.primary, width: 2)),
+            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.primary, width: 2)),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, 0.0),
-            child: const Text('Clear', style: TextStyle(color: COLORS.iconDefault)),
+            child: const Text('Clear', style: TextStyle(color: AppColors.iconDefault)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, double.tryParse(controller.text.trim()) ?? 0.0),
-            child: const Text('Apply', style: TextStyle(color: COLORS.primary, fontWeight: FontWeight.w700)),
+            child: const Text('Apply', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -644,7 +644,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
         child: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: Scaffold(
-            backgroundColor: COLORS.background,
+            backgroundColor: AppColors.background,
             body: Column(
               children: [
                 AppHeaderBar(
@@ -686,7 +686,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
     if (initialError != null) {
       return AppStateView(
         icon: Icons.error_outline_rounded,
-        iconColor: COLORS.error,
+        iconColor: AppColors.error,
         title: "Couldn't open the bill",
         message: initialError,
         actionLabel: 'Try again',
@@ -741,7 +741,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: Divider(height: 1, color: COLORS.divider),
+            child: Divider(height: 1, color: AppColors.divider),
           ),
           _PickerRow(
             leading: const _IconCircle(icon: Icons.medical_services_outlined),
@@ -792,17 +792,17 @@ class _NewBillScreenState extends State<NewBillScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                     decoration: BoxDecoration(
-                      color: COLORS.success.withValues(alpha: 0.06),
+                      color: AppColors.success.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      border: Border.all(color: COLORS.success.withValues(alpha: 0.3)),
+                      border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.card_giftcard_rounded, size: 18, color: COLORS.success),
+                        const Icon(Icons.card_giftcard_rounded, size: 18, color: AppColors.success),
                         AppSpacing.gapXs,
                         Expanded(
                           child: Text('${f.displayName} · free × ${Money.qty(f.freeQuantity)}',
-                              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: COLORS.success)),
+                              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.success)),
                         ),
                       ],
                     ),
@@ -844,7 +844,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
           ),
           if (t.invoiceDiscount > t.afterHeader && rows.isNotEmpty) _errorText('Discount is more than the bill amount'),
           AppSpacing.gapMd,
-          const Text('Remarks', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: COLORS.inputLabel)),
+          const Text('Remarks', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.inputLabel)),
           AppSpacing.gapXs,
           TextField(
             controller: remarksController,
@@ -853,7 +853,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
             minLines: 1,
             maxLength: 250,
             textCapitalization: TextCapitalization.sentences,
-            cursorColor: COLORS.inputCursor,
+            cursorColor: AppColors.inputCursor,
             style: const TextStyle(fontSize: 14),
             decoration: _fieldDecoration(hint: 'Printed on the bill'),
           ),
@@ -864,7 +864,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
 
   Widget _errorText(String text) => Padding(
         padding: const EdgeInsets.only(top: 6),
-        child: Text(text, style: const TextStyle(fontSize: 12, color: COLORS.error, fontWeight: FontWeight.w600)),
+        child: Text(text, style: const TextStyle(fontSize: 12, color: AppColors.error, fontWeight: FontWeight.w600)),
       );
 
   Widget _discountRow({
@@ -879,9 +879,9 @@ class _NewBillScreenState extends State<NewBillScreen> {
       children: [
         Text.rich(
           TextSpan(text: label, children: [
-            TextSpan(text: '  ·  $hint', style: const TextStyle(fontSize: 11.5, color: COLORS.inputHint, fontWeight: FontWeight.w500)),
+            TextSpan(text: '  ·  $hint', style: const TextStyle(fontSize: 11.5, color: AppColors.inputHint, fontWeight: FontWeight.w500)),
           ]),
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: COLORS.inputLabel),
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.inputLabel),
         ),
         AppSpacing.gapXs,
         Row(
@@ -893,7 +893,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],
                 onChanged: (_) => scheduleSave(),
-                cursorColor: COLORS.inputCursor,
+                cursorColor: AppColors.inputCursor,
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 decoration: _fieldDecoration(
                   hint: '0',
@@ -914,10 +914,10 @@ class _NewBillScreenState extends State<NewBillScreen> {
               style: ButtonStyle(
                 visualDensity: VisualDensity.compact,
                 backgroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? COLORS.primary : COLORS.cardBackground),
+                    (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.cardBackground),
                 foregroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? COLORS.textOnPrimary : COLORS.textPrimary),
-                side: const WidgetStatePropertyAll(BorderSide(color: COLORS.border)),
+                    (states) => states.contains(WidgetState.selected) ? AppColors.textOnPrimary : AppColors.textPrimary),
+                side: const WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
                 textStyle: const WidgetStatePropertyAll(TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
               ),
             ),
@@ -935,9 +935,9 @@ class _NewBillScreenState extends State<NewBillScreen> {
           ? const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: COLORS.primary)),
+                SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: AppColors.primary)),
                 SizedBox(width: 6),
-                Text('Updating prices', style: TextStyle(fontSize: 11.5, color: COLORS.iconDefault)),
+                Text('Updating prices', style: TextStyle(fontSize: 11.5, color: AppColors.iconDefault)),
               ],
             )
           : null,
@@ -945,20 +945,20 @@ class _NewBillScreenState extends State<NewBillScreen> {
         children: [
           SummaryRow(label: 'Items total', value: Money.format(t.gross)),
           if (t.lineDiscount > 0)
-            SummaryRow(label: 'Item discounts', value: '− ${Money.format(t.lineDiscount)}', valueColor: COLORS.success),
+            SummaryRow(label: 'Item discounts', value: '− ${Money.format(t.lineDiscount)}', valueColor: AppColors.success),
           if (t.headerDiscount > 0)
             SummaryRow(
               label: 'Header discount',
               hint: '${Money.qty(t.headerPct)}%',
               value: '− ${Money.format(t.headerDiscount)}',
-              valueColor: COLORS.success,
+              valueColor: AppColors.success,
             ),
           if (t.invoiceDiscount > 0)
             SummaryRow(
               label: 'Invoice discount',
               hint: discountUnit == DiscountUnit.percent ? '${Money.qty(discountValue)}%' : null,
               value: '− ${Money.format(t.invoiceDiscount)}',
-              valueColor: COLORS.success,
+              valueColor: AppColors.success,
             ),
           SummaryRow(label: 'Taxable value', value: Money.format(t.taxable)),
           SummaryRow(label: 'CGST', value: Money.format(t.cgst)),
@@ -966,13 +966,13 @@ class _NewBillScreenState extends State<NewBillScreen> {
           if (t.roundOff != 0) SummaryRow(label: 'Round off', value: '${t.roundOff > 0 ? '+' : '−'} ${Money.format(t.roundOff.abs())}'),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-            child: Divider(height: 1, color: COLORS.divider),
+            child: Divider(height: 1, color: AppColors.divider),
           ),
-          SummaryRow(label: 'Grand total', value: Money.format(t.grandTotal), emphasis: true, valueColor: COLORS.primary),
+          SummaryRow(label: 'Grand total', value: Money.format(t.grandTotal), emphasis: true, valueColor: AppColors.primary),
           const SizedBox(height: 2),
           const Align(
             alignment: Alignment.centerLeft,
-            child: Text('Prices include GST', style: TextStyle(fontSize: 11, color: COLORS.inputHint)),
+            child: Text('Prices include GST', style: TextStyle(fontSize: 11, color: AppColors.inputHint)),
           ),
         ],
       ),
@@ -982,24 +982,24 @@ class _NewBillScreenState extends State<NewBillScreen> {
   static InputDecoration _fieldDecoration({String? hint, String? prefix, String? suffix}) => InputDecoration(
         isDense: true,
         hintText: hint,
-        hintStyle: const TextStyle(color: COLORS.inputHint, fontSize: 14),
+        hintStyle: const TextStyle(color: AppColors.inputHint, fontSize: 14),
         prefixText: prefix,
         suffixText: suffix,
         counterText: '',
         filled: true,
-        fillColor: COLORS.inputFill,
+        fillColor: AppColors.inputFill,
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.inputBorder),
+          borderSide: const BorderSide(color: AppColors.inputBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.inputBorder),
+          borderSide: const BorderSide(color: AppColors.inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.inputBorderFocused, width: 1.4),
+          borderSide: const BorderSide(color: AppColors.inputBorderFocused, width: 1.4),
         ),
       );
 
@@ -1019,8 +1019,8 @@ class _IconCircle extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(color: COLORS.inputFill, shape: BoxShape.circle, border: Border.all(color: COLORS.border)),
-        child: Icon(icon, size: 20, color: COLORS.iconDefault),
+        decoration: BoxDecoration(color: AppColors.inputFill, shape: BoxShape.circle, border: Border.all(color: AppColors.border)),
+        child: Icon(icon, size: 20, color: AppColors.iconDefault),
       );
 }
 
@@ -1057,12 +1057,12 @@ class _PickerRow extends StatelessWidget {
                   Text(title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                   const SizedBox(height: 2),
                   Text(subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: COLORS.iconDefault)),
+                      style: const TextStyle(fontSize: 12, color: AppColors.iconDefault)),
                 ],
               ),
             ),
@@ -1083,13 +1083,13 @@ class _AddFirstItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: COLORS.accentLight,
+      color: AppColors.accentLight,
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         child: CustomPaint(
-          painter: _DashedBorderPainter(color: COLORS.primary.withValues(alpha: 0.5), radius: AppSpacing.radiusLg),
+          painter: _DashedBorderPainter(color: AppColors.primary.withValues(alpha: 0.5), radius: AppSpacing.radiusLg),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
             child: Column(
@@ -1098,25 +1098,25 @@ class _AddFirstItem extends StatelessWidget {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: COLORS.primary,
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: COLORS.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))],
+                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))],
                   ),
-                  child: const Icon(Icons.add_rounded, color: COLORS.iconOnPrimary, size: 28),
+                  child: const Icon(Icons.add_rounded, color: AppColors.iconOnPrimary, size: 28),
                 ),
                 AppSpacing.gapSm,
                 const Text('Add the first item',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: COLORS.accentDark)),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.accentDark)),
                 const SizedBox(height: 2),
                 const Text('Search by medicine name, generic or code',
-                    style: TextStyle(fontSize: 12, color: COLORS.iconDefault)),
+                    style: TextStyle(fontSize: 12, color: AppColors.iconDefault)),
                 AppSpacing.gapSm,
                 OutlinedButton.icon(
                   onPressed: onScan,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: COLORS.primary,
+                    foregroundColor: AppColors.primary,
                     backgroundColor: Colors.white,
-                    side: const BorderSide(color: COLORS.primary),
+                    side: const BorderSide(color: AppColors.primary),
                     shape: const StadiumBorder(),
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
                   ),

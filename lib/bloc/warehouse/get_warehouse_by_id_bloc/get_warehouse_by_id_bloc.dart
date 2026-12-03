@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:pos_billing/dao/warehouse_dao.dart';
 import 'package:pos_billing/models/warehouse/warehouse_model.dart';
+import 'package:pos_billing/helper/app_log.dart';
 
 part 'get_warehouse_by_id_event.dart';
 part 'get_warehouse_by_id_state.dart';
@@ -44,7 +45,7 @@ class GetWarehouseByIdBloc extends Bloc<GetWarehouseByIdEvent, GetWarehouseByIdS
 
     } catch (error) {
 
-      print("The error of GetWarehouseByIdFailedState : $error");
+      AppLog.d("The error of GetWarehouseByIdFailedState : $error");
       emit(GetWarehouseByIdFailedState(message: "Something went wrong", failedIds: event.warehouseIds));
 
     }
@@ -60,7 +61,7 @@ class GetWarehouseByIdBloc extends Bloc<GetWarehouseByIdEvent, GetWarehouseByIdS
         return WarehouseModel.fromJson(jsonDecoded['data']);
       }
     } catch (error) {
-      print("The error of getWarehouseById ($id) : $error");
+      AppLog.d("The error of getWarehouseById ($id) : $error");
     }
     return null;
   }

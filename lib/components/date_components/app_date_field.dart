@@ -31,13 +31,13 @@ class AppDateField extends StatelessWidget {
           height: AppSpacing.fieldHeight,
           padding: const EdgeInsets.only(left: AppSpacing.sm, right: AppSpacing.xxs),
           decoration: BoxDecoration(
-            color: hasValue ? COLORS.navyLight : COLORS.inputFillFocused,
+            color: hasValue ? AppColors.navyLight : AppColors.inputFillFocused,
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: hasValue ? COLORS.inputBorderFocused : COLORS.inputBorder),
+            border: Border.all(color: hasValue ? AppColors.inputBorderFocused : AppColors.inputBorder),
           ),
           child: Row(
             children: [
-              Icon(Icons.calendar_today_rounded, size: 16, color: hasValue ? COLORS.iconPrimary : COLORS.iconDefault),
+              Icon(Icons.calendar_today_rounded, size: 16, color: hasValue ? AppColors.iconPrimary : AppColors.iconDefault),
               AppSpacing.gapXs,
               Expanded(
                 child: Text(
@@ -46,7 +46,7 @@ class AppDateField extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13,
-                    color: hasValue ? COLORS.textPrimary : COLORS.inputHint,
+                    color: hasValue ? AppColors.textPrimary : AppColors.inputHint,
                     fontWeight: hasValue ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
@@ -57,7 +57,7 @@ class AppDateField extends StatelessWidget {
                   radius: 16,
                   child: const Padding(
                     padding: EdgeInsets.all(AppSpacing.xxs),
-                    child: Icon(Icons.close_rounded, size: 16, color: COLORS.iconDefault),
+                    child: Icon(Icons.close_rounded, size: 16, color: AppColors.iconDefault),
                   ),
                 ),
             ],

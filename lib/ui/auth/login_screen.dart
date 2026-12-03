@@ -81,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
-          backgroundColor: COLORS.background,
+          backgroundColor: AppColors.background,
           body: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: Column(
@@ -119,7 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           AppLogoBadge(size: 60),
           SizedBox(height: AppSpacing.md),
-          Text('Welcome back', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: COLORS.textOnPrimary)),
+          Text('Welcome back', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.textOnPrimary)),
           SizedBox(height: 4),
           Text('Sign in to continue billing',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xD9FFFFFF))),
@@ -132,10 +132,10 @@ class _LoginScreenState extends State<LoginScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: COLORS.cardBackground,
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        border: Border.all(color: COLORS.border),
-        boxShadow: [BoxShadow(color: COLORS.shadow.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 10))],
+        border: Border.all(color: AppColors.border),
+        boxShadow: [BoxShadow(color: AppColors.shadow.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 10))],
       ),
       child: Form(
         key: formKey,
@@ -143,9 +143,9 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Sign In', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: COLORS.textPrimary)),
+              const Text('Sign In', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
               const SizedBox(height: 2),
-              const Text('Please enter your details.', style: TextStyle(fontSize: 13, color: COLORS.iconDefault)),
+              const Text('Please enter your details.', style: TextStyle(fontSize: 13, color: AppColors.iconDefault)),
               AppSpacing.gapLg,
 
               // Email
@@ -156,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 isRequired: true,
                 hint: 'Enter your email',
                 enabled: !loading,
-                prefix: const Icon(Icons.mail_outline_rounded, size: 20, color: COLORS.inputPrefixIcon),
+                prefix: const Icon(Icons.mail_outline_rounded, size: 20, color: AppColors.inputPrefixIcon),
                 validator: (v) {
                   final s = LoginBloc.cleanEmail(v ?? '');
                   if (s.isEmpty) return 'Email is required';
@@ -181,16 +181,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (v!.length < 6) return 'Min 6 characters';
                   return null;
                 },
-                cursorColor: COLORS.inputCursor,
+                cursorColor: AppColors.inputCursor,
                 style: AppInputDecoration.inputText,
                 decoration: AppInputDecoration.build(
                   hint: 'Enter your password',
-                  prefix: const Icon(Icons.lock_outline_rounded, size: 20, color: COLORS.inputPrefixIcon),
+                  prefix: const Icon(Icons.lock_outline_rounded, size: 20, color: AppColors.inputPrefixIcon),
                   suffix: IconButton(
                     tooltip: obscure ? 'Show password' : 'Hide password',
                     onPressed: () => setState(() => obscure = !obscure),
                     icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                        size: 20, color: COLORS.inputSuffixIcon),
+                        size: 20, color: AppColors.inputSuffixIcon),
                   ),
                 ),
               ),
@@ -203,7 +203,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 isRequired: true,
                 hint: 'e.g. STR-0001',
                 enabled: !loading,
-                prefix: const Icon(Icons.storefront_outlined, size: 20, color: COLORS.inputPrefixIcon),
+                prefix: const Icon(Icons.storefront_outlined, size: 20, color: AppColors.inputPrefixIcon),
                 validator: (v) => (v ?? '').trim().isEmpty ? 'Warehouse code is required' : null,
               ),
               AppSpacing.gapSm,
@@ -222,13 +222,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Checkbox(
                           value: keepSignedIn,
                           onChanged: loading ? null : (v) => setState(() => keepSignedIn = v ?? true),
-                          activeColor: COLORS.selectionActive,
+                          activeColor: AppColors.selectionActive,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                         ),
                       ),
                       AppSpacing.gapXs,
                       const Text('Keep me signed in',
-                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: COLORS.textPrimary)),
+                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                     ],
                   ),
                 ),

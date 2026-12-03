@@ -42,7 +42,7 @@ class WarehouseMultiSelectField extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: COLORS.cardBackground,
+      backgroundColor: AppColors.cardBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusXl)),
       ),
@@ -76,17 +76,17 @@ class WarehouseMultiSelectField extends StatelessWidget {
               decoration: AppInputDecoration.build(
                 hint: hint,
                 errorText: state.errorText,
-                prefix: const Icon(Icons.warehouse_outlined, size: 20, color: COLORS.inputPrefixIcon),
+                prefix: const Icon(Icons.warehouse_outlined, size: 20, color: AppColors.inputPrefixIcon),
                 suffix: isLoading
                     ? const Padding(
                         padding: EdgeInsets.all(14),
                         child: SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: COLORS.primary),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
                         ),
                       )
-                    : const Icon(Icons.keyboard_arrow_down_rounded, color: COLORS.iconDefault),
+                    : const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.iconDefault),
               ),
               child: selected.isEmpty
                   ? null
@@ -118,12 +118,12 @@ class _WarehouseChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return InputChip(
       label: Text(warehouse.displayCode),
-      labelStyle: const TextStyle(fontSize: 12, color: COLORS.primary, fontWeight: FontWeight.w600),
-      backgroundColor: COLORS.navyLight,
+      labelStyle: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600),
+      backgroundColor: AppColors.navyLight,
       side: BorderSide.none,
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      deleteIconColor: COLORS.primary,
+      deleteIconColor: AppColors.primary,
       onDeleted: onRemove,
     );
   }
@@ -263,7 +263,7 @@ class _WarehouseSearchSheetState extends State<_WarehouseSearchSheet> {
                       Text(
                         'SELECTED (${selected.length})',
                         style: const TextStyle(
-                            fontSize: 11.5, letterSpacing: 0.6, fontWeight: FontWeight.w700, color: COLORS.iconDefault),
+                            fontSize: 11.5, letterSpacing: 0.6, fontWeight: FontWeight.w700, color: AppColors.iconDefault),
                       ),
                       AppSpacing.gapXs,
                       ...selected.map((w) => _WarehouseRow(warehouse: w, selected: true, onTap: () => toggle(w))),
@@ -288,12 +288,12 @@ class _WarehouseSearchSheetState extends State<_WarehouseSearchSheet> {
       return const Padding(
         padding: EdgeInsets.all(AppSpacing.md),
         child: Center(
-          child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: COLORS.primary)),
+          child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.primary)),
         ),
       );
     }
     if (errorMessage != null) {
-      return _Hint(icon: Icons.search_off_rounded, text: errorMessage!, color: COLORS.error);
+      return _Hint(icon: Icons.search_off_rounded, text: errorMessage!, color: AppColors.error);
     }
     if (result != null) {
       return _WarehouseRow(warehouse: result!, selected: isSelected(result!), onTap: () => toggle(result!));
@@ -319,9 +319,9 @@ class _WarehouseRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpacing.xs),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       decoration: BoxDecoration(
-        color: selected ? COLORS.navyLight : COLORS.cardBackground,
+        color: selected ? AppColors.navyLight : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: selected ? COLORS.primary.withValues(alpha: 0.35) : COLORS.border),
+        border: Border.all(color: selected ? AppColors.primary.withValues(alpha: 0.35) : AppColors.border),
       ),
       child: Row(
         children: [
@@ -337,7 +337,7 @@ class _WarehouseRow extends StatelessWidget {
                   maxLines: 2,
                   textAlign: TextAlign.right,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5, color: COLORS.iconDefault),
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.iconDefault),
                 ),
               ),
             ),
@@ -352,7 +352,7 @@ class _Hint extends StatelessWidget {
   final String text;
   final Color color;
 
-  const _Hint({required this.icon, required this.text, this.color = COLORS.iconDefault});
+  const _Hint({required this.icon, required this.text, this.color = AppColors.iconDefault});
 
   @override
   Widget build(BuildContext context) {

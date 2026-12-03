@@ -103,7 +103,7 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
           if (!didPop) close();
         },
         child: Scaffold(
-          backgroundColor: COLORS.background,
+          backgroundColor: AppColors.background,
           body: Column(
             children: [
               AppHeaderBar(
@@ -119,7 +119,7 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
               : BillBottomBar(
                   caption: 'Refunded',
                   amount: d.note.totalAmount,
-                  amountColor: COLORS.error,
+                  amountColor: AppColors.error,
                   primaryLabel: 'Void return',
                   primaryIcon: Icons.block_rounded,
                   primaryLoading: voiding,
@@ -136,7 +136,7 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
     if (d == null) {
       return AppStateView(
         icon: Icons.cloud_off_rounded,
-        iconColor: COLORS.error,
+        iconColor: AppColors.error,
         title: "Couldn't load the return",
         message: errorMessage,
         actionLabel: 'Try again',
@@ -163,17 +163,17 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
           Container(
             padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
-              color: COLORS.error.withValues(alpha: 0.07),
+              color: AppColors.error.withValues(alpha: 0.07),
               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-              border: Border.all(color: COLORS.error.withValues(alpha: 0.3)),
+              border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
             ),
             child: const Row(
               children: [
-                Icon(Icons.block_rounded, size: 18, color: COLORS.error),
+                Icon(Icons.block_rounded, size: 18, color: AppColors.error),
                 SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text('This return was cancelled – stock and refund were reversed.',
-                      style: TextStyle(fontSize: 12.5, color: COLORS.error, fontWeight: FontWeight.w600)),
+                      style: TextStyle(fontSize: 12.5, color: AppColors.error, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -208,7 +208,7 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
             child: Column(
               children: [
                 for (int i = 0; i < d.lines.length; i++) ...[
-                  if (i > 0) const Divider(height: 1, color: COLORS.divider),
+                  if (i > 0) const Divider(height: 1, color: AppColors.divider),
                   InkWell(
                     onTap: () => LineDetailsSheet.showSaleLine(context, d.lines[i]),
                     child: SaleLineTile(line: d.lines[i], index: i, isReturn: true),
@@ -233,9 +233,9 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
                   for (final r in d.refunds) SummaryRow(label: r.label, value: Money.format(r.amount)),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-                  child: Divider(height: 1, color: COLORS.divider),
+                  child: Divider(height: 1, color: AppColors.divider),
                 ),
-                SummaryRow(label: 'Total refund', value: Money.format(n.totalAmount), emphasis: true, valueColor: COLORS.error),
+                SummaryRow(label: 'Total refund', value: Money.format(n.totalAmount), emphasis: true, valueColor: AppColors.error),
               ],
             ),
           ),

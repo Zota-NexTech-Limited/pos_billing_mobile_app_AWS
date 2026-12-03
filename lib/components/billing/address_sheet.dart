@@ -160,7 +160,7 @@ class _AddressSheetState extends State<AddressSheet> {
   }
 
   Widget listView() {
-    if (loading) return const Center(child: CircularProgressIndicator(color: COLORS.primary, strokeWidth: 2.4));
+    if (loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.4));
     if (error != null) {
       return Center(
         child: Column(
@@ -184,21 +184,21 @@ class _AddressSheetState extends State<AddressSheet> {
         return Container(
           padding: AppSpacing.card,
           decoration: BoxDecoration(
-            color: COLORS.cardBackground,
+            color: AppColors.cardBackground,
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(color: a.isDefault ? COLORS.primary : COLORS.border, width: a.isDefault ? 1.4 : 1),
+            border: Border.all(color: a.isDefault ? AppColors.primary : AppColors.border, width: a.isDefault ? 1.4 : 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(a.isBilling ? Icons.receipt_long_rounded : Icons.local_shipping_outlined, size: 18, color: COLORS.primary),
+                  Icon(a.isBilling ? Icons.receipt_long_rounded : Icons.local_shipping_outlined, size: 18, color: AppColors.primary),
                   AppSpacing.gapXs,
                   Expanded(
                     child: Text(
                       a.label.isNotEmpty ? a.label : '${a.typeLabel} address',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                     ),
                   ),
                   InfoChip(label: a.typeLabel, style: a.isBilling ? InfoChipStyle.primary : InfoChipStyle.tertiary),
@@ -210,12 +210,12 @@ class _AddressSheetState extends State<AddressSheet> {
               ),
               AppSpacing.gapXs,
               Text(a.fullAddress.isEmpty ? '—' : a.fullAddress,
-                  style: const TextStyle(fontSize: 13, color: COLORS.textPrimary, height: 1.4)),
+                  style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.4)),
               if (a.gstin.isNotEmpty || a.pan.isNotEmpty) ...[
                 AppSpacing.gapXs,
                 Text(
                   [if (a.gstin.isNotEmpty) 'GSTIN ${a.gstin}', if (a.pan.isNotEmpty) 'PAN ${a.pan}'].join('  ·  '),
-                  style: const TextStyle(fontSize: 12, color: COLORS.iconDefault, fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 12, color: AppColors.iconDefault, fontWeight: FontWeight.w600),
                 ),
               ],
               if (!a.isDefault) ...[
@@ -225,11 +225,11 @@ class _AddressSheetState extends State<AddressSheet> {
                   child: settingDefaultId == a.id
                       ? const Padding(
                           padding: EdgeInsets.all(AppSpacing.xs),
-                          child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: COLORS.primary)),
+                          child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
                         )
                       : TextButton.icon(
                           onPressed: settingDefaultId == null ? () => makeDefault(a) : null,
-                          style: TextButton.styleFrom(foregroundColor: COLORS.primary),
+                          style: TextButton.styleFrom(foregroundColor: AppColors.primary),
                           icon: const Icon(Icons.star_border_rounded, size: 18),
                           label: Text('Set as default ${a.typeLabel.toLowerCase()}', style: const TextStyle(fontWeight: FontWeight.w700)),
                         ),
@@ -260,10 +260,10 @@ class _AddressSheetState extends State<AddressSheet> {
               onSelectionChanged: (s) => setState(() => type = s.first),
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? COLORS.accentLight : COLORS.cardBackground),
+                    (states) => states.contains(WidgetState.selected) ? AppColors.accentLight : AppColors.cardBackground),
                 foregroundColor: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.selected) ? COLORS.primary : COLORS.textPrimary),
-                side: const WidgetStatePropertyAll(BorderSide(color: COLORS.border)),
+                    (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textPrimary),
+                side: const WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
               ),
             ),
             AppSpacing.gapMd,

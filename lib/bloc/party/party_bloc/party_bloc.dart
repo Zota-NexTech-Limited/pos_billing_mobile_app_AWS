@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:pos_billing/dao/party_dao.dart';
 import 'package:pos_billing/models/party/party_list_model.dart';
+import 'package:pos_billing/helper/app_log.dart';
 
 part 'party_event.dart';
 part 'party_state.dart';
@@ -74,7 +75,7 @@ class PartyBloc extends Bloc<PartyEvent, PartyState> {
 
     } catch (error) {
 
-      print("The error of GetPartyListFailedState : $error");
+      AppLog.d("The error of GetPartyListFailedState : $error");
       emit(const GetPartyListFailedState(
           message: "Something went wrong"));
 
@@ -123,7 +124,7 @@ class PartyBloc extends Bloc<PartyEvent, PartyState> {
 
     } catch (error) {
 
-      print("The error of CreatePartyFailedState : $error");
+      AppLog.d("The error of CreatePartyFailedState : $error");
       emit(const CreatePartyFailedState(
           message: "Something went wrong"));
 
@@ -164,7 +165,7 @@ class PartyBloc extends Bloc<PartyEvent, PartyState> {
 
     } catch (error) {
 
-      print("The error of GetPartyByCodeFailedState : $error");
+      AppLog.d("The error of GetPartyByCodeFailedState : $error");
       emit(const GetPartyByCodeFailedState(message: "Something went wrong"));
 
     }
@@ -211,7 +212,7 @@ class PartyBloc extends Bloc<PartyEvent, PartyState> {
 
     } catch (error) {
 
-      print("The error of UpdatePartyFailedState : $error");
+      AppLog.d("The error of UpdatePartyFailedState : $error");
       emit(const UpdatePartyFailedState(message: "Something went wrong"));
 
     }

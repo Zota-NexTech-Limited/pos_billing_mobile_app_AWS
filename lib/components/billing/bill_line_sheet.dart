@@ -125,10 +125,10 @@ class _BillLineSheetState extends State<BillLineSheet> {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
           // header
-          Text(row.displayName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: COLORS.textPrimary)),
+          Text(row.displayName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
           if (row.genericName.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text(row.genericName, style: const TextStyle(fontSize: 12.5, color: COLORS.iconDefault)),
+            Text(row.genericName, style: const TextStyle(fontSize: 12.5, color: AppColors.iconDefault)),
           ],
           AppSpacing.gapSm,
           Wrap(
@@ -196,7 +196,7 @@ class _BillLineSheetState extends State<BillLineSheet> {
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,2}(\.\d{0,2})?'))],
                         onChanged: (_) => setState(() {}),
-                        cursorColor: COLORS.inputCursor,
+                        cursorColor: AppColors.inputCursor,
                         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                         decoration: _box(hint: '0', suffix: '%'),
                       ),
@@ -214,7 +214,7 @@ class _BillLineSheetState extends State<BillLineSheet> {
             items: [
               InfoItem('UOM', row.uomName),
               InfoItem('Location', row.locationPath),
-              InfoItem('Expiry', BillDateFormat.date(row.expiryDate), color: row.isNearExpiry ? COLORS.warning : null),
+              InfoItem('Expiry', BillDateFormat.date(row.expiryDate), color: row.isNearExpiry ? AppColors.warning : null),
               InfoItem('HSN', row.hsnCode),
               InfoItem('MRP', row.mrp > 0 ? Money.format(row.mrp) : ''),
               InfoItem('Price', row.priced ? Money.format(row.price) : '${Money.format(row.price)} (est.)'),
@@ -222,15 +222,15 @@ class _BillLineSheetState extends State<BillLineSheet> {
               if (widget.headerPct > 0) InfoItem('Header disc', '${Money.qty(widget.headerPct)}%'),
               InfoItem('Taxable', Money.format(preview.taxable)),
               InfoItem('CGST + SGST', '${Money.format(preview.cgst)} + ${Money.format(preview.sgst)}'),
-              InfoItem('Discount', '− ${Money.format(preview.discount)}', color: COLORS.success),
-              InfoItem('Line total', Money.format(preview.total), color: COLORS.primary),
+              InfoItem('Discount', '− ${Money.format(preview.discount)}', color: AppColors.success),
+              InfoItem('Line total', Money.format(preview.total), color: AppColors.primary),
             ],
           ),
           AppSpacing.gapMd,
           Center(
             child: TextButton.icon(
               onPressed: () => Navigator.pop(context, const LineEditResult(LineAction.remove)),
-              style: TextButton.styleFrom(foregroundColor: COLORS.error),
+              style: TextButton.styleFrom(foregroundColor: AppColors.error),
               icon: const Icon(Icons.delete_outline_rounded, size: 18),
               label: const Text('Remove from bill', style: TextStyle(fontWeight: FontWeight.w700)),
             ),
@@ -255,8 +255,8 @@ class _BillLineSheetState extends State<BillLineSheet> {
           initialValue: row.batchId.isEmpty ? null : row.batchId,
           isExpanded: true,
           onChanged: changingBatch || batchesLoading ? null : changeBatch,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: COLORS.iconDefault),
-          dropdownColor: COLORS.dropdownBackground,
+          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.iconDefault),
+          dropdownColor: AppColors.dropdownBackground,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           menuMaxHeight: 360,
           decoration: _box(hint: batchesLoading ? 'Loading batches…' : 'Select batch'),
@@ -267,7 +267,7 @@ class _BillLineSheetState extends State<BillLineSheet> {
                       '${b.batchNumber.isEmpty ? 'Batch' : b.batchNumber}  ·  Exp ${BillDateFormat.expiry(b.expiryDate)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                     ),
                   ))
               .toList(),
@@ -282,14 +282,14 @@ class _BillLineSheetState extends State<BillLineSheet> {
                             style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: b.isExpired ? COLORS.error : COLORS.textPrimary)),
+                                color: b.isExpired ? AppColors.error : AppColors.textPrimary)),
                         Text(
                           [
                             if (b.isExpired) 'Expired',
                             'Exp ${BillDateFormat.expiry(b.expiryDate)}',
                             if (b.mrp > 0) 'MRP ${Money.format(b.mrp)}',
                           ].join('  ·  '),
-                          style: TextStyle(fontSize: 11.5, color: b.isExpired ? COLORS.error : COLORS.iconDefault),
+                          style: TextStyle(fontSize: 11.5, color: b.isExpired ? AppColors.error : AppColors.iconDefault),
                         ),
                       ],
                     ),
@@ -299,7 +299,7 @@ class _BillLineSheetState extends State<BillLineSheet> {
         if (changingBatch || batchesLoading)
           const Padding(
             padding: EdgeInsets.only(right: 40),
-            child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: COLORS.primary)),
+            child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
           ),
       ],
     );
@@ -309,25 +309,25 @@ class _BillLineSheetState extends State<BillLineSheet> {
         isDense: true,
         hintText: hint,
         suffixText: suffix,
-        hintStyle: const TextStyle(color: COLORS.inputHint, fontSize: 14),
+        hintStyle: const TextStyle(color: AppColors.inputHint, fontSize: 14),
         filled: true,
-        fillColor: COLORS.cardBackground,
+        fillColor: AppColors.cardBackground,
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.border),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.border),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.border),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: COLORS.primary, width: 1.4),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
         ),
       );
 }
@@ -338,7 +338,7 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: COLORS.inputLabel));
+      Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.inputLabel));
 }
 
 class _ActionLink extends StatelessWidget {
@@ -351,7 +351,7 @@ class _ActionLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: COLORS.buttonSecondary,
+      color: AppColors.buttonSecondary,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
@@ -361,9 +361,9 @@ class _ActionLink extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 15, color: COLORS.buttonSecondaryText),
+              Icon(icon, size: 15, color: AppColors.buttonSecondaryText),
               AppSpacing.gapXxs,
-              Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: COLORS.buttonSecondaryText)),
+              Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.buttonSecondaryText)),
             ],
           ),
         ),

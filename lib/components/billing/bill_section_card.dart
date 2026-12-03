@@ -28,9 +28,9 @@ class BillSectionCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: COLORS.cardBackground,
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: COLORS.border),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,10 +41,10 @@ class BillSectionCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: COLORS.navyLight,
+                  color: AppColors.navyLight,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                 ),
-                child: Icon(icon, size: 18, color: COLORS.iconPrimary),
+                child: Icon(icon, size: 18, color: AppColors.iconPrimary),
               ),
               AppSpacing.gapSm,
               Expanded(
@@ -52,10 +52,10 @@ class BillSectionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
-                      Text(subtitle!, style: const TextStyle(fontSize: 12, color: COLORS.iconDefault)),
+                      Text(subtitle!, style: const TextStyle(fontSize: 12, color: AppColors.iconDefault)),
                     ],
                   ],
                 ),
@@ -82,7 +82,7 @@ class CardActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: COLORS.buttonSecondary,
+      color: AppColors.buttonSecondary,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
@@ -93,12 +93,12 @@ class CardActionButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: COLORS.buttonSecondaryText),
+                Icon(icon, size: 16, color: AppColors.buttonSecondaryText),
                 AppSpacing.gapXxs,
               ],
               Text(label,
                   style: const TextStyle(
-                      fontSize: 12.5, fontWeight: FontWeight.w700, color: COLORS.buttonSecondaryText)),
+                      fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.buttonSecondaryText)),
             ],
           ),
         ),
@@ -134,12 +134,12 @@ class SummaryRow extends StatelessWidget {
             child: Text.rich(
               TextSpan(text: label, children: [
                 if (hint != null)
-                  TextSpan(text: '  $hint', style: const TextStyle(fontSize: 11.5, color: COLORS.inputHint)),
+                  TextSpan(text: '  $hint', style: const TextStyle(fontSize: 11.5, color: AppColors.inputHint)),
               ]),
               style: TextStyle(
                 fontSize: emphasis ? 15 : 13.5,
                 fontWeight: emphasis ? FontWeight.w700 : FontWeight.w500,
-                color: emphasis ? COLORS.textPrimary : COLORS.iconDefault,
+                color: emphasis ? AppColors.textPrimary : AppColors.iconDefault,
               ),
             ),
           ),
@@ -148,7 +148,7 @@ class SummaryRow extends StatelessWidget {
             style: TextStyle(
               fontSize: emphasis ? 17 : 13.5,
               fontWeight: emphasis ? FontWeight.w800 : FontWeight.w600,
-              color: valueColor ?? COLORS.textPrimary,
+              color: valueColor ?? AppColors.textPrimary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -173,7 +173,7 @@ class InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: COLORS.iconDefault),
+          Icon(icon, size: 18, color: AppColors.iconDefault),
           AppSpacing.gapSm,
           Expanded(
             child: Column(
@@ -181,12 +181,12 @@ class InfoRow extends StatelessWidget {
               children: [
                 Text(label.toUpperCase(),
                     style: const TextStyle(
-                        fontSize: 10, letterSpacing: 0.6, color: COLORS.inputHint, fontWeight: FontWeight.w600)),
+                        fontSize: 10, letterSpacing: 0.6, color: AppColors.inputHint, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text(value,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13.5, color: COLORS.textPrimary, fontWeight: FontWeight.w600)),
+                    style: const TextStyle(fontSize: 13.5, color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
               ],
             ),
           ),

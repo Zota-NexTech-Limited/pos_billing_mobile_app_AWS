@@ -27,7 +27,7 @@ class AppPrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null || isLoading;
     final radius = BorderRadius.circular(AppSpacing.radiusMd);
-    final textColor = enabled ? COLORS.buttonPrimaryText : COLORS.buttonDisabledText;
+    final textColor = enabled ? AppColors.buttonPrimaryText : AppColors.buttonDisabledText;
 
     return SizedBox(
       width: expand ? double.infinity : null,
@@ -39,7 +39,7 @@ class AppPrimaryButton extends StatelessWidget {
           boxShadow: enabled
               ? [
                   BoxShadow(
-                    color: COLORS.primary.withValues(alpha: 0.30),
+                    color: AppColors.primary.withValues(alpha: 0.30),
                     blurRadius: 12,
                     offset: const Offset(0, 5),
                   ),

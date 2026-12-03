@@ -1,10 +1,15 @@
 import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:pos_billing/helper/config.dart';
 import 'package:pos_billing/helper/session_store.dart';
 
+/// The single HTTP client every API call goes through (see ApiClient).
 class CustomHttpClient {
+  CustomHttpClient._();
+
   static http.Client? _client;
 
   static http.Client get client {
@@ -13,8 +18,9 @@ class CustomHttpClient {
   }
 
   static http.Client _createClient() {
-    final httpClient = HttpClient()
-      ..badCertificateCallback = (cert, host, port) => true; // allow self-signed certs
+    // Self-signed certificates are accepted in debug builds only (local / staging servers).
+    // Release builds always verify the certificate, so traffic can't be intercepted.
+    final httpClient = HttpClient()..badCertificateCallback = (cert, host, port) => kDebugMode;
 
     return _SessionAwareClient(IOClient(httpClient));
   }

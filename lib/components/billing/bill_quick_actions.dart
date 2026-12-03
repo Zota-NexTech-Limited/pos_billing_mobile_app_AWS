@@ -25,9 +25,9 @@ class BillQuickActions extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
       decoration: BoxDecoration(
-        color: COLORS.cardBackground,
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: COLORS.border),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -46,7 +46,7 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final disabled = action.disabled || action.onTap == null;
-    final fg = disabled ? COLORS.iconDisabled : COLORS.textPrimary;
+    final fg = disabled ? AppColors.iconDisabled : AppColors.textPrimary;
     return Tooltip(
       message: action.disabled ? '${action.label} – coming soon' : action.label,
       child: InkWell(
@@ -61,9 +61,9 @@ class _ActionButton extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: disabled ? COLORS.inputFill : COLORS.cardBackground,
+                  color: disabled ? AppColors.inputFill : AppColors.cardBackground,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                  border: Border.all(color: COLORS.border),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Icon(action.icon, size: 21, color: fg),
               ),
@@ -73,7 +73,7 @@ class _ActionButton extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: disabled ? COLORS.iconDisabled : COLORS.iconDefault),
+                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: disabled ? AppColors.iconDisabled : AppColors.iconDefault),
               ),
             ],
           ),

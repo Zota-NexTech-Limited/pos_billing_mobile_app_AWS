@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 ///  3 shades used as gradient on app bars & buttons (see AppGradients):
 ///    light  #FF8A4C  →  brand #F16722  →  dark #D4500E
 ///  PEACH tint #FFF1EB → soft backgrounds (chips, selected options, icon boxes)
-class COLORS {
+///
+/// Use these instead of literal colors so every screen stays on theme.
+class AppColors {
+  AppColors._();
 
   static const Color primary = Color(0xFFF16722); // Brand orange
   static const Color secondary = Color(0xFFFFD3BD); // Light orange
@@ -35,13 +38,11 @@ class COLORS {
   static const Color divider = Color(0xFFE8ECF2);
   static const Color disabled = Color(0xFFCBD5E1);
   static const Color goldLight = Color(0xFFF7E8C5);
-  static const Color navyLight = Color(0xFFFFF1EB); // primary tint (chips, icon boxes)
-
+  static const Color navyLight = Color(0xFFFFF1EB); // peach primary tint (chips, icon boxes) – name kept for existing usages
 
   static const Color primaryCardBorder = Color(0xFFF16722);
   static const Color secondaryCardBorder = Color(0xFFFFD3BD);
   static const Color tertiaryCardBorder = Color(0xFFB7791F);
-
 
   // Icon colors
   static const Color iconPrimary = Color(0xFFF16722);   // Brand orange
@@ -52,8 +53,7 @@ class COLORS {
   static const Color iconSuccess = Color(0xFF16845B);   // Green
   static const Color iconError = Color(0xFFDC4545);     // Red
 
-
-// Input field colors
+  // Input field colors
   static const Color inputFill = Color(0xFFF4F6FA);
   static const Color inputFillFocused = Color(0xFFFFFFFF);
   static const Color inputFillDisabled = Color(0xFFEEF1F5);
@@ -73,7 +73,6 @@ class COLORS {
   static const Color inputSelection = Color(0xFFFFD3BD);
   static const Color inputErrorText = Color(0xFFDC4545);
 
-
   // Button colors
   static const Color buttonPrimary = Color(0xFFF16722); // accent – main actions
   static const Color buttonPrimaryText = Color(0xFFFFFFFF);
@@ -82,36 +81,34 @@ class COLORS {
   static const Color buttonDisabled = Color(0xFFE2E8F0);
   static const Color buttonDisabledText = Color(0xFF94A3B8);
 
-// Selection controls: checkbox, radio, switch
+  // Selection controls: checkbox, radio, switch
   static const Color selectionActive = Color(0xFFF16722); // accent
   static const Color selectionInactive = Color(0xFFCBD5E1);
   static const Color selectionCheck = Color(0xFFFFFFFF);
 
-// Dropdown and popup
+  // Dropdown and popup
   static const Color dropdownBackground = Color(0xFFFFFFFF);
   static const Color dropdownSelected = Color(0xFFFFF1EB);
   static const Color dropdownText = Color(0xFF202938);
 
-// Snackbar and feedback
+  // Snackbar and feedback
   static const Color snackbarBackground = Color(0xFF202938);
   static const Color snackbarText = Color(0xFFFFFFFF);
   static const Color warning = Color(0xFFB7791F);
   static const Color info = Color(0xFF2563EB);
 
-// Overlay and shadow
+  // Overlay and shadow
   static const Color overlay = Color(0x66000000);
   static const Color shadow = Color(0xFF94A3B8);
 
-// Additional text
+  // Additional text
   static const Color textOnPrimary = Color(0xFFFFFFFF);
   static const Color textOnSecondary = Color(0xFF202938);
   static const Color link = Color(0xFFF16722); // accent
-
 
   // Primary gradient – 3 shades of orange (app bars & buttons)
   static const Color primaryGradientStart = Color(0xFFFF8A4C);  // light
   static const Color primaryGradientCenter = Color(0xFFF16722); // brand
   static const Color primaryGradientEnd = Color(0xFFD4500E);    // dark
   static const Color primaryGradientWhite = Color(0x00F16722);
-
 }

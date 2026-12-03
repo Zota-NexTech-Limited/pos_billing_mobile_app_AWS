@@ -49,10 +49,10 @@ class ConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isDestructive ? COLORS.error : COLORS.primary;
+    final color = isDestructive ? AppColors.error : AppColors.primary;
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd));
     return Dialog(
-      backgroundColor: COLORS.cardBackground,
+      backgroundColor: AppColors.cardBackground,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -68,11 +68,11 @@ class ConfirmDialog extends StatelessWidget {
             AppSpacing.gapMd,
             Text(title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
             AppSpacing.gapXs,
             Text(message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13.5, color: COLORS.iconDefault, height: 1.4)),
+                style: const TextStyle(fontSize: 13.5, color: AppColors.iconDefault, height: 1.4)),
             AppSpacing.gapLg,
             Row(
               children: [
@@ -82,8 +82,8 @@ class ConfirmDialog extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(context, false),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: COLORS.textPrimary,
-                        side: const BorderSide(color: COLORS.border),
+                        foregroundColor: AppColors.textPrimary,
+                        side: const BorderSide(color: AppColors.border),
                         shape: shape,
                       ),
                       child: Text(cancelLabel),

@@ -23,13 +23,13 @@ class BillCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = bill.orderStatus;
     final accent = switch (status) {
-      BillOrderStatus.completed => bill.isReturned ? COLORS.info : COLORS.success,
-      BillOrderStatus.draft => COLORS.tertiary,
-      BillOrderStatus.cancelled => COLORS.error,
+      BillOrderStatus.completed => bill.isReturned ? AppColors.info : AppColors.success,
+      BillOrderStatus.draft => AppColors.tertiary,
+      BillOrderStatus.cancelled => AppColors.error,
     };
 
     return Material(
-      color: COLORS.cardBackground,
+      color: AppColors.cardBackground,
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
         onTap: onTap,
@@ -37,7 +37,7 @@ class BillCard extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(color: COLORS.border),
+            border: Border.all(color: AppColors.border),
           ),
           child: IntrinsicHeight(
             child: Row(
@@ -70,12 +70,12 @@ class BillCard extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                        fontSize: 15, fontWeight: FontWeight.w700, color: COLORS.primary),
+                                        fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary),
                                   ),
                                   AppSpacing.gapXxs,
                                   Row(
                                     children: [
-                                      const Icon(Icons.person_outline_rounded, size: 14, color: COLORS.iconDefault),
+                                      const Icon(Icons.person_outline_rounded, size: 14, color: AppColors.iconDefault),
                                       AppSpacing.gapXxs,
                                       Flexible(
                                         child: Text(
@@ -83,7 +83,7 @@ class BillCard extends StatelessWidget {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
-                                              fontSize: 13, color: COLORS.textPrimary, fontWeight: FontWeight.w600),
+                                              fontSize: 13, color: AppColors.textPrimary, fontWeight: FontWeight.w600),
                                         ),
                                       ),
                                     ],
@@ -100,14 +100,14 @@ class BillCard extends StatelessWidget {
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
-                                    color: COLORS.textPrimary,
+                                    color: AppColors.textPrimary,
                                     fontFeatures: [FontFeature.tabularFigures()],
                                   ),
                                 ),
                                 AppSpacing.gapXxs,
                                 Text(
                                   BillDateFormat.dateTime(bill.created),
-                                  style: const TextStyle(fontSize: 11, color: COLORS.inputHint, fontWeight: FontWeight.w500),
+                                  style: const TextStyle(fontSize: 11, color: AppColors.inputHint, fontWeight: FontWeight.w500),
                                 ),
                               ],
                             ),

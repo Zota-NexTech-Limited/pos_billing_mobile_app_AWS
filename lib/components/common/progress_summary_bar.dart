@@ -25,8 +25,8 @@ class ProgressSummaryBar extends StatelessWidget {
               builder: (_, value, _) => LinearProgressIndicator(
                 value: value,
                 minHeight: 6,
-                backgroundColor: COLORS.textOnPrimary.withValues(alpha: 0.22),
-                valueColor: const AlwaysStoppedAnimation(COLORS.textOnPrimary),
+                backgroundColor: AppColors.textOnPrimary.withValues(alpha: 0.22),
+                valueColor: const AlwaysStoppedAnimation(AppColors.textOnPrimary),
               ),
             ),
           ),
@@ -39,7 +39,7 @@ class ProgressSummaryBar extends StatelessWidget {
               TextSpan(text: ' of $total $suffix'),
             ],
           ),
-          style: TextStyle(fontSize: 12.5, color: COLORS.textOnPrimary.withValues(alpha: 0.9)),
+          style: TextStyle(fontSize: 12.5, color: AppColors.textOnPrimary.withValues(alpha: 0.9)),
         ),
       ],
     );

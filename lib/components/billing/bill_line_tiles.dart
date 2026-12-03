@@ -47,9 +47,9 @@ class BillRowTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.xxs, AppSpacing.sm),
       decoration: BoxDecoration(
-        color: COLORS.cardBackground,
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: overStock ? COLORS.error.withValues(alpha: 0.5) : COLORS.border),
+        border: Border.all(color: overStock ? AppColors.error.withValues(alpha: 0.5) : AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +67,7 @@ class BillRowTile extends StatelessWidget {
                       row.displayName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 3),
                     _MetaLine(parts: [
@@ -81,24 +81,24 @@ class BillRowTile extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                             decoration: BoxDecoration(
-                              color: COLORS.navyLight,
+                              color: AppColors.navyLight,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: COLORS.secondary),
+                              border: Border.all(color: AppColors.secondary),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.inventory_2_outlined, size: 12, color: COLORS.primary),
+                                const Icon(Icons.inventory_2_outlined, size: 12, color: AppColors.primary),
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
                                     row.batchNumber.isEmpty ? 'Batch' : row.batchNumber,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: COLORS.primary),
+                                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary),
                                   ),
                                 ),
-                                const Icon(Icons.arrow_drop_down_rounded, size: 16, color: COLORS.primary),
+                                const Icon(Icons.arrow_drop_down_rounded, size: 16, color: AppColors.primary),
                               ],
                             ),
                           ),
@@ -110,7 +110,7 @@ class BillRowTile extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: row.isNearExpiry ? COLORS.warning : COLORS.inputHint,
+                              color: row.isNearExpiry ? AppColors.warning : AppColors.inputHint,
                             ),
                           ),
                         ],
@@ -123,7 +123,7 @@ class BillRowTile extends StatelessWidget {
                 onPressed: enabled ? onRemove : null,
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Remove',
-                icon: const Icon(Icons.delete_outline_rounded, size: 20, color: COLORS.iconError),
+                icon: const Icon(Icons.delete_outline_rounded, size: 20, color: AppColors.iconError),
               ),
             ],
           ),
@@ -140,7 +140,7 @@ class BillRowTile extends StatelessWidget {
                         children: [
                           Text(
                             '${Money.format(row.price)} × ${Money.qty(row.qty)}',
-                            style: const TextStyle(fontSize: 12.5, color: COLORS.iconDefault, fontWeight: FontWeight.w600),
+                            style: const TextStyle(fontSize: 12.5, color: AppColors.iconDefault, fontWeight: FontWeight.w600),
                           ),
                           AppSpacing.gapXs,
                           InkWell(
@@ -149,7 +149,7 @@ class BillRowTile extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: row.discountPercentage > 0 ? COLORS.goldLight : COLORS.inputFill,
+                                color: row.discountPercentage > 0 ? AppColors.goldLight : AppColors.inputFill,
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
@@ -157,7 +157,7 @@ class BillRowTile extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: row.discountPercentage > 0 ? COLORS.tertiary : COLORS.iconDefault,
+                                  color: row.discountPercentage > 0 ? AppColors.tertiary : AppColors.iconDefault,
                                 ),
                               ),
                             ),
@@ -171,7 +171,7 @@ class BillRowTile extends StatelessWidget {
                             const SizedBox(
                               width: 10,
                               height: 10,
-                              child: CircularProgressIndicator(strokeWidth: 1.6, color: COLORS.primary),
+                              child: CircularProgressIndicator(strokeWidth: 1.6, color: AppColors.primary),
                             ),
                             AppSpacing.gapXxs,
                           ],
@@ -180,7 +180,7 @@ class BillRowTile extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
-                              color: COLORS.textPrimary,
+                              color: AppColors.textPrimary,
                               fontFeatures: [FontFeature.tabularFigures()],
                             ),
                           ),
@@ -190,7 +190,7 @@ class BillRowTile extends StatelessWidget {
                               'MRP ${Money.format(row.mrp)}',
                               style: const TextStyle(
                                 fontSize: 11,
-                                color: COLORS.inputHint,
+                                color: AppColors.inputHint,
                                 decoration: TextDecoration.lineThrough,
                               ),
                             ),
@@ -215,7 +215,7 @@ class BillRowTile extends StatelessWidget {
             AppSpacing.gapXs,
             Text(
               'Only ${Money.qty(row.availQty!)} in stock for this batch',
-              style: const TextStyle(fontSize: 11.5, color: COLORS.error, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 11.5, color: AppColors.error, fontWeight: FontWeight.w600),
             ),
           ],
         ],
@@ -248,7 +248,7 @@ class SaleLineTile extends StatelessWidget {
               children: [
                 Text(
                   line.displayName,
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: COLORS.textPrimary),
+                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: 3),
                 _MetaLine(parts: [
@@ -265,7 +265,7 @@ class SaleLineTile extends StatelessWidget {
                     if (!isFree && line.freeQuantity > 0) '+${Money.qty(line.freeQuantity)} free',
                     if (line.discountAmount > 0) '−${Money.format(line.discountAmount)}',
                   ].join('   '),
-                  style: const TextStyle(fontSize: 12, color: COLORS.iconDefault, fontWeight: FontWeight.w500),
+                  style: const TextStyle(fontSize: 12, color: AppColors.iconDefault, fontWeight: FontWeight.w500),
                 ),
               ],
             ),
@@ -276,7 +276,7 @@ class SaleLineTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: isFree ? COLORS.success : (isReturn ? COLORS.error : COLORS.textPrimary),
+              color: isFree ? AppColors.success : (isReturn ? AppColors.error : AppColors.textPrimary),
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -297,10 +297,10 @@ class _IndexBadge extends StatelessWidget {
       width: 24,
       height: 24,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: COLORS.navyLight, borderRadius: BorderRadius.circular(7)),
+      decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(7)),
       child: Text(
         '${index + 1}',
-        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: COLORS.primary),
+        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary),
       ),
     );
   }
@@ -321,7 +321,7 @@ class _MetaLine extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         fontSize: 11.5,
-        color: warn ? COLORS.warning : COLORS.inputHint,
+        color: warn ? AppColors.warning : AppColors.inputHint,
         fontWeight: FontWeight.w600,
       ),
     );

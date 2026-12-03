@@ -196,7 +196,7 @@ class _Caption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text.toUpperCase(),
-        style: const TextStyle(fontSize: 11.5, letterSpacing: 0.6, color: COLORS.iconDefault, fontWeight: FontWeight.w700),
+        style: const TextStyle(fontSize: 11.5, letterSpacing: 0.6, color: AppColors.iconDefault, fontWeight: FontWeight.w700),
       );
 }
 
@@ -214,7 +214,7 @@ class _AmountHero extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppGradients.appBar,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        boxShadow: [BoxShadow(color: COLORS.primary.withValues(alpha: 0.25), blurRadius: 14, offset: const Offset(0, 6))],
+        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 14, offset: const Offset(0, 6))],
       ),
       child: Row(
         children: [
@@ -226,10 +226,10 @@ class _AmountHero extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: COLORS.textOnPrimary.withValues(alpha: 0.85))),
+                        color: AppColors.textOnPrimary.withValues(alpha: 0.85))),
                 const SizedBox(height: 2),
                 Text(Money.format(amount),
-                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: COLORS.textOnPrimary)),
+                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textOnPrimary)),
               ],
             ),
           ),
@@ -237,10 +237,10 @@ class _AmountHero extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: COLORS.textOnPrimary.withValues(alpha: 0.16),
+              color: AppColors.textOnPrimary.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             ),
-            child: const Icon(Icons.currency_rupee_rounded, color: COLORS.iconOnPrimary),
+            child: const Icon(Icons.currency_rupee_rounded, color: AppColors.iconOnPrimary),
           ),
         ],
       ),
@@ -258,7 +258,7 @@ class _ModeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? COLORS.accentLight : COLORS.cardBackground,
+      color: selected ? AppColors.accentLight : AppColors.cardBackground,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: InkWell(
         onTap: onTap,
@@ -268,7 +268,7 @@ class _ModeTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: selected ? COLORS.primary : COLORS.border, width: selected ? 1.6 : 1),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
           ),
           child: Stack(
             clipBehavior: Clip.none,
@@ -276,14 +276,14 @@ class _ModeTile extends StatelessWidget {
             children: [
               Column(
                 children: [
-                  Icon(mode.icon, size: 22, color: selected ? COLORS.primary : COLORS.iconDefault),
+                  Icon(mode.icon, size: 22, color: selected ? AppColors.primary : AppColors.iconDefault),
                   const SizedBox(height: 4),
                   Text(
                     mode.label,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: selected ? COLORS.primary : COLORS.textPrimary,
+                      color: selected ? AppColors.primary : AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -292,7 +292,7 @@ class _ModeTile extends StatelessWidget {
                 const Positioned(
                   top: -6,
                   right: 6,
-                  child: Icon(Icons.check_circle_rounded, size: 16, color: COLORS.primary),
+                  child: Icon(Icons.check_circle_rounded, size: 16, color: AppColors.primary),
                 ),
             ],
           ),
@@ -328,9 +328,9 @@ class _ModeAmountCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: COLORS.cardBackground,
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: COLORS.border),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -339,19 +339,19 @@ class _ModeAmountCard extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(color: COLORS.navyLight, borderRadius: BorderRadius.circular(10)),
-                child: Icon(mode.icon, size: 18, color: COLORS.primary),
+                decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(10)),
+                child: Icon(mode.icon, size: 18, color: AppColors.primary),
               ),
               AppSpacing.gapSm,
               Expanded(
                 child: Text(mode.label,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: COLORS.textPrimary)),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
               ),
               if (showFill)
                 TextButton(
                   onPressed: enabled ? onFill : null,
                   style: TextButton.styleFrom(
-                    foregroundColor: COLORS.primary,
+                    foregroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                     minimumSize: const Size(0, 30),
                   ),
@@ -366,8 +366,8 @@ class _ModeAmountCard extends StatelessWidget {
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],
                   onChanged: (_) => onChanged(),
-                  cursorColor: COLORS.inputCursor,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: COLORS.textPrimary),
+                  cursorColor: AppColors.inputCursor,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                   decoration: _boxDecoration(prefix: '₹ '),
                 ),
               ),
@@ -378,8 +378,8 @@ class _ModeAmountCard extends StatelessWidget {
             TextField(
               controller: refController,
               enabled: enabled,
-              cursorColor: COLORS.inputCursor,
-              style: const TextStyle(fontSize: 13.5, color: COLORS.inputText),
+              cursorColor: AppColors.inputCursor,
+              style: const TextStyle(fontSize: 13.5, color: AppColors.inputText),
               decoration: _boxDecoration(hint: '${mode.label} reference / transaction id (optional)'),
             ),
           ],
@@ -391,23 +391,23 @@ class _ModeAmountCard extends StatelessWidget {
   static InputDecoration _boxDecoration({String? prefix, String? hint}) => InputDecoration(
         isDense: true,
         prefixText: prefix,
-        prefixStyle: const TextStyle(fontSize: 14, color: COLORS.iconDefault, fontWeight: FontWeight.w600),
+        prefixStyle: const TextStyle(fontSize: 14, color: AppColors.iconDefault, fontWeight: FontWeight.w600),
         hintText: hint,
-        hintStyle: const TextStyle(fontSize: 13, color: COLORS.inputHint),
+        hintStyle: const TextStyle(fontSize: 13, color: AppColors.inputHint),
         filled: true,
-        fillColor: COLORS.inputFill,
+        fillColor: AppColors.inputFill,
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 11),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-          borderSide: const BorderSide(color: COLORS.inputBorder),
+          borderSide: const BorderSide(color: AppColors.inputBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-          borderSide: const BorderSide(color: COLORS.inputBorder),
+          borderSide: const BorderSide(color: AppColors.inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-          borderSide: const BorderSide(color: COLORS.inputBorderFocused, width: 1.4),
+          borderSide: const BorderSide(color: AppColors.inputBorderFocused, width: 1.4),
         ),
       );
 }
@@ -420,7 +420,7 @@ class _BalanceLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ok = balance.abs() <= 0.01;
-    final color = ok ? COLORS.success : COLORS.error;
+    final color = ok ? AppColors.success : AppColors.error;
     final text = ok
         ? 'Amounts match the total'
         : balance > 0
@@ -464,9 +464,9 @@ class _CashChange extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: COLORS.cardBackground,
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: COLORS.border),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -481,7 +481,7 @@ class _CashChange extends StatelessWidget {
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],
                   onChanged: (_) => onChanged(),
-                  cursorColor: COLORS.inputCursor,
+                  cursorColor: AppColors.inputCursor,
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   decoration: _ModeAmountCard._boxDecoration(prefix: '₹ ', hint: 'Optional'),
                 ),
@@ -490,13 +490,13 @@ class _CashChange extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Text('Change', style: TextStyle(fontSize: 11, color: COLORS.inputHint, fontWeight: FontWeight.w600)),
+                  const Text('Change', style: TextStyle(fontSize: 11, color: AppColors.inputHint, fontWeight: FontWeight.w600)),
                   Text(
                     change == null ? '—' : (change < 0 ? 'Short ${Money.format(-change)}' : Money.format(change)),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: change != null && change < 0 ? COLORS.error : COLORS.success,
+                      color: change != null && change < 0 ? AppColors.error : AppColors.success,
                     ),
                   ),
                 ],
@@ -511,8 +511,8 @@ class _CashChange extends StatelessWidget {
               children: _suggestions
                   .map((v) => ActionChip(
                         label: Text(Money.smart(v)),
-                        labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: COLORS.buttonSecondaryText),
-                        backgroundColor: COLORS.buttonSecondary,
+                        labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.buttonSecondaryText),
+                        backgroundColor: AppColors.buttonSecondary,
                         side: BorderSide.none,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         visualDensity: VisualDensity.compact,

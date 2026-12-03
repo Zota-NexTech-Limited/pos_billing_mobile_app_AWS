@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:pos_billing/dao/warehouse_dao.dart';
 import 'package:pos_billing/models/warehouse/warehouse_model.dart';
+import 'package:pos_billing/helper/app_log.dart';
 
 part 'get_warehouse_by_code_event.dart';
 part 'get_warehouse_by_code_state.dart';
@@ -64,7 +65,7 @@ class GetWarehouseByCodeBloc extends Bloc<GetWarehouseByCodeEvent, GetWarehouseB
 
     } catch (error) {
 
-      print("The error of GetWarehouseByCodeFailedState : $error");
+      AppLog.d("The error of GetWarehouseByCodeFailedState : $error");
       emit(GetWarehouseByCodeFailedState(
         warehouseCode: event.warehouseCode,
         message: "Something went wrong",

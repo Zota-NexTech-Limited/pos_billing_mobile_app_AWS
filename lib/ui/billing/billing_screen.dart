@@ -197,7 +197,7 @@ class _BillingScreenState extends State<BillingScreen> {
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
-          backgroundColor: COLORS.background,
+          backgroundColor: AppColors.background,
           body: Column(
             children: [
               AppHeaderBar(
@@ -229,7 +229,7 @@ class _BillingScreenState extends State<BillingScreen> {
               ),
               Expanded(
                 child: RefreshIndicator(
-                  color: COLORS.primary,
+                  color: AppColors.primary,
                   onRefresh: () => Future.delayed(const Duration(milliseconds: 200), callEvent),
                   child: listContent(),
                 ),
@@ -247,7 +247,7 @@ class _BillingScreenState extends State<BillingScreen> {
     if (isError) {
       return ScrollableStateView(
         icon: Icons.cloud_off_rounded,
-        iconColor: COLORS.error,
+        iconColor: AppColors.error,
         title: 'Couldn\'t load bills',
         message: errorMessage,
         actionLabel: 'Try again',

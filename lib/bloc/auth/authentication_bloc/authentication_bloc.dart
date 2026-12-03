@@ -7,6 +7,7 @@ import 'package:pos_billing/dao/auth_dao.dart';
 import 'package:pos_billing/dao/warehouse_dao.dart';
 import 'package:pos_billing/helper/session_store.dart';
 import 'package:pos_billing/models/auth/auth_session_model.dart';
+import 'package:pos_billing/helper/app_log.dart';
 
 part 'authentication_event.dart';
 part 'authentication_state.dart';
@@ -81,7 +82,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     } on _WarehouseException catch (e) {
       emit(AuthFailedState(title: "Couldn't load your store", message: e.message));
     } catch (error) {
-      print("The error of AppStarted : $error");
+      AppLog.d("The error of AppStarted : $error");
       emit(const AuthFailedState(title: 'Unable to load session', message: 'Check your internet connection and try again.'));
     }
   }
@@ -97,7 +98,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     } on _WarehouseException catch (e) {
       emit(AuthFailedState(title: "Couldn't load your store", message: e.message));
     } catch (error) {
-      print("The error of LoggedIn : $error");
+      AppLog.d("The error of LoggedIn : $error");
       emit(const AuthFailedState(title: "Couldn't load your store", message: 'Check your internet connection and try again.'));
     }
   }

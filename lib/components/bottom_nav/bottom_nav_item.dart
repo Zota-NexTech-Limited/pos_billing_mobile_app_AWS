@@ -28,7 +28,7 @@ class BottomNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected ? COLORS.iconOnPrimary : COLORS.iconDefault;
+    final color = isSelected ? AppColors.iconOnPrimary : AppColors.iconDefault;
 
     return Semantics(
       selected: isSelected,

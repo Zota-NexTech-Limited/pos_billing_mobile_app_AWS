@@ -34,7 +34,7 @@ class BillBottomBar extends StatelessWidget {
     this.secondaryLabel,
     this.onSecondary,
     this.secondaryLoading = false,
-    this.amountColor = COLORS.textPrimary,
+    this.amountColor = AppColors.textPrimary,
   });
 
   @override
@@ -42,10 +42,10 @@ class BillBottomBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
       decoration: BoxDecoration(
-        color: COLORS.cardBackground,
+        color: AppColors.cardBackground,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusXl)),
         boxShadow: [
-          BoxShadow(color: COLORS.shadow.withValues(alpha: 0.20), blurRadius: 18, offset: const Offset(0, -4)),
+          BoxShadow(color: AppColors.shadow.withValues(alpha: 0.20), blurRadius: 18, offset: const Offset(0, -4)),
         ],
       ),
       child: SafeArea(
@@ -62,7 +62,7 @@ class BillBottomBar extends StatelessWidget {
                     children: [
                       Text(caption.toUpperCase(),
                           style: const TextStyle(
-                              fontSize: 10.5, letterSpacing: 0.6, color: COLORS.inputHint, fontWeight: FontWeight.w700)),
+                              fontSize: 10.5, letterSpacing: 0.6, color: AppColors.inputHint, fontWeight: FontWeight.w700)),
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
                         transitionBuilder: (child, anim) => FadeTransition(
@@ -80,7 +80,7 @@ class BillBottomBar extends StatelessWidget {
                       ),
                       if (subtitle != null)
                         Text(subtitle!,
-                            style: const TextStyle(fontSize: 11.5, color: COLORS.iconDefault, fontWeight: FontWeight.w500)),
+                            style: const TextStyle(fontSize: 11.5, color: AppColors.iconDefault, fontWeight: FontWeight.w500)),
                     ],
                   ),
                 ),
@@ -90,8 +90,8 @@ class BillBottomBar extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: secondaryLoading ? null : onSecondary,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: COLORS.buttonSecondaryText,
-                        backgroundColor: COLORS.buttonSecondary,
+                        foregroundColor: AppColors.buttonSecondaryText,
+                        backgroundColor: AppColors.buttonSecondary,
                         side: BorderSide.none,
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
@@ -100,7 +100,7 @@ class BillBottomBar extends StatelessWidget {
                           ? const SizedBox(
                               width: 18,
                               height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: COLORS.buttonSecondaryText))
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.buttonSecondaryText))
                           : Text(secondaryLabel!, style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
                   ),
@@ -149,7 +149,7 @@ class HeroAmountCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppGradients.appBar,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        boxShadow: [BoxShadow(color: COLORS.primary.withValues(alpha: 0.28), blurRadius: 20, offset: const Offset(0, 8))],
+        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.28), blurRadius: 20, offset: const Offset(0, 8))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
@@ -163,14 +163,14 @@ class HeroAmountCard extends StatelessWidget {
                 height: 130,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: COLORS.textOnPrimary.withValues(alpha: 0.08),
+                  color: AppColors.textOnPrimary.withValues(alpha: 0.08),
                 ),
               ),
             ),
             Positioned(
               right: 18,
               bottom: 14,
-              child: Icon(icon, size: 56, color: COLORS.textOnPrimary.withValues(alpha: 0.14)),
+              child: Icon(icon, size: 56, color: AppColors.textOnPrimary.withValues(alpha: 0.14)),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md + 2),
@@ -178,16 +178,16 @@ class HeroAmountCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: COLORS.textOnPrimary)),
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textOnPrimary)),
                   const SizedBox(height: 2),
                   Text(subtitle,
-                      style: TextStyle(fontSize: 12, color: COLORS.textOnPrimary.withValues(alpha: 0.8))),
+                      style: TextStyle(fontSize: 12, color: AppColors.textOnPrimary.withValues(alpha: 0.8))),
                   AppSpacing.gapMd,
                   Text(caption,
                       style: TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w600, color: COLORS.textOnPrimary.withValues(alpha: 0.85))),
+                          fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textOnPrimary.withValues(alpha: 0.85))),
                   Text(Money.format(amount),
-                      style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: COLORS.textOnPrimary)),
+                      style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: AppColors.textOnPrimary)),
                   if (badges.isNotEmpty) ...[
                     AppSpacing.gapSm,
                     Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: badges),
