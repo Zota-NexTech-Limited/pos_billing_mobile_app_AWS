@@ -91,7 +91,16 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
     PartySection.generalInfo => const SizedBox.shrink(),
   };
 
-  List<PartySection> get sections => PartySection.forPartyType(party.partyType);
+  /// Sections in display order: General Info, then Individual-only
+  /// sections, then the rest. Recommended next follows this order too.
+  List<PartySection> get sections {
+    final all = PartySection.forPartyType(party.partyType);
+    return [
+      ...all.where((s) => s == PartySection.generalInfo),
+      ...all.where((s) => s.individualOnly),
+      ...all.where((s) => !s.individualOnly && s != PartySection.generalInfo),
+    ];
+  }
 
   PartySectionStatus statusOf(PartySection s) =>
       statuses[s] ?? PartySectionStatus.empty;
@@ -114,6 +123,8 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
 
   /// First empty section – required ones first.
   PartySection? get recommendedNext {
+    // Wait for the real statuses, otherwise every section looks empty.
+    if (loadingStatuses) return null;
     final pending = fillableSections.where((s) => !isDone(s)).toList();
     if (pending.isEmpty) return null;
     return pending.firstWhere(
@@ -169,8 +180,11 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final next = recommendedNext;
-    final commonSections = sections.where((s) => !s.individualOnly).toList();
+    final hasGeneral = sections.contains(PartySection.generalInfo);
     final individualSections = sections.where((s) => s.individualOnly).toList();
+    final otherSections = sections
+        .where((s) => !s.individualOnly && s != PartySection.generalInfo)
+        .toList();
 
     return PopScope(
       canPop: false,
@@ -228,15 +242,29 @@ class _PartyDetailsScreenState extends State<PartyDetailsScreen> {
                     ),
                     AppSpacing.gapMd,
                   ],
-                  for (final s in commonSections) ...[
-                    _tile(s),
+                  // General Info first
+                  if (hasGeneral) ...[
+                    _tile(PartySection.generalInfo),
                     AppSpacing.gapSm,
                   ],
+                  // Individual-only sections right below General Info
                   if (individualSections.isNotEmpty) ...[
                     AppSpacing.gapXs,
                     const GroupLabel('Individual only'),
                     AppSpacing.gapSm,
                     for (final s in individualSections) ...[
+                      _tile(s),
+                      AppSpacing.gapSm,
+                    ],
+                  ],
+                  // Remaining sections at the end
+                  if (otherSections.isNotEmpty) ...[
+                    if (individualSections.isNotEmpty) ...[
+                      AppSpacing.gapXs,
+                      const GroupLabel('Other details'),
+                      AppSpacing.gapSm,
+                    ],
+                    for (final s in otherSections) ...[
                       _tile(s),
                       AppSpacing.gapSm,
                     ],
