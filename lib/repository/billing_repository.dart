@@ -249,7 +249,31 @@ class BillingRepository {
   ///****************************************************
   /// Items / stock
 
+  /// One server search – by name OR by code, never both – one page at a time.
+  /// The list comes back exactly in the server's order; nothing is filtered on the phone.
+  Future<List<ItemSearchModel>> searchItemsPage({
+    required ItemSearchField field,
+    required String term,
+    required int limit,
+    required int offset,
+  }) async {
+    final r = await _dao.searchItems(
+      field: field.apiKey,
+      term: term.trim(),
+      limit: limit,
+      offset: offset,
+    );
+    if (!ok(r)) {
+      throw ApiException(messageOf(decode(r), "Couldn't search items"));
+    }
+    return listOf(_dataOf(r))
+        .map(ItemSearchModel.fromJson)
+        .where((i) => i.id.isNotEmpty)
+        .toList();
+  }
+
   /// Name OR code search, best match first (exact / leading code hits outrank name hits).
+  /// Used by the alternatives sheet; the item picker uses [searchItemsPage].
   Future<List<ItemSearchModel>> searchItems(String term) async {
     final q = term.trim();
     if (q.isEmpty) return [];
@@ -297,7 +321,17 @@ class BillingRepository {
         if (m != null && m['id'] != null) return ItemSearchModel.fromJson(m);
       }
     } catch (_) {}
-    final hits = await searchItems(code);
+    List<ItemSearchModel> hits;
+    try {
+      hits = await searchItemsPage(
+        field: ItemSearchField.code,
+        term: code,
+        limit: 20,
+        offset: 0,
+      );
+    } catch (_) {
+      return null;
+    }
     final exact = hits.where(
       (i) => i.itemCode.toLowerCase() == code.toLowerCase(),
     );
@@ -722,4 +756,14 @@ class BillingRepository {
     final notes = listOf(_dataOf(r)).map(CreditNoteModel.fromJson);
     return notes.any((n) => !n.isVoided);
   }
+}
+
+/// What the billing item search box searches by – sent as ?name= or ?code=.
+enum ItemSearchField {
+  name('Name', 'name'),
+  code('Code', 'code');
+
+  final String label;
+  final String apiKey;
+  const ItemSearchField(this.label, this.apiKey);
 }

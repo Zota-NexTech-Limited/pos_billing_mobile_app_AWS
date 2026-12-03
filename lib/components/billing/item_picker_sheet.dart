@@ -7,6 +7,7 @@ import 'package:pos_billing/components/billing/billing_sheet.dart';
 import 'package:pos_billing/components/billing/qty_stepper.dart';
 import 'package:pos_billing/components/common/app_primary_button.dart';
 import 'package:pos_billing/components/common/info_chip.dart';
+import 'package:pos_billing/components/dropdown_components/column_selector_dropdown.dart';
 import 'package:pos_billing/components/qr_scanner_screen.dart';
 import 'package:pos_billing/components/text_field_components/search_text_field.dart';
 import 'package:pos_billing/components/toast/app_toast.dart';
@@ -71,9 +72,14 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
   Timer? debounce;
   int searchSeq = 0;
 
-  // search
+  // search – one field at a time (Name or Code), paged from the server
+  static const int pageSize = 20;
+  ItemSearchField searchField = ItemSearchField.name;
   List<ItemSearchModel> results = [];
-  bool searching = false;
+  bool searching = false; // first page loading
+  bool loadingMore = false; // next page loading
+  bool hasMore = false;
+  String? searchError;
 
   // selected item
   ItemSearchModel? item;
@@ -160,6 +166,9 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
       setState(() {
         results = [];
         searching = false;
+        loadingMore = false;
+        hasMore = false;
+        searchError = null;
       });
       return;
     }
@@ -167,14 +176,69 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
     debounce = Timer(const Duration(milliseconds: 350), () => runSearch(q));
   }
 
+  /// Name ↔ Code switched → search the same text again by the new field.
+  void onSearchFieldChanged(ItemSearchField field) {
+    if (field == searchField) return;
+    setState(() => searchField = field);
+    onSearchChanged(searchController.text);
+  }
+
+  /// First page of a new search.
   Future<void> runSearch(String q) async {
     final id = ++searchSeq;
-    final found = await repo.searchItems(q);
-    if (!mounted || id != searchSeq) return; // a newer search started
     setState(() {
-      results = found;
-      searching = false;
+      searching = true;
+      loadingMore = false;
+      searchError = null;
     });
+    try {
+      final page = await repo.searchItemsPage(
+        field: searchField,
+        term: q,
+        limit: pageSize,
+        offset: 0,
+      );
+      if (!mounted || id != searchSeq) return; // a newer search started
+      setState(() {
+        results = page;
+        hasMore = page.length >= pageSize;
+        searching = false;
+      });
+    } catch (_) {
+      if (!mounted || id != searchSeq) return;
+      setState(() {
+        results = [];
+        hasMore = false;
+        searching = false;
+        searchError = "Couldn't search items. Check the connection and try again.";
+      });
+    }
+  }
+
+  /// Next page of the current search (scrolled near the end).
+  Future<void> loadMoreResults() async {
+    final q = searchController.text.trim();
+    if (searching || loadingMore || !hasMore || q.length < 2) return;
+    final id = searchSeq;
+    setState(() => loadingMore = true);
+    try {
+      final page = await repo.searchItemsPage(
+        field: searchField,
+        term: q,
+        limit: pageSize,
+        offset: results.length,
+      );
+      if (!mounted || id != searchSeq) return;
+      setState(() {
+        final seen = results.map((e) => e.id).toSet();
+        results = [...results, ...page.where((e) => seen.add(e.id))];
+        hasMore = page.length >= pageSize;
+        loadingMore = false;
+      });
+    } catch (_) {
+      if (!mounted || id != searchSeq) return;
+      setState(() => loadingMore = false); // scrolling again retries
+    }
   }
 
   ///****************************************************
@@ -438,15 +502,31 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: AppSearchField(
-            controller: searchController,
-            hint: 'Search medicine name or item code',
-            autofocus: true,
-            onChanged: onSearchChanged,
-            onClear: () {
-              searchController.clear();
-              onSearchChanged('');
-            },
+          child: Row(
+            children: [
+              AppDropdownSelector<ItemSearchField>(
+                value: searchField,
+                items: ItemSearchField.values,
+                labelOf: (f) => f.label,
+                onSelected: onSearchFieldChanged,
+                width: 96,
+              ),
+              AppSpacing.gapXs,
+              Expanded(
+                child: AppSearchField(
+                  controller: searchController,
+                  hint: searchField == ItemSearchField.name
+                      ? 'Search medicine name'
+                      : 'Search item code',
+                  autofocus: true,
+                  onChanged: onSearchChanged,
+                  onClear: () {
+                    searchController.clear();
+                    onSearchChanged('');
+                  },
+                ),
+              ),
+            ],
           ),
         ),
         SizedBox(
@@ -589,20 +669,38 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
       );
     }
     if (q.length < 2) {
-      return const SheetHint(
+      return SheetHint(
         icon: Icons.medication_outlined,
         title: 'Find an item',
-        message: 'Type at least 2 letters of the name, generic or code.',
+        message: searchField == ItemSearchField.name
+            ? 'Type at least 2 letters of the medicine name.'
+            : 'Type at least 2 characters of the item code.',
+      );
+    }
+    if (!searching && searchError != null) {
+      return SheetHint(
+        icon: Icons.cloud_off_rounded,
+        title: "Couldn't search",
+        message: searchError!,
       );
     }
     if (!searching && results.isEmpty) {
-      return const SheetHint(
+      return SheetHint(
         icon: Icons.search_off_rounded,
         title: 'No items found',
-        message: 'Check the spelling or try the item code.',
+        message: searchField == ItemSearchField.name
+            ? 'Check the spelling or search by Code instead.'
+            : 'Check the code or search by Name instead.',
       );
     }
-    return ListView.separated(
+    return NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) {
+          loadMoreResults();
+        }
+        return false;
+      },
+      child: ListView.separated(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
         AppSpacing.xs,
@@ -610,9 +708,24 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
         AppSpacing.lg,
       ),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      itemCount: results.length,
+      itemCount: results.length + (loadingMore ? 1 : 0),
       separatorBuilder: (_, _) => AppSpacing.gapXs,
       itemBuilder: (context, i) {
+        if (i >= results.length) {
+          return const Padding(
+            padding: EdgeInsets.all(AppSpacing.sm),
+            child: Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          );
+        }
         final r = results[i];
         final onBill = widget.itemIdsOnBill.contains(r.id);
         return Material(
@@ -695,6 +808,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
           ),
         );
       },
+      ),
     );
   }
 

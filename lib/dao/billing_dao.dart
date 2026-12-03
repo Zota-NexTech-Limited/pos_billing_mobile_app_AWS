@@ -61,15 +61,17 @@ class BillingDao {
   ///****************************************************
   /// Items / stock
 
-  /// GET /items/search?name=… or ?code=…
+  /// GET /items/search?name=…&limit&offset  or  ?code=…&limit&offset
   Future<http.Response> searchItems({
     required String field,
     required String term,
     int limit = 30,
+    int offset = 0,
   }) {
     return _get('searchItems', '/items/search', {
       field: term,
       'limit': '$limit',
+      'offset': '$offset',
     });
   }
 
