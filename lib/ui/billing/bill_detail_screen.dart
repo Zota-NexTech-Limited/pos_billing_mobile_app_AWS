@@ -417,10 +417,10 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                   ),
                 SummaryRow(
                   label: 'Taxable value',
-                  value: Money.format(d.taxableTotal),
+                  value: Money.tax(d.taxableTotal),
                 ),
-                SummaryRow(label: 'CGST', value: Money.format(d.cgstTotal)),
-                SummaryRow(label: 'SGST', value: Money.format(d.sgstTotal)),
+                SummaryRow(label: 'CGST', value: Money.tax(d.cgstTotal)),
+                SummaryRow(label: 'SGST', value: Money.tax(d.sgstTotal)),
                 if (roundOff != 0 && roundOff.abs() < 1)
                   SummaryRow(
                     label: 'Round off',

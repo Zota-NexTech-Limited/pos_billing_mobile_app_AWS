@@ -201,10 +201,10 @@ class LineDetailsSheet extends StatelessWidget {
                   : '—',
             ),
             InfoItem('GST', '${Money.qty(l.gstPercentage)}%'),
-            InfoItem('Taxable', Money.format(l.taxable)),
+            InfoItem('Taxable', Money.tax(l.taxable)),
             InfoItem(
               'CGST + SGST',
-              '${Money.format(l.cgst)} + ${Money.format(l.sgst)}',
+              '${Money.tax(l.cgst)} + ${Money.tax(l.sgst)}',
             ),
             InfoItem(
               'Line total',

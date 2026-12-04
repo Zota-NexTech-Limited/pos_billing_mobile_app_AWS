@@ -7,6 +7,9 @@ import 'package:intl/intl.dart';
 class BillingCalc {
   static double round2(double n) => (n * 100).roundToDouble() / 100;
 
+  /// GST amounts (taxable value, CGST, SGST, tax) are kept at 4 decimals.
+  static double round4(double n) => (n * 10000).roundToDouble() / 10000;
+
   /// Parses API numbers that may arrive as num, String ("12.50") or null.
   static double toDouble(dynamic v) {
     if (v == null) return 0;
@@ -22,9 +25,10 @@ class BillingCalc {
 
   /// Prices are tax-inclusive: GST is backed OUT of the post-discount net, never added on top.
   /// A counter sale is intra-state, so GST splits into CGST + SGST at half the rate each.
-  /// Each half is computed from the taxable value and rounded on its own, so CGST and SGST
-  /// are always equal; the taxable value is then taken as net − tax so the line still adds
-  /// up exactly to the tax-inclusive total.
+  /// GST amounts are kept at 4 decimals (₹1.05 at 5% → CGST 0.0250 + SGST 0.0250 = 0.0500).
+  /// Each half is computed from the exact taxable value, so CGST and SGST are always equal;
+  /// the taxable value is then taken as net − tax so the line still adds up exactly to the
+  /// tax-inclusive total. The money amounts (gross, discount, total) stay at 2 decimals.
   static LineAmounts lineAmounts({
     required double qty,
     required double price,
@@ -34,15 +38,15 @@ class BillingCalc {
     final gross = round2(qty * price);
     final discAmt = round2(gross * discountPercentage / 100);
     final net = round2((gross - discAmt) < 0 ? 0.0 : gross - discAmt);
-    final approxTaxable = gstPercentage > 0
-        ? round2(net / (1 + gstPercentage / 100))
+    final exactTaxable = gstPercentage > 0
+        ? net / (1 + gstPercentage / 100)
         : net;
     final cgst = gstPercentage > 0
-        ? round2(approxTaxable * (gstPercentage / 2) / 100)
+        ? round4(exactTaxable * (gstPercentage / 2) / 100)
         : 0.0;
     final sgst = cgst;
-    final tax = round2(cgst + sgst);
-    final taxable = round2(net - tax);
+    final tax = round4(cgst + sgst);
+    final taxable = round4(net - tax);
     return LineAmounts(
       gross: gross,
       discount: discAmt,
@@ -92,6 +96,15 @@ class Money {
   );
 
   static String format(double v) => _full.format(v);
+
+  static final NumberFormat _tax = NumberFormat.currency(
+    locale: 'en_IN',
+    symbol: '₹',
+    decimalDigits: 4,
+  );
+
+  /// GST amounts (taxable, CGST, SGST) – 4 decimals: ₹0.0250.
+  static String tax(double v) => _tax.format(v);
 
   /// No paise when the amount is whole (₹120 instead of ₹120.00) – for big headline numbers.
   static String smart(double v) =>

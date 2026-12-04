@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:pos_billing/helper/config.dart';
 import 'package:pos_billing/models/auth/auth_session_model.dart';
+import 'package:pos_billing/repository/billing_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Keeps the signed-in session on the device and mirrors it into [Config]
@@ -58,6 +59,7 @@ class SessionStore {
 
   static Future<void> clear() async {
     current = null;
+    BillingRepository.instance.clearCaches();
     Config.accessToken = '';
     Config.userId = '';
     Config.userName = '';
@@ -72,6 +74,12 @@ class SessionStore {
   }
 
   static void apply(AuthSessionModel s) {
+    final prev = current;
+    if (prev != null &&
+        (prev.userId != s.userId ||
+            prev.activeWarehouseId != s.activeWarehouseId)) {
+      BillingRepository.instance.clearCaches();
+    }
     current = s;
     Config.accessToken = 'Bearer ${s.token}';
     Config.userId = s.userId;

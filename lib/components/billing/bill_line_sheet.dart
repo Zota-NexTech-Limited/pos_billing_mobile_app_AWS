@@ -301,10 +301,10 @@ class _BillLineSheetState extends State<BillLineSheet> {
               InfoItem('GST', '${Money.qty(row.gstPercentage)}%'),
               if (widget.headerPct > 0)
                 InfoItem('Header disc', '${Money.qty(widget.headerPct)}%'),
-              InfoItem('Taxable', Money.format(preview.taxable)),
+              InfoItem('Taxable', Money.tax(preview.taxable)),
               InfoItem(
                 'CGST + SGST',
-                '${Money.format(preview.cgst)} + ${Money.format(preview.sgst)}',
+                '${Money.tax(preview.cgst)} + ${Money.tax(preview.sgst)}',
               ),
               InfoItem(
                 'Discount',

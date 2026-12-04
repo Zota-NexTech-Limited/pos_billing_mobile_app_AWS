@@ -53,6 +53,22 @@ class BillingRepository {
   Future<String?>? _defaultPriceList;
   List<PartyListModel>? _customers;
 
+  /// Forget everything cached for the signed-in user / warehouse. Called on logout, on
+  /// session expiry and when a different user or warehouse becomes active, so one login
+  /// never sees another's customers, price list or invoice numbers.
+  void clearCaches() {
+    _uomNameById = null;
+    _locationPathById = null;
+    _manufacturerNameById = null;
+    _uomGroupLines.clear();
+    _partyNames.clear();
+    _itemRaw.clear();
+    _batches.clear();
+    _invoiceBySaleId.clear();
+    _defaultPriceList = null;
+    _customers = null;
+  }
+
   ///****************************************************
   /// Response helpers
 

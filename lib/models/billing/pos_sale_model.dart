@@ -240,11 +240,11 @@ class PosSaleLineModel {
   double get gross => BillingCalc.round2(unitPrice * quantity);
 
   double get taxable =>
-      taxableAmount ?? BillingCalc.round2(totalAmount - taxAmount);
+      taxableAmount ?? BillingCalc.round4(totalAmount - taxAmount);
 
-  double get cgst => cgstAmount ?? ((taxAmount * 100).round() ~/ 2) / 100;
+  double get cgst => cgstAmount ?? BillingCalc.round4(taxAmount / 2);
 
-  double get sgst => sgstAmount ?? BillingCalc.round2(taxAmount - cgst);
+  double get sgst => sgstAmount ?? BillingCalc.round4(taxAmount / 2);
 
   String get displayName => itemName.isNotEmpty
       ? itemName
@@ -292,11 +292,14 @@ class SaleDetailModel {
 
   double get linesTotal => lines.fold(0.0, (s, l) => s + l.totalAmount);
 
-  double get taxableTotal => lines.fold(0.0, (s, l) => s + l.taxable);
+  double get taxableTotal =>
+      BillingCalc.round4(lines.fold(0.0, (s, l) => s + l.taxable));
 
-  double get cgstTotal => lines.fold(0.0, (s, l) => s + l.cgst);
+  double get cgstTotal =>
+      BillingCalc.round4(lines.fold(0.0, (s, l) => s + l.cgst));
 
-  double get sgstTotal => lines.fold(0.0, (s, l) => s + l.sgst);
+  double get sgstTotal =>
+      BillingCalc.round4(lines.fold(0.0, (s, l) => s + l.sgst));
 
   double get taxTotal => lines.fold(0.0, (s, l) => s + l.taxAmount);
 

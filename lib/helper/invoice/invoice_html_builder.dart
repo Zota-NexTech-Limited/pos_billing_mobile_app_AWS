@@ -112,6 +112,9 @@ class InvoiceHtmlBuilder {
   static const _rowEnd = '<!-- ITEM_ROW_END -->';
 
   static final NumberFormat _money = NumberFormat('#,##,##0.00', 'en_IN');
+
+  /// GST amounts are printed at 4 decimals.
+  static final NumberFormat _tax = NumberFormat('#,##,##0.0000', 'en_IN');
   static final DateFormat _invoiceDate = DateFormat('dd-MM-yyyy hh:mm a');
   static final DateFormat _expiry = DateFormat('MM/yy');
   static const HtmlEscape _esc = HtmlEscape();
@@ -235,9 +238,9 @@ class InvoiceHtmlBuilder {
           'qty': _qty(l),
           'rate': _money.format(l.unitPrice),
           'gst_percent': _rate(l.gstPercentage),
-          'cgst': _money.format(lineCgst),
-          'sgst': _money.format(lineSgst),
-          'igst': _money.format(lineIgst),
+          'cgst': _tax.format(lineCgst),
+          'sgst': _tax.format(lineSgst),
+          'igst': _tax.format(lineIgst),
           'amount': _money.format(l.totalAmount),
         }),
       );
@@ -290,10 +293,10 @@ class InvoiceHtmlBuilder {
       'amount_in_words': AmountInWords.rupees(doc.netAmount),
       'terms': terms,
       'remarks': doc.remarks,
-      'taxable_amount': _money.format(BillingCalc.round2(taxable)),
-      'total_cgst': _money.format(BillingCalc.round2(cgst)),
-      'total_sgst': _money.format(BillingCalc.round2(sgst)),
-      'total_igst': _money.format(BillingCalc.round2(igst)),
+      'taxable_amount': _tax.format(BillingCalc.round4(taxable)),
+      'total_cgst': _tax.format(BillingCalc.round4(cgst)),
+      'total_sgst': _tax.format(BillingCalc.round4(sgst)),
+      'total_igst': _tax.format(BillingCalc.round4(igst)),
       'net_payable': _money.format(doc.netAmount),
     });
 

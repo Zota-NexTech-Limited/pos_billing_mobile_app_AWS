@@ -95,6 +95,11 @@ class _NewBillScreenState extends State<NewBillScreen> {
   final Set<int> pendingAddUids = {};
   Timer? saveDebounce;
 
+  /// Qty / free qty of each row (by uid) as sent in the save that is in flight. When that save
+  /// answers, a row the cashier changed since then keeps the cashier's value – the reply is
+  /// already out of date for it, and the next save sends the new value.
+  Map<int, ({double qty, double freeQty})> sentQty = {};
+
   // paying
   Completer<bool>? payCompleter;
   bool paying = false;
@@ -205,6 +210,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
       return;
     }
     final requestId = ++saveSeq;
+    sentQty = {for (final r in rows) r.uid: (qty: r.qty, freeQty: r.freeQty)};
     setState(() {
       inFlightRequestId = requestId;
       resaveQueued = false;
@@ -315,7 +321,10 @@ class _NewBillScreenState extends State<NewBillScreen> {
       for (final r in rows) {
         for (final l in paidLines) {
           if (r.matches(l)) {
-            r.syncFrom(l);
+            final sent = sentQty[r.uid];
+            final editedSince =
+                sent == null || sent.qty != r.qty || sent.freeQty != r.freeQty;
+            r.syncFrom(l, keepQty: editedSince);
             break;
           }
         }
@@ -1222,9 +1231,9 @@ class _NewBillScreenState extends State<NewBillScreen> {
               value: '− ${Money.format(t.invoiceDiscount)}',
               valueColor: AppColors.success,
             ),
-          SummaryRow(label: 'Taxable value', value: Money.format(t.taxable)),
-          SummaryRow(label: 'CGST', value: Money.format(t.cgst)),
-          SummaryRow(label: 'SGST', value: Money.format(t.sgst)),
+          SummaryRow(label: 'Taxable value', value: Money.tax(t.taxable)),
+          SummaryRow(label: 'CGST', value: Money.tax(t.cgst)),
+          SummaryRow(label: 'SGST', value: Money.tax(t.sgst)),
           if (t.roundOff != 0)
             SummaryRow(
               label: 'Round off',

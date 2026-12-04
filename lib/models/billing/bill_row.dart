@@ -128,9 +128,13 @@ class BillRow {
 
   /// Copy the server's price / tax onto this row after a draft save. The discount stays the
   /// cashier's own (the server's copy also carries the header discount folded in).
-  void syncFrom(PosSaleLineModel l) {
-    qty = l.quantity;
-    freeQty = l.freeQuantity;
+  /// [keepQty]: the cashier changed the quantity after this save was sent, so the reply's
+  /// quantity is stale – keep the cashier's (the queued save sends it).
+  void syncFrom(PosSaleLineModel l, {bool keepQty = false}) {
+    if (!keepQty) {
+      qty = l.quantity;
+      freeQty = l.freeQuantity;
+    }
     price = l.unitPrice;
     gstPercentage = l.gstPercentage;
     priced = true;
@@ -268,10 +272,10 @@ class BillTotals {
       headerPct: hPct,
       headerDiscount: BillingCalc.round2(lines - after),
       afterHeader: BillingCalc.round2(after),
-      taxable: BillingCalc.round2(taxable),
-      cgst: BillingCalc.round2(cgst),
-      sgst: BillingCalc.round2(sgst),
-      tax: BillingCalc.round2(tax),
+      taxable: BillingCalc.round4(taxable),
+      cgst: BillingCalc.round4(cgst),
+      sgst: BillingCalc.round4(sgst),
+      tax: BillingCalc.round4(tax),
       invoiceDiscount: invDisc,
       grandTotal: grand,
       roundOff: BillingCalc.round2(grand - preRound),
