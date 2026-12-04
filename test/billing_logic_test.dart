@@ -19,14 +19,14 @@ void main() {
       expect(a.gross, 100.0);
       expect(a.discount, 10.0);
       expect(a.total, 90.0);
-      expect(a.taxable, 80.36);
-      expect(a.tax, 9.64);
-      expect(a.cgst, 4.82);
-      expect(a.sgst, 4.82);
+      expect(a.taxable, 80.3572);
+      expect(a.tax, 9.6428);
+      expect(a.cgst, 4.8214);
+      expect(a.sgst, 4.8214);
       expect(a.finalPrice, 45.0);
     });
 
-    test('odd paisa of GST goes to SGST', () {
+    test('GST is kept at 4 decimals, split equally', () {
       final a = BillingCalc.lineAmounts(
         qty: 1,
         price: 1.05,
@@ -35,8 +35,8 @@ void main() {
       );
       expect(a.taxable, 1.0);
       expect(a.tax, 0.05);
-      expect(a.cgst, 0.02);
-      expect(a.sgst, 0.03);
+      expect(a.cgst, 0.025);
+      expect(a.sgst, 0.025);
     });
 
     test('no GST: taxable equals the net', () {
