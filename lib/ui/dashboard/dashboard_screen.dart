@@ -9,9 +9,10 @@ import 'package:pos_billing/components/bottom_nav/app_bottom_nav_bar.dart';
 import 'package:pos_billing/components/bottom_nav/bottom_nav_item.dart';
 import 'package:pos_billing/ui/billing/billing_screen.dart';
 import 'package:pos_billing/ui/party/party_screen.dart';
+import 'package:pos_billing/ui/purchase_order/purchase_tab_screen.dart';
 import 'package:pos_billing/ui/return_bill/return_bill_screen.dart';
 
-/// Root screen holding the 3 tabs and the animated bottom navigation.
+/// Root screen holding the 4 tabs and the animated bottom navigation.
 class DashboardScreen extends StatefulWidget {
   final int initialIndex;
 
@@ -38,6 +39,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       icon: Icons.groups_2_outlined,
       activeIcon: Icons.groups_2_rounded,
     ),
+    BottomNavItemData(
+      label: 'Purchase',
+      icon: Icons.local_shipping_outlined,
+      activeIcon: Icons.local_shipping_rounded,
+    ),
   ];
 
   final List<Widget> _pages = [
@@ -50,6 +56,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: const ReturnBillScreen(),
     ),
     BlocProvider(create: (context) => PartyBloc(), child: const PartyScreen()),
+    // Purchase Orders | GRN (provides both blocs)
+    const PurchaseTabScreen(),
   ];
 
   late int _currentIndex = widget.initialIndex;
