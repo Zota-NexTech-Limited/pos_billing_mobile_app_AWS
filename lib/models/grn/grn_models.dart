@@ -156,7 +156,10 @@ class GrnDetailModel {
 ///****************************************************
 /// New GRN
 
-enum GrnMode { purchaseOrder, standalone }
+/// purchaseOrder – against a PO; standalone – vendor + products, no PO;
+/// salesInvoice – a store transfer: the receipt is drafted from the supplying store's sales
+/// invoice (items, batch, prices filled in) and confirmed here.
+enum GrnMode { purchaseOrder, standalone, salesInvoice }
 
 /// GST is charged as IGST (inter) or CGST + SGST (intra). Web rule: the vendor's supply
 /// address in the SAME state as this warehouse → IGST; DIFFERENT states → CGST + SGST.
@@ -172,6 +175,9 @@ class GrnReceiveRow {
   final String itemName;
   final String hsnCode;
   final bool standalone;
+  /// A line of a sales-invoice draft: [lineId] is the draft line id; batch, expiry and prices
+  /// come from the invoice and can't be changed (only the quantity that arrived can).
+  final bool fromInvoice;
   final double ordered; // PO mode only
   final double receivedBefore; // PO mode only
   final double? lineRemaining; // null = no cap (standalone)
@@ -190,6 +196,9 @@ class GrnReceiveRow {
   double? sellingPrice;
   double? gstPct; // total rate
   GrnGstMode gstMode;
+  /// Tax-inclusive unit price exactly as the sales invoice line has it (invoice rows only) –
+  /// used as is, so the GRN total matches the invoice to the paisa.
+  final double? invoiceUnitPrice;
 
   GrnReceiveRow({
     required this.key,
@@ -199,6 +208,7 @@ class GrnReceiveRow {
     required this.itemName,
     required this.hsnCode,
     required this.standalone,
+    this.fromInvoice = false,
     required this.ordered,
     required this.receivedBefore,
     required this.lineRemaining,
@@ -216,6 +226,7 @@ class GrnReceiveRow {
     this.sellingPrice,
     this.gstPct,
     this.gstMode = GrnGstMode.inter,
+    this.invoiceUnitPrice,
   });
 
   GrnReceiveRow copy({String? key, bool blankBatch = false}) => GrnReceiveRow(
@@ -226,6 +237,7 @@ class GrnReceiveRow {
     itemName: itemName,
     hsnCode: hsnCode,
     standalone: standalone,
+    fromInvoice: fromInvoice,
     ordered: ordered,
     receivedBefore: receivedBefore,
     lineRemaining: lineRemaining,
@@ -243,12 +255,15 @@ class GrnReceiveRow {
     sellingPrice: sellingPrice,
     gstPct: gstPct,
     gstMode: gstMode,
+    invoiceUnitPrice: invoiceUnitPrice,
   );
 
   String get uomName => uom?.uomName ?? '';
 
-  /// The backend takes a TAX-INCLUSIVE unit_price: purchase rate + GST, to 2 dp.
+  /// The backend takes a TAX-INCLUSIVE unit_price: purchase rate + GST, to 2 dp (an invoice
+  /// line keeps the invoice's own).
   double? get unitPrice {
+    if (invoiceUnitPrice != null) return invoiceUnitPrice;
     final rate = purchaseRate;
     if (rate == null) return null;
     return BillingCalc.round2(rate * (1 + (gstPct ?? 0) / 100));
@@ -258,7 +273,8 @@ class GrnReceiveRow {
   double get lineTotal => BillingCalc.round2(receiveQty * (unitPrice ?? 0));
 
   bool get needsBatch =>
-      receiveQty > 0 && (batchNumber.trim().isEmpty || expiryDate == null);
+      receiveQty > 0 &&
+      ((!fromInvoice && batchNumber.trim().isEmpty) || expiryDate == null);
 
   /// CGST / SGST / IGST split of [gstPct] for the standalone payload (null without a rate).
   ({double cgst, double sgst, double igst})? get gstSplit {
@@ -296,6 +312,27 @@ class GrnPoSource {
     required this.gstMode,
     this.pendingDraft,
   });
+}
+
+/// The supplying store of a store transfer (GET /warehouse/code/{code}).
+class GrnSourceStore {
+  final String id;
+  final String code;
+  final String name;
+
+  const GrnSourceStore({required this.id, required this.code, required this.name});
+
+  String get label =>
+      code.isNotEmpty && code != name ? (name.isEmpty ? code : '$name ($code)') : name;
+}
+
+/// A receipt drafted from a sales invoice, with its lines as editable rows.
+class GrnInvoiceDraft {
+  final GrnModel receipt;
+  final List<GrnReceiveRow> rows;
+  final String poNumber; // the buyer PO the invoice traces back to, if any
+
+  const GrnInvoiceDraft({required this.receipt, required this.rows, this.poNumber = ''});
 }
 
 /// What saving a GRN produced.

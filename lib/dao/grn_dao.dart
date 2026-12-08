@@ -31,17 +31,58 @@ class GrnDao {
     });
   }
 
-  /// POST /purchase/receipts/from-po – lines name their PO line (item + unit come from it).
+  /// POST /purchase/receipts/from-po – creates a DRAFT; lines name their PO line (item + unit
+  /// come from it). Confirm it with [saveDraft].
   Future<http.Response> createFromPo({required Map<String, dynamic> body}) {
     return _post('createReceiptFromPo', '/purchase/receipts/from-po', body);
   }
 
-  /// POST /purchase/receipts – standalone: the vendor is sent and lines name item + unit.
+  /// POST /purchase/receipts – standalone DRAFT: the vendor is sent and lines name item +
+  /// unit. Confirm it with [saveDraft].
   Future<http.Response> createStandalone({required Map<String, dynamic> body}) {
     return _post('createReceipt', '/purchase/receipts', body);
   }
 
-  /// POST /purchase/receipts/:id/save – confirms a draft receipt (sales-invoice path).
+  /// POST /purchase/receipts/from-sales-invoice – drafts a receipt from the supplying store's
+  /// sales invoice → { receipt, receiptLines, poId }.
+  Future<http.Response> createFromSalesInvoice({required Map<String, dynamic> body}) {
+    return _post('createReceiptFromSalesInvoice', '/purchase/receipts/from-sales-invoice', body);
+  }
+
+  /// GET /warehouse/code/{code} – the supplying store, looked up by its code.
+  Future<http.Response> getWarehouseByCode({required String code}) {
+    return _get('getWarehouseByCode', '/warehouse/code/${Uri.encodeComponent(code)}', const {});
+  }
+
+  /// GET /inventory/batches/:id – [sourceWarehouseId] reads a batch that still lives in the
+  /// supplying store (a sales-invoice draft's batch isn't copied here until it's confirmed).
+  Future<http.Response> getBatch({
+    required String batchId,
+    required String warehouseId,
+    String sourceWarehouseId = '',
+  }) {
+    return _get('getBatch', '/inventory/batches/$batchId', {
+      'warehouse_id': warehouseId,
+      if (sourceWarehouseId.isNotEmpty) 'source_warehouse_id': sourceWarehouseId,
+    });
+  }
+
+  /// PATCH /purchase/receipts/:id – edits a DRAFT receipt. For a sales-invoice draft,
+  /// `lines` corrects EVERY draft line ({ pr_line_id, location_id, quantity, rejected_quantity });
+  /// this is the only place a draft's lines change.
+  Future<http.Response> updateDraft({
+    required String receiptId,
+    required Map<String, dynamic> body,
+  }) {
+    return ApiClient.patch(
+      'updatePurchaseReceipt',
+      ApiClient.uri('/purchase/receipts/$receiptId'),
+      body,
+    );
+  }
+
+  /// POST /purchase/receipts/:id/save { warehouse_id, updated_by } – confirms a draft receipt
+  /// exactly as it stands (every create – PO, standalone, sales invoice – makes a draft).
   Future<http.Response> saveDraft({
     required String receiptId,
     required Map<String, dynamic> body,
@@ -49,7 +90,8 @@ class GrnDao {
     return _post('savePurchaseReceipt', '/purchase/receipts/$receiptId/save', body);
   }
 
-  /// POST /purchase/receipts/:id/void – discards a draft receipt.
+  /// POST /purchase/receipts/:id/void – NOT in the current API (no way to discard a draft);
+  /// kept only so older code compiles. Don't call it.
   Future<http.Response> voidReceipt({
     required String receiptId,
     required Map<String, dynamic> body,
@@ -58,7 +100,7 @@ class GrnDao {
         query: {'pr_id': receiptId});
   }
 
-  /// POST /purchase/returns – the draft return for shortage / damaged units.
+  /// POST /purchase/returns – a draft purchase return against a confirmed receipt.
   Future<http.Response> createPurchaseReturn({required Map<String, dynamic> body}) {
     return _post('createPurchaseReturn', '/purchase/returns', body);
   }

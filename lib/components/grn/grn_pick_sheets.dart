@@ -64,6 +64,14 @@ class GrnNewChoiceSheet extends StatelessWidget {
               subtitle: 'Pick the vendor and add the products that arrived',
               onTap: () => Navigator.pop(context, GrnMode.standalone),
             ),
+            AppSpacing.gapSm,
+            _ChoiceTile(
+              icon: Icons.swap_horiz_rounded,
+              title: 'From a store transfer',
+              subtitle: 'Enter the other store’s sales invoice number – items, batches and '
+                  'prices are filled in',
+              onTap: () => Navigator.pop(context, GrnMode.salesInvoice),
+            ),
           ],
         ),
       ),

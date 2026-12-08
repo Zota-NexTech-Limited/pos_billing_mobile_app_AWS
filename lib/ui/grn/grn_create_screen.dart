@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos_billing/bloc/grn/grn_bloc/grn_bloc.dart';
@@ -11,6 +13,7 @@ import 'package:pos_billing/components/grn/grn_line_sheet.dart';
 import 'package:pos_billing/components/grn/grn_pick_sheets.dart';
 import 'package:pos_billing/components/text_field_components/field_label.dart';
 import 'package:pos_billing/components/toast/app_toast.dart';
+import 'package:pos_billing/helper/app_session.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/billing_calc.dart';
 import 'package:pos_billing/helper/colors.dart';
@@ -59,7 +62,20 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
   bool? sameState;
   bool addingProduct = false;
 
+  // store transfer (sales invoice)
+  final TextEditingController storeCodeCtrl = TextEditingController();
+  final TextEditingController invoiceCtrl = TextEditingController();
+  Timer? storeDebounce;
+  int storeSeq = 0;
+  bool storeLooking = false;
+  String? storeError;
+  GrnSourceStore? sourceStore;
+  bool fetchingInvoice = false;
+  GrnModel? invoiceDraft; // the draft receipt the invoice became
+  String invoicePoNumber = '';
+
   bool get fromPo => widget.mode == GrnMode.purchaseOrder;
+  bool get fromInvoice => widget.mode == GrnMode.salesInvoice;
   bool get poLocked => widget.initialPoId.isNotEmpty;
 
   @override
@@ -71,7 +87,7 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
       loadPo(widget.initialPoId);
     } else if (fromPo && widget.receivablePos.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => pickPo());
-    } else if (!fromPo) {
+    } else if (widget.mode == GrnMode.standalone) {
       WidgetsBinding.instance.addPostFrameCallback((_) => pickVendor());
     }
   }
@@ -80,6 +96,9 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
   void dispose() {
     deliveryCtrl.dispose();
     remarksCtrl.dispose();
+    storeDebounce?.cancel();
+    storeCodeCtrl.dispose();
+    invoiceCtrl.dispose();
     super.dispose();
   }
 
@@ -133,12 +152,46 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
       final r = state.result;
       AppToast.success(
         context,
-        'Goods receipt ${r.prNumber} created',
+        'Goods receipt ${r.prNumber} ${fromInvoice ? 'saved' : 'created'}',
       );
       if (r.warnings.isNotEmpty) {
         AppToast.warning(context, r.warnings.join('\n'), title: 'Please check');
       }
       Navigator.pop(context, r);
+    } else if (state is FindGrnStoreLoadingState && state.seq == storeSeq) {
+      setState(() => storeLooking = true);
+    } else if (state is FindGrnStoreDoneState && state.seq == storeSeq) {
+      final found = state.store;
+      setState(() {
+        storeLooking = false;
+        sourceStore = found != null && found.id != AppSession.warehouseId ? found : null;
+        storeError = state.error ??
+            (found == null
+                ? 'No store with that code'
+                : found.id == AppSession.warehouseId
+                ? 'This is your own store – enter the code of the store that sent the goods'
+                : null);
+      });
+    } else if (state is FetchGrnInvoiceLoadingState) {
+      setState(() => fetchingInvoice = true);
+    } else if (state is FetchGrnInvoiceSuccessState) {
+      setState(() {
+        fetchingInvoice = false;
+        invoiceDraft = state.draft.receipt;
+        invoicePoNumber = state.draft.poNumber;
+        rows = state.draft.rows;
+        // the draft's own header – delivery no. is the SI number; saved back on Save (web too)
+        deliveryCtrl.text = state.draft.receipt.vendorDeliveryNumber;
+        remarksCtrl.text = state.draft.receipt.remarks;
+      });
+      AppToast.success(
+        context,
+        'Check the quantities that arrived, then save.',
+        title: '${rows.length} item${rows.length == 1 ? '' : 's'} loaded from the invoice',
+      );
+    } else if (state is FetchGrnInvoiceFailedState) {
+      setState(() => fetchingInvoice = false);
+      AppToast.error(context, state.message);
     } else if (state is SaveGrnFailedState) {
       setState(() => saving = false);
       AppToast.error(context, state.message);
@@ -191,6 +244,57 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
     isDestructive: true,
     icon: Icons.delete_sweep_outlined,
   );
+
+  ///****************************************************
+  /// Store transfer
+
+  /// Looks the typed store code up a moment after typing stops (exact code match, like web).
+  void onStoreCodeChanged(String v) {
+    storeDebounce?.cancel();
+    setState(() {
+      sourceStore = null;
+      storeError = null;
+      storeLooking = v.trim().isNotEmpty;
+    });
+    if (v.trim().isEmpty) return;
+    storeDebounce = Timer(const Duration(milliseconds: 450), () {
+      storeSeq++;
+      bloc.add(FindGrnStoreEvent(code: v.trim(), seq: storeSeq));
+    });
+  }
+
+  void fetchInvoice() {
+    FocusScope.of(context).unfocus();
+    final source = sourceStore;
+    if (source == null) {
+      AppToast.warning(context, 'Enter the code of the store that sent the goods');
+      return;
+    }
+    if (invoiceCtrl.text.trim().isEmpty) {
+      AppToast.warning(context, 'Enter the sales invoice number');
+      return;
+    }
+    bloc.add(FetchGrnInvoiceEvent(source: source, invoiceNumber: invoiceCtrl.text));
+  }
+
+  /// Start over with another invoice. The draft already made stays in the GRN list as a
+  /// Draft (it can be confirmed there) – same as web.
+  Future<void> changeInvoice() async {
+    final ok = await ConfirmDialog.show(
+      context,
+      title: 'Use a different invoice?',
+      message: 'Draft ${invoiceDraft?.prNumber ?? ''} stays in the GRN list as a Draft – you '
+          'can confirm it there later.',
+      confirmLabel: 'Change',
+      icon: Icons.swap_horiz_rounded,
+    );
+    if (!ok || !mounted) return;
+    setState(() {
+      invoiceDraft = null;
+      invoicePoNumber = '';
+      rows = [];
+    });
+  }
 
   ///****************************************************
   /// Rows
@@ -248,8 +352,12 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
       AppToast.warning(context, 'Choose the purchase order first');
       return;
     }
-    if (!fromPo && vendor == null) {
+    if (widget.mode == GrnMode.standalone && vendor == null) {
       AppToast.warning(context, 'Choose the vendor the goods came from');
+      return;
+    }
+    if (fromInvoice && invoiceDraft == null) {
+      AppToast.warning(context, 'Fetch the invoice items first');
       return;
     }
     if (rows.isEmpty) {
@@ -259,7 +367,10 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
     if (missingBatchCount > 0) {
       AppToast.warning(
         context,
-        'Enter the batch number and expiry for $missingBatchCount item${missingBatchCount == 1 ? '' : 's'}',
+        fromInvoice
+            ? '$missingBatchCount item${missingBatchCount == 1 ? '' : 's'} on the invoice '
+                  'ha${missingBatchCount == 1 ? 's' : 've'} no batch expiry – check the batch in the source store'
+            : 'Enter the batch number and expiry for $missingBatchCount item${missingBatchCount == 1 ? '' : 's'}',
       );
       final first = rows.firstWhere((r) => r.needsBatch);
       editRow(first);
@@ -272,7 +383,7 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
       message:
           '$receivingCount item${receivingCount == 1 ? '' : 's'} (${Money.format(total)}) will be '
           'added to stock'
-          '${shortage > 0 ? ', and ${formatQty(shortage)} shortage / damaged units put on a draft purchase return' : ''}'
+          '${shortage > 0 ? ' (${formatQty(shortage)} damaged / rejected units are recorded but not added)' : ''}'
           '. This can’t be undone from the app.',
       confirmLabel: 'Save GRN',
       icon: Icons.move_to_inbox_rounded,
@@ -286,6 +397,7 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
         vendorId: vendor?.id ?? '',
         vendorDeliveryNumber: deliveryCtrl.text,
         remarks: remarksCtrl.text,
+        invoiceDraft: invoiceDraft,
       ),
     );
   }
@@ -303,7 +415,27 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
   }
 
   Future<void> onBack() async {
-    if (saving) return;
+    if (saving || fetchingInvoice) return;
+    if (fromInvoice && invoiceDraft != null) {
+      final ok = await ConfirmDialog.show(
+        context,
+        title: 'Leave without saving?',
+        message: 'Draft ${invoiceDraft!.prNumber} stays in the GRN list as a Draft – you can '
+            'confirm it there later.',
+        confirmLabel: 'Leave',
+        cancelLabel: 'Stay',
+        icon: Icons.drafts_outlined,
+      );
+      if (!ok) return;
+      // the list should show the draft, so hand it back like a saved receipt
+      if (mounted) {
+        Navigator.pop(
+          context,
+          GrnSaveResult(id: '', prNumber: invoiceDraft!.prNumber),
+        );
+      }
+      return;
+    }
     if (rows.isNotEmpty && !await confirmDiscard('Discard this GRN?')) return;
     if (mounted) Navigator.pop(context);
   }
@@ -328,21 +460,32 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
               children: [
                 AppHeaderBar(
                   title: 'New GRN',
-                  subtitle: fromPo ? 'Against a purchase order' : 'Without a purchase order',
+                  subtitle: switch (widget.mode) {
+                    GrnMode.purchaseOrder => 'Against a purchase order',
+                    GrnMode.standalone => 'Without a purchase order',
+                    GrnMode.salesInvoice => 'From a store transfer',
+                  },
                   onBack: onBack,
                 ),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     children: [
-                      fromPo ? poCard() : vendorCard(),
+                      switch (widget.mode) {
+                        GrnMode.purchaseOrder => poCard(),
+                        GrnMode.standalone => vendorCard(),
+                        GrnMode.salesInvoice => invoiceCard(),
+                      },
                       AppSpacing.gapSm,
                       if (pendingDraft != null)
                         draftNotice(pendingDraft!)
                       else ...[
                         itemsCard(),
-                        AppSpacing.gapSm,
-                        detailsCard(),
+                        // a sales-invoice GRN shows them once its draft exists
+                        if (!fromInvoice || invoiceDraft != null) ...[
+                          AppSpacing.gapSm,
+                          detailsCard(),
+                        ],
                       ],
                       AppSpacing.gapLg,
                     ],
@@ -396,6 +539,99 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
             TextButton(
               onPressed: o == null ? null : () => loadPo(o.id),
               child: const Text('Try again'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget invoiceCard() {
+    final draft = invoiceDraft;
+    final locked = draft != null || fetchingInvoice;
+    return BillSectionCard(
+      title: 'Store transfer',
+      icon: Icons.swap_horiz_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const FieldLabel(label: 'Source store code', isRequired: true),
+          const SizedBox(height: 6),
+          TextField(
+            controller: storeCodeCtrl,
+            enabled: !locked,
+            textCapitalization: TextCapitalization.characters,
+            style: AppInputDecoration.inputText,
+            decoration: AppInputDecoration.build(
+              hint: 'Code of the store that sent the goods',
+              locked: locked,
+              errorText: storeError,
+              suffix: storeLooking
+                  ? const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                      ),
+                    )
+                  : sourceStore != null
+                  ? const Icon(Icons.check_circle_rounded, color: AppColors.success)
+                  : null,
+            ),
+            onChanged: onStoreCodeChanged,
+          ),
+          if (sourceStore != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              sourceStore!.label,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.success,
+              ),
+            ),
+          ],
+          AppSpacing.gapSm,
+          const FieldLabel(label: 'Sales invoice number', isRequired: true),
+          const SizedBox(height: 6),
+          TextField(
+            controller: invoiceCtrl,
+            enabled: sourceStore != null && !locked,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.search,
+            style: AppInputDecoration.inputText,
+            decoration: AppInputDecoration.build(
+              hint: sourceStore == null ? 'Enter the store code first' : 'e.g. SI-00023',
+              locked: sourceStore == null || locked,
+            ),
+            onSubmitted: (_) => fetchInvoice(),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Use the sales invoice number (SI-…), not the sales order number (SO-…).',
+            style: TextStyle(fontSize: 11.5, color: AppColors.iconDefault),
+          ),
+          AppSpacing.gapSm,
+          if (draft == null)
+            AppPrimaryButton(
+              label: 'Fetch items',
+              icon: Icons.download_rounded,
+              isLoading: fetchingInvoice,
+              onPressed: sourceStore == null || fetchingInvoice ? null : fetchInvoice,
+            )
+          else ...[
+            _kv('Draft GRN', draft.prNumber.isEmpty ? '—' : draft.prNumber),
+            if (draft.vendorName.isNotEmpty) _kv('Vendor', draft.vendorName),
+            if (invoicePoNumber.isNotEmpty) _kv('Purchase order', invoicePoNumber),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: saving ? null : changeInvoice,
+                icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                label: const Text('Use a different invoice'),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+              ),
             ),
           ],
         ],
@@ -462,6 +698,13 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
       content = const _Hint('Couldn’t load the items – try again above.');
     } else if (fromPo && rows.isEmpty) {
       content = const _Hint('Everything on this purchase order has already been received.');
+    } else if (fromInvoice && fetchingInvoice) {
+      content = const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      );
+    } else if (fromInvoice && rows.isEmpty) {
+      content = const _Hint('Enter the store code and the sales invoice number, then tap Fetch items.');
     } else if (!fromPo && rows.isEmpty) {
       content = const _Hint('Add the products that arrived.');
     } else {
@@ -497,7 +740,7 @@ class _GrnCreateScreenState extends State<GrnCreateScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           content,
-          if (!fromPo) ...[
+          if (widget.mode == GrnMode.standalone) ...[
             AppSpacing.gapSm,
             OutlinedButton.icon(
               onPressed: addingProduct ? null : addProduct,
@@ -625,7 +868,7 @@ class _RowTile extends StatelessWidget {
                       if (batchLabel != null) batchLabel!,
                       '${formatQty(row.receiveQty)} ${row.uomName}'.trim(),
                       if (row.lineRemaining != null) 'of ${formatQty(row.lineRemaining)} open',
-                      if (row.shortageQty > 0) '${formatQty(row.shortageQty)} short',
+                      if (row.shortageQty > 0) '${formatQty(row.shortageQty)} rejected',
                     ].join(' · '),
                     style: const TextStyle(fontSize: 12, color: AppColors.iconDefault),
                   ),

@@ -19,7 +19,7 @@ import 'package:pos_billing/models/purchase_order/purchase_order_models.dart';
 
 /// One goods receipt: header, batch lines and total. A DRAFT receipt (inter-store, drafted
 /// from the supplier's sales invoice) can be confirmed – with the quantities that actually
-/// arrived – or voided, same as web.
+/// arrived. (The API has no way to void a draft.)
 class GrnDetailScreen extends StatefulWidget {
   final String id;
   const GrnDetailScreen({super.key, required this.id});
@@ -205,15 +205,18 @@ class _GrnDetailScreenState extends State<GrnDetailScreen> {
                 color: AppColors.accentLight,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 20),
+                  const Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 20),
                   AppSpacing.gapXs,
                   Expanded(
                     child: Text(
-                      'Draft from the supplier’s sales invoice. Check the quantities that '
-                      'arrived, then confirm to add them to stock.',
-                      style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+                      g.sourceWarehouseId.isNotEmpty
+                          ? 'Draft from the supplier’s sales invoice. Check the quantities that '
+                                'arrived, then confirm to add them to stock.'
+                          : 'This goods receipt is still a draft – nothing is in stock yet. '
+                                'Confirm to add it to stock.',
+                      style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
                     ),
                   ),
                 ],
@@ -229,7 +232,7 @@ class _GrnDetailScreenState extends State<GrnDetailScreen> {
               children: [
                 for (int i = 0; i < d.lines.length; i++) ...[
                   if (i > 0) const Divider(height: AppSpacing.md, color: AppColors.divider),
-                  _line(d.lines[i], editable: isDraft),
+                  _line(d.lines[i], editable: isDraft && g.sourceWarehouseId.isNotEmpty),
                 ],
               ],
             ),
@@ -286,7 +289,7 @@ class _GrnDetailScreenState extends State<GrnDetailScreen> {
                     AppSpacing.gapXs,
                     QtyStepper(
                       value: qtyByLine[l.id] ?? l.quantity,
-                      min: 0,
+                      min: 1, // the API takes every invoice line, at least 1
                       max: l.quantity,
                       compact: true,
                       onChanged: (v) => setState(() => qtyByLine[l.id] = v),
@@ -338,29 +341,9 @@ class _GrnDetailScreenState extends State<GrnDetailScreen> {
           color: AppColors.cardBackground,
           border: Border(top: BorderSide(color: AppColors.border)),
         ),
+        // the API has no void / discard for a draft – Confirm is the only action
         child: Row(
           children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: busy ? null : () => voidDraft(d.grn),
-                icon: voiding
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.error),
-                      )
-                    : const Icon(Icons.block_rounded, color: AppColors.error),
-                label: const Text('Void', style: TextStyle(color: AppColors.error)),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                  side: const BorderSide(color: AppColors.error),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                  ),
-                ),
-              ),
-            ),
-            AppSpacing.gapSm,
             Expanded(
               child: AppPrimaryButton(
                 label: 'Confirm',

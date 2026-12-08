@@ -22,7 +22,7 @@ class GrnLineSheetResult {
   const GrnLineSheetResult(this.action, this.row);
 }
 
-/// Bottom sheet for one batch line of a GRN: quantity received, shortage / damaged, batch,
+/// Bottom sheet for one batch line of a GRN: quantity received, damaged / rejected, batch,
 /// expiry and prices – everything the web "Edit Batch" panel + grid row holds.
 ///
 ///   final r = await GrnLineSheet.show(context, row: row, store: store);
@@ -122,7 +122,8 @@ class _GrnLineSheetState extends State<GrnLineSheet> {
 
   void save(GrnLineAction action) {
     if (action == GrnLineAction.save && row.receiveQty > 0) {
-      final missing = row.batchNumber.trim().isEmpty || row.expiryDate == null;
+      final missing =
+          (!row.fromInvoice && row.batchNumber.trim().isEmpty) || row.expiryDate == null;
       final overMrp = GrnRepository.mrpCapError(row, widget.store);
       if (missing || overMrp != null) {
         setState(() => showErrors = true);
@@ -181,9 +182,11 @@ class _GrnLineSheetState extends State<GrnLineSheet> {
                     if (!row.standalone) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'Ordered ${formatQty(row.ordered)} · Received earlier '
-                        '${formatQty(row.receivedBefore)} · Open '
-                        '${formatQty(widget.openQty ?? row.lineRemaining)} $uom',
+                        row.fromInvoice
+                            ? 'Invoiced ${formatQty(row.ordered)} $uom'
+                            : 'Ordered ${formatQty(row.ordered)} · Received earlier '
+                                  '${formatQty(row.receivedBefore)} · Open '
+                                  '${formatQty(widget.openQty ?? row.lineRemaining)} $uom',
                         style: const TextStyle(fontSize: 12, color: AppColors.iconDefault),
                       ),
                     ],
@@ -201,7 +204,8 @@ class _GrnLineSheetState extends State<GrnLineSheet> {
                               const SizedBox(height: 6),
                               QtyStepper(
                                 value: row.receiveQty,
-                                min: 0,
+                                // an invoice line must be received (the API takes ≥ 1)
+                                min: row.fromInvoice ? 1 : 0,
                                 max: widget.openQty,
                                 onChanged: (v) => setState(() {
                                   row.receiveQty = v;
@@ -246,7 +250,7 @@ class _GrnLineSheetState extends State<GrnLineSheet> {
                       ],
                     ),
                     AppSpacing.gapSm,
-                    const FieldLabel(label: 'Shortage / damaged qty'),
+                    const FieldLabel(label: 'Damaged / rejected qty'),
                     const SizedBox(height: 6),
                     Row(
                       children: [
@@ -259,7 +263,7 @@ class _GrnLineSheetState extends State<GrnLineSheet> {
                         AppSpacing.gapSm,
                         const Expanded(
                           child: Text(
-                            'Received into stock, then put on a draft purchase return to the vendor',
+                            'Part of the received qty – recorded on the GRN, not added to stock',
                             style: TextStyle(fontSize: 11.5, color: AppColors.iconDefault),
                           ),
                         ),
@@ -267,6 +271,9 @@ class _GrnLineSheetState extends State<GrnLineSheet> {
                     ),
                     AppSpacing.gapMd,
 
+                    if (row.fromInvoice)
+                      _InvoiceDetails(row: row, isWarehouse: widget.store.isWarehouse)
+                    else ...[
                     // ── batch
                     const FieldLabel(label: 'Batch number', isRequired: true),
                     const SizedBox(height: 6),
@@ -364,6 +371,7 @@ class _GrnLineSheetState extends State<GrnLineSheet> {
                         ),
                       ],
                     ),
+                    ],
                     if (overMrp != null) ...[
                       const SizedBox(height: 6),
                       Text(
@@ -419,6 +427,7 @@ class _GrnLineSheetState extends State<GrnLineSheet> {
                           ),
                           AppSpacing.gapXs,
                         ],
+                        if (!row.fromInvoice) ...[
                         Expanded(
                           child: OutlinedButton.icon(
                             onPressed: () => save(GrnLineAction.split),
@@ -437,6 +446,7 @@ class _GrnLineSheetState extends State<GrnLineSheet> {
                           ),
                         ),
                         AppSpacing.gapSm,
+                        ],
                         Expanded(
                           child: AppPrimaryButton(
                             label: 'Done',
@@ -587,6 +597,86 @@ class _DateField extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Read-only batch and prices of a sales-invoice line – they travel with the goods from the
+/// supplying store and can't be changed on this receipt.
+class _InvoiceDetails extends StatelessWidget {
+  final GrnReceiveRow row;
+  final bool isWarehouse;
+
+  const _InvoiceDetails({required this.row, required this.isWarehouse});
+
+  @override
+  Widget build(BuildContext context) {
+    String money(double? v) => v == null ? '—' : Money.format(v);
+    final selling = isWarehouse ? row.unitPrice : row.sellingPrice;
+    final items = <(String, String)>[
+      ('Batch', row.batchNumber.isEmpty ? '—' : row.batchNumber),
+      ('Expiry', row.expiryDate == null ? '—' : DateHelper.format(row.expiryDate)),
+      ('MRP', money(row.mrp)),
+      ('Purchase rate', money(row.purchaseRate)),
+      if (row.ptr != null) ('PTR', money(row.ptr)),
+      if (row.pts != null) ('PTS', money(row.pts)),
+      ('Selling price', money(selling)),
+      ('GST', row.gstPct == null ? '—' : '${formatQty(row.gstPct)}%'),
+    ];
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.inputFillDisabled,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        border: Border.all(color: AppColors.inputBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.iconDefault),
+              SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'From the sales invoice – batch and prices can’t be changed',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iconDefault,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          AppSpacing.gapXs,
+          for (final (k, v) in items)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 110,
+                    child: Text(k, style: const TextStyle(fontSize: 13, color: AppColors.iconDefault)),
+                  ),
+                  Expanded(
+                    child: Text(
+                      v,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: k == 'Expiry' && row.expiryDate == null
+                            ? AppColors.error
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

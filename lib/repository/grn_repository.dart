@@ -138,10 +138,10 @@ class GrnRepository {
           l.uomName = u.isEmpty ? '' : u.first.uomName;
         }
         if (l.batchId.isNotEmpty) {
-          final b = await _billing.batchInfo(l.batchId);
+          final b = await _batch(l.batchId, sourceWarehouseId: grn.sourceWarehouseId);
           if (b != null) {
-            l.batchNumber = b.batchNumber;
-            l.expiryDate = b.expiryDate;
+            l.batchNumber = b.number;
+            l.expiryDate = b.expiry;
           }
         }
       }),
@@ -166,53 +166,94 @@ class GrnRepository {
     }
   }
 
-  /// Confirms a draft receipt (inter-store, drafted from the supplier's sales invoice) with the
-  /// quantities on screen. Returns the warnings (lines that failed), empty when all went in.
+  /// Confirms a draft receipt. A draft made from a sales invoice is first corrected with the
+  /// quantities on screen (PATCH – every line, whole numbers, at least 1); any other draft is
+  /// confirmed exactly as it stands. Returns the warnings (lines that failed), empty when all
+  /// went in.
   Future<List<String>> confirmDraft(GrnDetailModel d, Map<String, double> qtyByLine) async {
-    final lines = d.lines.map((l) {
-      final location = l.locationId.isNotEmpty ? l.locationId : d.defaultLocationId;
-      return (l, location);
-    }).toList();
-    if (lines.any((e) => e.$2.isEmpty)) {
-      throw const ApiException(
-        'No default receiving bin is configured for this warehouse – set one in Warehouse Info',
-      );
+    if (d.grn.sourceWarehouseId.isNotEmpty) {
+      final location = d.defaultLocationId;
+      final lines = <Map<String, dynamic>>[];
+      for (final l in d.lines) {
+        final qty = qtyByLine[l.id] ?? l.quantity;
+        final at = l.locationId.isNotEmpty ? l.locationId : location;
+        if (at.isEmpty) throw const ApiException(_noBin);
+        _checkWhole(qty, l.itemName, atLeastOne: true);
+        lines.add({
+          'pr_line_id': l.id,
+          'location_id': at,
+          'quantity': qty.round(),
+          'rejected_quantity': l.rejectedQty.round().clamp(0, qty.round()),
+        });
+      }
+      await _patchDraft(d.grn.id, {'lines': lines});
     }
-    final r = await _dao.saveDraft(
-      receiptId: d.grn.id,
-      body: {
-        'warehouse_id': _wid,
-        'updated_by': AppSession.userId,
-        'lines': [
-          for (final (l, location) in lines)
-            {
-              'pr_line_id': l.id,
-              'location_id': location,
-              'quantity': BillingCalc.round4(qtyByLine[l.id] ?? l.quantity),
-              'rejected_quantity': BillingCalc.round4(l.rejectedQty),
-            },
-        ],
-      },
-    );
-    final json = BillingRepository.decode(r);
-    if (!BillingRepository.ok(r)) {
-      throw ApiException(BillingRepository.messageOf(json, 'Failed to save the goods receipt'));
-    }
-    final body = BillingRepository.dataMap(json) ?? {};
-    final failed = BillingRepository.listOf(body['failedLines']);
-    return _failureWarnings(failed, 'line(s) could not be saved');
+    final confirmed = await _confirm(d.grn.id);
+    return confirmed.warnings;
   }
 
+  /// There is no void / discard for a draft receipt in the current API.
   Future<void> voidDraft(String id) async {
-    final r = await _dao.voidReceipt(
+    throw const ApiException('A draft goods receipt can’t be voided from the app');
+  }
+
+  static const String _noBin =
+      'No default receiving bin is configured for this warehouse – set one in Warehouse Info';
+
+  /// Quantities are whole numbers in the API.
+  static void _checkWhole(double qty, String name, {bool atLeastOne = false}) {
+    if (qty != qty.roundToDouble()) {
+      throw ApiException('The quantity for $name must be a whole number');
+    }
+    if (atLeastOne && qty < 1) {
+      throw ApiException(
+        'Every invoice item must be received (at least 1) – enter what arrived for $name, '
+        'and mark any damaged units as rejected',
+      );
+    }
+  }
+
+  /// PATCH /purchase/receipts/:id with [changes] (only while it is a draft).
+  Future<void> _patchDraft(String id, Map<String, dynamic> changes) async {
+    final r = await _dao.updateDraft(
       receiptId: id,
-      body: {'warehouse_id': _wid, 'updated_by': AppSession.userId},
+      body: {'warehouse_id': _wid, 'updated_by': AppSession.userId, ...changes},
     );
     if (!BillingRepository.ok(r)) {
       throw ApiException(
-        BillingRepository.messageOf(BillingRepository.decode(r), 'Failed to void goods receipt'),
+        BillingRepository.messageOf(
+          BillingRepository.decode(r),
+          'Failed to update the goods receipt (${r.statusCode})',
+        ),
       );
     }
+  }
+
+  /// POST /purchase/receipts/:id/save – stock comes in, the PO line closes. Lines that fail
+  /// come back as warnings; if every line fails the receipt stays a draft.
+  Future<({GrnModel? receipt, List<String> warnings})> _confirm(String id) async {
+    final r = await _dao.saveDraft(
+      receiptId: id,
+      body: {'warehouse_id': _wid, 'updated_by': AppSession.userId},
+    );
+    final json = BillingRepository.decode(r);
+    if (!BillingRepository.ok(r)) {
+      throw ApiException(BillingRepository.messageOf(json, 'Failed to confirm the goods receipt'));
+    }
+    final body = BillingRepository.dataMap(json) ?? {};
+    final receiptMap = BillingRepository.mapOf(body['receipt']);
+    final receipt = receiptMap == null ? null : GrnModel.fromJson(receiptMap);
+    final warnings = _failureWarnings(
+      BillingRepository.listOf(body['failedLines']),
+      'line(s) could not be received',
+    );
+    if (receipt != null && receipt.status == GrnStatus.draft) {
+      warnings.add(
+        'Goods receipt ${receipt.prNumber} is still a draft – open it from the GRN list to '
+        'confirm it again',
+      );
+    }
+    return (receipt: receipt, warnings: warnings);
   }
 
   ///****************************************************
@@ -465,6 +506,239 @@ class GrnRepository {
   }
 
   ///****************************************************
+  /// Store transfer – receive against the supplying store's sales invoice
+
+  /// The supplying store by its code (codes are stored upper-case: tried upper-cased first,
+  /// then as typed – same as web). null when no store has that code.
+  Future<GrnSourceStore?> findStore(String code) async {
+    final typed = code.trim();
+    if (typed.isEmpty) return null;
+    for (final c in {typed.toUpperCase(), typed}) {
+      final r = await _dao.getWarehouseByCode(code: c);
+      if (r.statusCode == 403) {
+        throw const ApiException("You don't have permission to view warehouses");
+      }
+      if (!BillingRepository.ok(r)) continue;
+      final m = BillingRepository.dataMap(BillingRepository.decode(r));
+      final id = m?['id']?.toString() ?? '';
+      if (id.isEmpty) continue;
+      return GrnSourceStore(
+        id: id,
+        code: m?['warehouse_code']?.toString() ?? c,
+        name: (m?['warehouse_name'] ?? m?['name'])?.toString() ?? '',
+      );
+    }
+    return null;
+  }
+
+  /// Drafts the receipt from the sales invoice (POST /purchase/receipts/from-sales-invoice)
+  /// and turns its lines into rows: quantity = invoiced, batch / expiry / MRP / prices from
+  /// the invoice. The draft is confirmed with [saveInvoiceDraft]; until then it sits in the
+  /// GRN list as a Draft (it can be confirmed there).
+  Future<GrnInvoiceDraft> fetchFromSalesInvoice({
+    required GrnSourceStore source,
+    required String invoiceNumber,
+  }) async {
+    final number = invoiceNumber.trim();
+    if (source.id == _wid) {
+      throw const ApiException('The source store must be different from this store');
+    }
+    if (number.isEmpty) throw const ApiException('Enter the sales invoice number');
+
+    final r = await _dao.createFromSalesInvoice(
+      body: {
+        'warehouse_id': _wid,
+        'supplier_warehouse_id': source.id,
+        'sales_invoice_number': number,
+        'created_by': AppSession.userId,
+      },
+    );
+    final json = BillingRepository.decode(r);
+    if (!BillingRepository.ok(r)) {
+      throw ApiException(
+        BillingRepository.messageOf(json, 'Failed to fetch items for this sales invoice'),
+      );
+    }
+    final body = BillingRepository.dataMap(json) ?? {};
+    var receiptMap = BillingRepository.mapOf(body['receipt']) ?? body;
+    var lines = BillingRepository.listOf(
+      body['receiptLines'] ?? body['lines'] ?? receiptMap['lines'],
+    );
+    if ((receiptMap['id']?.toString() ?? '').isEmpty) {
+      throw const ApiException('The invoice could not be turned into a receipt');
+    }
+    // the create answer doesn't always carry the lines – read the draft back
+    if (lines.isEmpty) {
+      final d = await _dao.getReceipt(receiptId: receiptMap['id'].toString(), warehouseId: _wid);
+      if (BillingRepository.ok(d)) {
+        final dBody = BillingRepository.dataMap(BillingRepository.decode(d)) ?? {};
+        receiptMap = BillingRepository.mapOf(dBody['receipt']) ?? receiptMap;
+        lines = BillingRepository.listOf(dBody['lines']);
+      }
+    }
+    final receipt = GrnModel.fromJson(receiptMap);
+    if (lines.isEmpty) {
+      throw ApiException(
+        'Draft ${receipt.prNumber} was created but its items didn’t load – open it from the '
+        'GRN list to finish it',
+      );
+    }
+
+    final poId = body['poId']?.toString() ?? receipt.poId;
+    final results = await Future.wait<dynamic>([
+      _billing.partyNames([receipt.vendorPartyId]),
+      poId.isEmpty ? Future.value('') : _poNumber(poId),
+      storeContext(),
+    ]);
+    receipt.vendorName = (results[0] as Map<String, String>)[receipt.vendorPartyId] ?? '';
+
+    final rows = await Future.wait(
+      lines.map((l) async {
+        final itemId = l['item_id']?.toString() ?? '';
+        final raw = await _billing.itemRaw(itemId);
+        final item = raw == null ? null : ItemSearchModel.fromJson(raw);
+        final uoms = item == null ? <PoUomOption>[] : await _po.uomOptions(item.uomGroupId);
+        final uomLine = l['uom_group_line_id']?.toString() ?? '';
+        final match = uoms.where((u) => u.lineId == uomLine);
+        final batchId = l['batch_id']?.toString() ?? '';
+        final batch = batchId.isEmpty
+            ? null
+            : await _batch(batchId, sourceWarehouseId: source.id);
+        final invoiced = BillingCalc.toDouble(l['quantity']);
+        final gst = BillingCalc.toDoubleOrNull(l['gst_percentage']);
+        // tax-exclusive rate: purchase_rate, else unit_price with GST backed out, else unit_cost
+        double? rate = BillingCalc.toDoubleOrNull(l['purchase_rate']);
+        final unitPrice = BillingCalc.toDoubleOrNull(l['unit_price']);
+        if (rate == null && unitPrice != null) {
+          rate = BillingCalc.round2(unitPrice / (1 + (gst ?? 0) / 100));
+        }
+        rate ??= BillingCalc.toDoubleOrNull(l['unit_cost']);
+        return GrnReceiveRow(
+          key: newKey(),
+          lineId: l['id']?.toString() ?? '',
+          itemId: itemId,
+          itemCode: item?.itemCode ?? '',
+          itemName: item?.displayName ?? 'Item not found',
+          hsnCode: item?.hsnCode ?? '',
+          standalone: false,
+          fromInvoice: true,
+          ordered: invoiced,
+          receivedBefore: 0,
+          lineRemaining: invoiced,
+          uoms: uoms,
+          uom: match.isNotEmpty
+              ? match.first
+              : (uomLine.isEmpty
+                    ? null
+                    : PoUomOption(
+                        lineId: uomLine,
+                        uomId: '',
+                        uomName: '',
+                        factorToBase: 1,
+                        isBase: false,
+                      )),
+          receiveQty: invoiced,
+          batchNumber: batch?.number ?? '',
+          expiryDate: batch?.expiry,
+          mrp: BillingCalc.toDoubleOrNull(l['mrp']) ?? batch?.mrp,
+          purchaseRate: rate,
+          ptr: BillingCalc.toDoubleOrNull(l['ptr']),
+          pts: BillingCalc.toDoubleOrNull(l['pts']),
+          sellingPrice: BillingCalc.toDoubleOrNull(l['selling_price']),
+          gstPct: gst,
+          invoiceUnitPrice: unitPrice,
+        );
+      }),
+    );
+    return GrnInvoiceDraft(
+      receipt: receipt,
+      rows: rows.where((r) => r.lineId.isNotEmpty).toList(),
+      poNumber: results[1] as String,
+    );
+  }
+
+  /// Confirms a sales-invoice draft with the quantities that arrived: PATCH corrects EVERY
+  /// draft line (quantity arrived, rejected part, receiving bin), then /save confirms it.
+  /// Batch and prices stay the invoice's.
+  Future<GrnSaveResult> saveInvoiceDraft({
+    required GrnModel draft,
+    required List<GrnReceiveRow> rows,
+    String vendorDeliveryNumber = '',
+    String remarks = '',
+  }) async {
+    final store = await storeContext();
+    for (final r in rows) {
+      _checkWhole(r.receiveQty, r.itemName, atLeastOne: true);
+    }
+    validate(rows, store);
+    // the draft's header (delivery no. = the SI number, remarks) – sent only when changed,
+    // since /save carries no header fields (web does the same)
+    final deliveryNo = vendorDeliveryNumber.trim();
+    final remarksText = remarks.trim();
+    await _patchDraft(draft.id, {
+      if (deliveryNo != draft.vendorDeliveryNumber)
+        'vendor_delivery_number': deliveryNo.isEmpty ? null : deliveryNo,
+      if (remarksText != draft.remarks) 'remarks': remarksText.isEmpty ? null : remarksText,
+      'lines': [
+        for (final row in rows)
+          {
+            'pr_line_id': row.lineId,
+            'location_id': store.defaultLocationId,
+            'quantity': row.receiveQty.round(),
+            'rejected_quantity': row.shortageQty.round(),
+          },
+      ],
+    });
+    try {
+      final c = await _confirm(draft.id);
+      return GrnSaveResult(
+        id: draft.id,
+        prNumber: c.receipt?.prNumber.isNotEmpty == true ? c.receipt!.prNumber : draft.prNumber,
+        warnings: c.warnings,
+      );
+    } on ApiException catch (e) {
+      return GrnSaveResult(
+        id: draft.id,
+        prNumber: draft.prNumber,
+        warnings: [
+          'Goods receipt ${draft.prNumber} is saved as a draft, but confirming it failed: '
+              '${e.message} – open it from the GRN list to confirm it.',
+        ],
+      );
+    }
+  }
+
+  /// A batch's number / expiry / MRP – read from the supplying store first when given (an
+  /// inter-store draft's batch lives there until the receipt is confirmed), then from here.
+  Future<({String number, DateTime? expiry, double? mrp})?> _batch(
+    String batchId, {
+    String sourceWarehouseId = '',
+  }) async {
+    final tries = [
+      if (sourceWarehouseId.isNotEmpty && sourceWarehouseId != _wid) sourceWarehouseId,
+      '',
+    ];
+    for (final src in tries) {
+      try {
+        final r = await _dao.getBatch(
+          batchId: batchId,
+          warehouseId: _wid,
+          sourceWarehouseId: src,
+        );
+        if (!BillingRepository.ok(r)) continue;
+        final m = BillingRepository.dataMap(BillingRepository.decode(r));
+        if (m == null) continue;
+        return (
+          number: m['batch_number']?.toString() ?? '',
+          expiry: DateTime.tryParse(m['expiry_date']?.toString() ?? ''),
+          mrp: BillingCalc.toDoubleOrNull(m['mrp']),
+        );
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  ///****************************************************
   /// Save
 
   /// Checks the rows the same way web does before saving; returns the rows to receive.
@@ -480,21 +754,22 @@ class GrnRepository {
           '$name has no unit on its source line – check the purchase order or product',
         );
       }
-      if (r.batchNumber.trim().isEmpty || r.expiryDate == null) {
-        throw ApiException('Enter the batch number and expiry date for $name');
-      }
-      if (store.defaultLocationId.isEmpty) {
-        throw const ApiException(
-          'No default receiving bin is configured for this warehouse – set one in Warehouse Info',
+      if ((!r.fromInvoice && r.batchNumber.trim().isEmpty) || r.expiryDate == null) {
+        throw ApiException(
+          r.fromInvoice
+              ? 'The invoice batch of $name has no expiry date – check the batch in the source store'
+              : 'Enter the batch number and expiry date for $name',
         );
       }
+      if (store.defaultLocationId.isEmpty) throw const ApiException(_noBin);
       final overMrp = mrpCapError(r, store);
       if (overMrp != null) throw ApiException(overMrp);
+      _checkWhole(r.receiveQty, name);
       if (r.shortageQty - r.receiveQty > 1e-9) {
-        throw ApiException('Shortage / damaged quantity for $name cannot exceed its received quantity');
+        throw ApiException('Damaged / rejected quantity for $name cannot exceed its received quantity');
       }
       if (r.shortageQty != r.shortageQty.roundToDouble()) {
-        throw ApiException('Shortage / damaged quantity for $name must be a whole number');
+        throw ApiException('Damaged / rejected quantity for $name must be a whole number');
       }
     }
     // split batch rows of one PO line must not, together, overshoot what is left on it
@@ -539,8 +814,9 @@ class GrnRepository {
     return null;
   }
 
-  /// Creates the receipt (from the PO, or standalone for [vendorId]) and drafts the purchase
-  /// return for any shortage / damaged units.
+  /// Creates the receipt (from the PO, or standalone for [vendorId]) – the API makes a DRAFT –
+  /// and confirms it with /save so the stock comes in. Damaged / rejected units go as
+  /// rejected_quantity: recorded on the GRN, not added to stock.
   Future<GrnSaveResult> save({
     required GrnMode mode,
     required List<GrnReceiveRow> rows,
@@ -598,9 +874,8 @@ class GrnRepository {
             'igst_percentage': split.igst,
           },
           'location_id': store.defaultLocationId,
-          'quantity': BillingCalc.round4(r.receiveQty),
-          // shortage / damaged goes on a draft purchase return instead
-          'rejected_quantity': 0,
+          'quantity': r.receiveQty.round(), // whole numbers only
+          'rejected_quantity': r.shortageQty.round(), // recorded, not added to stock
         };
       }).toList(),
     };
@@ -618,118 +893,29 @@ class GrnRepository {
     final receipt = GrnModel.fromJson(BillingRepository.mapOf(data['receipt']) ?? {});
     final receiptLines = BillingRepository.listOf(data['receiptLines']);
     final warnings = _failureWarnings(
-      BillingRepository.listOf(data['failedMoves']),
-      'item(s) could not be received',
+      BillingRepository.listOf(data['failedLines'] ?? data['failedMoves']),
+      'item(s) could not be added',
     );
-    if (receiptLines.isEmpty) {
+    if (receipt.id.isEmpty || receiptLines.isEmpty) {
       throw ApiException(
         warnings.isEmpty
-            ? 'Goods receipt could not be created – no items were received'
+            ? 'Goods receipt could not be created – no items were added'
             : 'Goods receipt could not be created – ${warnings.join(' ')}',
       );
     }
 
-    final returnNote = await _draftShortageReturn(
-      receipt: receipt,
-      receiptLines: receiptLines,
-      sent: toReceive,
-      returnDate: receiptDate,
-    );
-    if (returnNote != null) warnings.add(returnNote);
-    return GrnSaveResult(id: receipt.id, prNumber: receipt.prNumber, warnings: warnings);
-  }
-
-  /// Shortage / damaged units are received like the rest and then put on a DRAFT purchase
-  /// return against this GRN, so the supplier can be debited (web: draftShortageReturn).
-  /// Returns a message for the user, or null when there was nothing to return.
-  Future<String?> _draftShortageReturn({
-    required GrnModel receipt,
-    required List<Map<String, dynamic>> receiptLines,
-    required List<GrnReceiveRow> sent,
-    required String returnDate,
-  }) async {
-    final short = sent.where((r) => r.shortageQty > 0).toList();
-    if (short.isEmpty) return null;
-    if (receipt.status != GrnStatus.confirmed) {
-      return 'Shortage / damaged items were not added to a purchase return – goods receipt '
-          '${receipt.prNumber} is not confirmed yet';
-    }
-    // pair each row with the GRN line it became: PO line (or item + unit) and quantity
-    final used = <String>{};
-    Map<String, dynamic>? lineFor(GrnReceiveRow r) {
-      for (final l in receiptLines) {
-        final id = l['id']?.toString() ?? '';
-        if (id.isEmpty || used.contains(id)) continue;
-        final lineUom = l['uom_group_line_id']?.toString() ?? '';
-        final sameLine = r.standalone
-            ? l['item_id']?.toString() == r.itemId &&
-                  (lineUom.isEmpty || lineUom == r.uom?.lineId)
-            : l['po_line_id']?.toString() == r.lineId;
-        final sameQty = (BillingCalc.toDouble(l['quantity']) - r.receiveQty).abs() < 1e-9;
-        if (sameLine && sameQty) {
-          used.add(id);
-          return l;
-        }
-      }
-      return null;
-    }
-
-    final moves = <Map<String, dynamic>>[];
-    for (final r in short) {
-      final line = lineFor(r);
-      final lineUom = line?['uom_group_line_id']?.toString() ?? '';
-      final uom = lineUom.isNotEmpty ? lineUom : (r.uom?.lineId ?? '');
-      if (line == null || uom.isEmpty) continue;
-      final lineLocation = line['location_id']?.toString() ?? '';
-      moves.add({
-        'base_line_id': line['id'].toString(),
-        'location_id': lineLocation.isNotEmpty ? lineLocation : (_store?.defaultLocationId ?? ''),
-        'uom_group_line_id': uom,
-        'quantity': r.shortageQty,
-        'reason': 'Shortage / damaged on GRN ${receipt.prNumber}',
-      });
-    }
-    final unmatched = short.length - moves.length;
-    final notes = <String>[
-      if (unmatched > 0)
-        '$unmatched shortage / damaged item(s) could not be matched to a GRN line – add them '
-            'to a purchase return manually',
-    ];
-    if (moves.isEmpty) return notes.join(' ');
+    // the create only drafts it – confirm it now. If that fails the draft stays in the GRN
+    // list (with a Confirm button), so the receipt is never created twice.
     try {
-      final r = await _dao.createPurchaseReturn(
-        body: {
-          'warehouse_id': _wid,
-          'base': {'type': 'PR', 'id': receipt.id},
-          'return_date': returnDate,
-          'remarks': 'Shortage / damaged on GRN ${receipt.prNumber}',
-          'created_by': AppSession.userId,
-          'moves': moves,
-        },
+      final c = await _confirm(receipt.id);
+      warnings.addAll(c.warnings);
+    } on ApiException catch (e) {
+      warnings.add(
+        'Goods receipt ${receipt.prNumber} is saved as a draft, but confirming it failed: '
+        '${e.message} – open it from the GRN list to confirm it.',
       );
-      final json = BillingRepository.decode(r);
-      if (!BillingRepository.ok(r)) {
-        notes.add(
-          'The shortage / damaged purchase return could not be drafted: '
-          '${BillingRepository.messageOf(json, 'unknown error')}',
-        );
-      } else {
-        final body = BillingRepository.dataMap(json) ?? {};
-        notes.addAll(
-          _failureWarnings(
-            BillingRepository.listOf(body['failedMoves']),
-            'shortage / damaged item(s) could not be added to the purchase return',
-          ),
-        );
-        final prt = BillingRepository.mapOf(body['purchaseReturn'])?['prt_number']?.toString();
-        if (prt != null && prt.isNotEmpty) {
-          notes.add('Shortage / damaged items saved as draft purchase return $prt');
-        }
-      }
-    } catch (_) {
-      notes.add("The shortage / damaged purchase return could not be drafted – couldn't reach the server");
     }
-    return notes.join(' ');
+    return GrnSaveResult(id: receipt.id, prNumber: receipt.prNumber, warnings: warnings);
   }
 
   static Future<http.Response?> _safe(Future<http.Response> f) async {

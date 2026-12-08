@@ -65,7 +65,31 @@ class AddGrnProductEvent extends GrnEvent {
 }
 
 ///********************************************************
-/// Save the GRN (POST /purchase/receipts/from-po or /purchase/receipts)
+/// Store transfer: the supplying store by its code (GET /warehouse/code/{code})
+class FindGrnStoreEvent extends GrnEvent {
+  final String code;
+  final int seq;
+  const FindGrnStoreEvent({required this.code, required this.seq});
+
+  @override
+  List<Object?> get props => [code, seq];
+}
+
+///********************************************************
+/// Store transfer: draft the receipt from the sales invoice
+/// (POST /purchase/receipts/from-sales-invoice)
+class FetchGrnInvoiceEvent extends GrnEvent {
+  final GrnSourceStore source;
+  final String invoiceNumber;
+  const FetchGrnInvoiceEvent({required this.source, required this.invoiceNumber});
+
+  @override
+  List<Object?> get props => [source.id, invoiceNumber];
+}
+
+///********************************************************
+/// Save the GRN (POST /purchase/receipts/from-po or /purchase/receipts; a sales-invoice
+/// draft is confirmed with POST /purchase/receipts/:id/save)
 class SaveGrnEvent extends GrnEvent {
   final GrnMode mode;
   final List<GrnReceiveRow> rows;
@@ -73,10 +97,12 @@ class SaveGrnEvent extends GrnEvent {
   final String vendorId;
   final String vendorDeliveryNumber;
   final String remarks;
+  final GrnModel? invoiceDraft; // salesInvoice mode
 
   const SaveGrnEvent({
     required this.mode,
     required this.rows,
+    this.invoiceDraft,
     this.poId = '',
     this.vendorId = '',
     this.vendorDeliveryNumber = '',
@@ -84,7 +110,8 @@ class SaveGrnEvent extends GrnEvent {
   });
 
   @override
-  List<Object?> get props => [mode, rows, poId, vendorId, vendorDeliveryNumber, remarks];
+  List<Object?> get props =>
+      [mode, rows, poId, vendorId, vendorDeliveryNumber, remarks, invoiceDraft?.id];
 }
 
 ///********************************************************

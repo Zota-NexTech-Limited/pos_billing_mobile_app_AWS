@@ -124,6 +124,46 @@ class AddGrnProductFailedState extends GrnState {
 }
 
 ///********************************************************
+/// Store transfer: source store lookup
+
+class FindGrnStoreLoadingState extends GrnState {
+  final int seq;
+  const FindGrnStoreLoadingState({required this.seq});
+  @override
+  List<Object?> get props => [seq];
+}
+
+class FindGrnStoreDoneState extends GrnState {
+  final GrnSourceStore? store; // null = no store with that code
+  final String? error;
+  final int seq;
+  const FindGrnStoreDoneState({required this.store, required this.seq, this.error});
+  @override
+  List<Object?> get props => [store?.id, error, seq];
+}
+
+///********************************************************
+/// Store transfer: draft from the sales invoice
+
+class FetchGrnInvoiceLoadingState extends GrnState {
+  const FetchGrnInvoiceLoadingState();
+}
+
+class FetchGrnInvoiceSuccessState extends GrnState {
+  final GrnInvoiceDraft draft;
+  const FetchGrnInvoiceSuccessState({required this.draft});
+  @override
+  List<Object?> get props => [draft.receipt.id];
+}
+
+class FetchGrnInvoiceFailedState extends GrnState {
+  final String message;
+  const FetchGrnInvoiceFailedState({required this.message});
+  @override
+  List<Object?> get props => [message];
+}
+
+///********************************************************
 /// Save
 
 class SaveGrnLoadingState extends GrnState {

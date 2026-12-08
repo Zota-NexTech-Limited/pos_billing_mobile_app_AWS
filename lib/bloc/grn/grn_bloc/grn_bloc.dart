@@ -23,6 +23,8 @@ class GrnBloc extends Bloc<GrnEvent, GrnState> {
     on<LoadGrnPoEvent>(mapLoadPoEvent);
     on<SelectGrnVendorEvent>(mapSelectVendorEvent);
     on<AddGrnProductEvent>(mapAddProductEvent);
+    on<FindGrnStoreEvent>(mapFindStoreEvent);
+    on<FetchGrnInvoiceEvent>(mapFetchInvoiceEvent);
     on<SaveGrnEvent>(mapSaveEvent);
     on<ConfirmGrnDraftEvent>(mapConfirmDraftEvent);
     on<VoidGrnEvent>(mapVoidEvent);
@@ -108,9 +110,52 @@ class GrnBloc extends Bloc<GrnEvent, GrnState> {
   }
 
   ///****************************************************
+  Future<void> mapFindStoreEvent(FindGrnStoreEvent event, Emitter<GrnState> emit) async {
+    emit(FindGrnStoreLoadingState(seq: event.seq));
+    try {
+      final store = await repository.findStore(event.code);
+      emit(FindGrnStoreDoneState(store: store, seq: event.seq));
+    } catch (e) {
+      emit(
+        FindGrnStoreDoneState(
+          store: null,
+          seq: event.seq,
+          error: _msg(e, 'Could not look up the store'),
+        ),
+      );
+    }
+  }
+
+  ///****************************************************
+  Future<void> mapFetchInvoiceEvent(FetchGrnInvoiceEvent event, Emitter<GrnState> emit) async {
+    emit(const FetchGrnInvoiceLoadingState());
+    try {
+      final draft = await repository.fetchFromSalesInvoice(
+        source: event.source,
+        invoiceNumber: event.invoiceNumber,
+      );
+      emit(FetchGrnInvoiceSuccessState(draft: draft));
+    } catch (e) {
+      emit(FetchGrnInvoiceFailedState(message: _msg(e, 'Failed to fetch items for this sales invoice')));
+    }
+  }
+
+  ///****************************************************
   Future<void> mapSaveEvent(SaveGrnEvent event, Emitter<GrnState> emit) async {
     emit(const SaveGrnLoadingState());
     try {
+      final draft = event.invoiceDraft;
+      if (event.mode == GrnMode.salesInvoice) {
+        if (draft == null) throw const ApiException('Fetch the invoice items first');
+        final result = await repository.saveInvoiceDraft(
+          draft: draft,
+          rows: event.rows,
+          vendorDeliveryNumber: event.vendorDeliveryNumber,
+          remarks: event.remarks,
+        );
+        emit(SaveGrnSuccessState(result: result));
+        return;
+      }
       final result = await repository.save(
         mode: event.mode,
         rows: event.rows,
