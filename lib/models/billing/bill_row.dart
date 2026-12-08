@@ -284,8 +284,10 @@ class BillTotals {
   }
 }
 
-/// Payment / refund modes – same four, same order as the web app.
-enum PaymentMode { cash, card, upi, credit }
+/// Payment / refund modes – the first four are the web app's, in the same order.
+/// [online] exists only on a Paytm machine (Config.isForPaytmDevice): it is paid on the
+/// machine and recorded as the Card / UPI the machine reports (see PaymentEntry.apiMode).
+enum PaymentMode { cash, card, upi, credit, online }
 
 extension PaymentModeX on PaymentMode {
   /// Value sent as payment_mode.
@@ -294,15 +296,17 @@ extension PaymentModeX on PaymentMode {
     PaymentMode.card => 'Card',
     PaymentMode.upi => 'UPI',
     PaymentMode.credit => 'Credit',
+    PaymentMode.online => 'UPI', // replaced by what the Paytm machine reports
   };
 
-  String get label => apiValue;
+  String get label => this == PaymentMode.online ? 'Online' : apiValue;
 
   IconData get icon => switch (this) {
     PaymentMode.cash => Icons.payments_rounded,
     PaymentMode.card => Icons.credit_card_rounded,
     PaymentMode.upi => Icons.qr_code_2_rounded,
     PaymentMode.credit => Icons.account_balance_rounded,
+    PaymentMode.online => Icons.contactless_rounded,
   };
 
   /// Card / UPI can carry a reference number.
@@ -314,14 +318,18 @@ class PaymentEntry {
   final double amount;
   final String reference;
 
+  /// Overrides [mode]'s payment_mode – the Card / UPI a Paytm machine payment was made with.
+  final String? apiMode;
+
   const PaymentEntry({
     required this.mode,
     required this.amount,
     this.reference = '',
+    this.apiMode,
   });
 
   Map<String, dynamic> toJson({bool withReference = true}) => {
-    'payment_mode': mode.apiValue,
+    'payment_mode': apiMode ?? mode.apiValue,
     'amount': BillingCalc.round2(amount),
     if (withReference && reference.trim().isNotEmpty)
       'transaction_id': reference.trim(),

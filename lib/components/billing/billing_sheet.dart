@@ -23,14 +23,18 @@ class BillingSheet extends StatelessWidget {
   });
 
   /// [expand] = tall sheet (lists); false = sized to its content.
+  /// [dismissible] = false: no tap-outside / drag-down close (the sheet closes itself).
   static Future<T?> show<T>(
     BuildContext context, {
     required WidgetBuilder builder,
     bool expand = true,
+    bool dismissible = true,
   }) {
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
+      isDismissible: dismissible,
+      enableDrag: dismissible,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       barrierColor: AppColors.overlay,

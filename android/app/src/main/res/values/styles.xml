@@ -15,4 +15,6 @@
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">?android:colorBackground</item>
     </style>
+    <!-- Paytm all-in-one machine payment screen (an AppCompat activity in the Paytm SDK) -->
+    <style name="PaymentTheme" parent="Theme.AppCompat.Light.NoActionBar" />
 </resources>

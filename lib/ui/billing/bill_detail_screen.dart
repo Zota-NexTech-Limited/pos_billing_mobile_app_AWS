@@ -19,6 +19,9 @@ import 'package:pos_billing/components/toast/app_toast.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/billing_calc.dart';
 import 'package:pos_billing/helper/colors.dart';
+import 'package:pos_billing/helper/config.dart';
+import 'package:pos_billing/helper/invoice/paytm_receipt.dart';
+import 'package:pos_billing/helper/paytm_edc.dart';
 import 'package:pos_billing/models/billing/pos_sale_model.dart';
 import 'package:pos_billing/repository/invoice_print_repository.dart';
 import 'package:pos_billing/ui/billing/invoice_print_preview_screen.dart';
@@ -50,6 +53,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
   late bool showPaidBanner = widget.justPaid;
   bool changed = false;
   bool preparingPrint = false;
+  bool receiptPrinted = false; // Paytm machine: printed once, right after payment
 
   @override
   void initState() {
@@ -71,6 +75,12 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
         detail = state.detail;
         isLoading = false;
       });
+      // Paytm machine: the receipt prints on its own printer once the bill is paid.
+      // (The Print button keeps opening the normal invoice preview.)
+      if (Config.isForPaytmDevice && widget.justPaid && !receiptPrinted) {
+        receiptPrinted = true;
+        printOnPaytmMachine(state.detail);
+      }
     } else if (state is GetBillDetailFailedState) {
       setState(() {
         isLoading = false;
@@ -105,6 +115,15 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
         ),
       ),
     );
+  }
+
+  /// Prints the short receipt on the Paytm machine's built-in printer.
+  Future<void> printOnPaytmMachine(SaleDetailModel d) async {
+    final shop = await InvoicePrintRepository.instance.shop();
+    final error = await PaytmEdc.printLines(PaytmReceipt.forSale(d, shop));
+    if (error != null && mounted) {
+      AppToast.error(context, error, title: "Couldn't print the receipt");
+    }
   }
 
   /// Fill the tax invoice template with this bill and open the print preview.

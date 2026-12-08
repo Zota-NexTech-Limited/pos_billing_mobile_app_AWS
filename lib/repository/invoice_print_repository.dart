@@ -87,6 +87,9 @@ class InvoicePrintRepository {
     return _logo!;
   }
 
+  /// This store's name / address / GSTIN (cached) – also used by the Paytm machine receipt.
+  Future<InvoiceShop> shop() => _loadShop();
+
   Future<InvoiceShop> _loadShop() async {
     final wid = AppSession.warehouseId;
     if (_shop != null && _shopWarehouseId == wid) return _shop!;

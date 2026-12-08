@@ -3,10 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:pos_billing/components/animation_components/animated_entry.dart';
 import 'package:pos_billing/components/billing/billing_sheet.dart';
 import 'package:pos_billing/components/common/app_primary_button.dart';
+import 'package:pos_billing/components/toast/app_toast.dart';
 import 'package:pos_billing/helper/app_gradients.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/billing_calc.dart';
 import 'package:pos_billing/helper/colors.dart';
+import 'package:pos_billing/helper/config.dart';
+import 'package:pos_billing/helper/paytm_edc.dart';
 import 'package:pos_billing/models/billing/bill_row.dart';
 
 /// Collect payment (Billing) or pay a refund (Return Bill).
@@ -15,6 +18,11 @@ import 'package:pos_billing/models/billing/bill_row.dart';
 /// pre-filled with whatever is left (₹0 if nothing is left), and a single mode always covers
 /// the whole amount. Removing a mode moves its amount to the active mode (the one last
 /// ticked or edited), so the split still adds up. Confirm stays disabled until the modes add up to the total.
+///
+/// On a Paytm machine (Config.isForPaytmDevice) the modes are Cash and Online only (refunds:
+/// Cash only). Tapping Online opens the machine's payment screen for the Online amount; the
+/// bill is completed only after the machine confirms the payment, and from then on the sheet
+/// can't be closed or changed until the bill is saved – the customer has already paid.
 ///
 ///   final ok = await PaymentSheet.show(context, total: 540, onSubmit: (payments) async => …);
 class PaymentSheet extends StatefulWidget {
@@ -38,6 +46,8 @@ class PaymentSheet extends StatefulWidget {
     return BillingSheet.show<bool>(
       context,
       expand: false,
+      // on a Paytm machine the sheet closes itself (never mid-payment)
+      dismissible: !Config.isForPaytmDevice || isRefund,
       builder: (_) =>
           PaymentSheet(total: total, onSubmit: onSubmit, isRefund: isRefund),
     );
@@ -57,6 +67,27 @@ class _PaymentSheetState extends State<PaymentSheet> {
   final Map<PaymentMode, TextEditingController> refControllers = {};
   final TextEditingController cashReceivedController = TextEditingController();
   bool submitting = false;
+
+  // Paytm machine (Online)
+  bool get paytm => Config.isForPaytmDevice && !widget.isRefund;
+  PaytmTxnResult? paytmPaid; // the machine confirmed this payment
+  bool paytmBusy = false;
+  String? paytmError;
+  String? paytmPendingOrderId; // status unclear – can be checked again
+
+  /// Modes offered: Cash + Online on a Paytm machine (Cash only for refunds there),
+  /// otherwise the four web modes.
+  List<PaymentMode> get modes => Config.isForPaytmDevice
+      ? (widget.isRefund
+            ? const [PaymentMode.cash]
+            : const [PaymentMode.cash, PaymentMode.online])
+      : const [PaymentMode.cash, PaymentMode.card, PaymentMode.upi, PaymentMode.credit];
+
+  /// Nothing may change once the machine has taken the money.
+  bool get locked => paytmPaid != null;
+
+  bool get onlineUnpaid =>
+      paytm && selected.contains(PaymentMode.online) && paytmPaid == null;
 
   double get total => widget.total;
 
@@ -89,6 +120,15 @@ class _PaymentSheetState extends State<PaymentSheet> {
   bool get balanced => balance.abs() <= 0.01;
 
   void toggle(PaymentMode mode) {
+    if (locked || paytmBusy) return;
+    if (paytm && mode == PaymentMode.online && !selected.contains(mode)) {
+      selectOnline();
+      return;
+    }
+    if (mode == PaymentMode.online) {
+      paytmError = null;
+      paytmPendingOrderId = null;
+    }
     setState(() {
       if (selected.contains(mode)) {
         if (selected.length == 1) return; // keep at least one mode
@@ -124,6 +164,99 @@ class _PaymentSheetState extends State<PaymentSheet> {
     });
   }
 
+  /// Paytm machine: tapping Online takes what is left (everything, if Cash still holds the
+  /// whole bill) and opens the machine's payment screen for it.
+  void selectOnline() {
+    final cashHoldsAll = selected.length == 1 &&
+        selected.first == PaymentMode.cash &&
+        amountOf(PaymentMode.cash) >= total - 0.01;
+    setState(() {
+      paytmError = null;
+      paytmPendingOrderId = null;
+      if (cashHoldsAll) {
+        selected
+          ..clear()
+          ..add(PaymentMode.online);
+        amountControllers[PaymentMode.cash]!.clear();
+        amountControllers[PaymentMode.online]!.text = total.toStringAsFixed(2);
+      } else {
+        final already = selected.fold(0.0, (s, m) => s + amountOf(m));
+        final left = BillingCalc.round2(total - already);
+        selected.add(PaymentMode.online);
+        amountControllers[PaymentMode.online]!.text =
+            (left < 0 ? 0 : left).toStringAsFixed(2);
+      }
+      active = PaymentMode.online;
+      selected.sort((a, b) => a.index.compareTo(b.index));
+    });
+    if (amountOf(PaymentMode.online) > 0) payOnline();
+  }
+
+  /// Opens the Paytm machine's payment screen for the Online amount.
+  Future<void> payOnline() async {
+    if (paytmBusy || locked) return;
+    FocusScope.of(context).unfocus();
+    final amount = BillingCalc.round2(amountOf(PaymentMode.online));
+    if (amount <= 0) {
+      AppToast.warning(context, 'Enter the amount to take online');
+      return;
+    }
+    if (!balanced) {
+      AppToast.warning(
+        context,
+        'Cash and Online must add up to ${Money.format(total)} first',
+      );
+      return;
+    }
+    setState(() {
+      paytmBusy = true;
+      paytmError = null;
+      paytmPendingOrderId = null;
+    });
+    final result = await PaytmEdc.pay(amount: amount, orderId: PaytmEdc.newOrderId());
+    if (!mounted) return;
+    _onPaytmResult(result);
+  }
+
+  /// Asks the machine again about a payment whose status was unclear.
+  Future<void> checkOnlineStatus() async {
+    final orderId = paytmPendingOrderId;
+    if (orderId == null || paytmBusy) return;
+    setState(() => paytmBusy = true);
+    final result = await PaytmEdc.status(orderId);
+    if (!mounted) return;
+    _onPaytmResult(result);
+  }
+
+  void _onPaytmResult(PaytmTxnResult result) {
+    setState(() {
+      paytmBusy = false;
+      if (result.isSuccess) {
+        paytmPaid = result;
+        paytmError = null;
+        paytmPendingOrderId = null;
+      } else {
+        paytmError = result.message;
+        paytmPendingOrderId =
+            result.state == PaytmTxnState.pending ? result.orderId : null;
+      }
+    });
+    if (result.isSuccess && balanced) submit(); // paid – save the bill straight away
+  }
+
+  void close() {
+    if (locked) {
+      AppToast.warning(
+        context,
+        'The online payment is done – save the bill before closing.',
+        title: 'Payment received',
+      );
+      return;
+    }
+    if (paytmBusy || submitting) return;
+    Navigator.pop(context, false);
+  }
+
   /// One tap: give the whole remaining balance to this mode.
   void fillRemaining(PaymentMode mode) {
     final others = selected
@@ -137,15 +270,26 @@ class _PaymentSheetState extends State<PaymentSheet> {
   }
 
   Future<void> submit() async {
-    if (!balanced || submitting) return;
+    if (!balanced || submitting || paytmBusy) return;
+    if (onlineUnpaid) {
+      payOnline(); // take the Online amount on the machine first
+      return;
+    }
     setState(() => submitting = true);
     final payments = selected
         .map(
-          (m) => PaymentEntry(
-            mode: m,
-            amount: amountOf(m),
-            reference: refControllers[m]!.text,
-          ),
+          (m) => m == PaymentMode.online && paytmPaid != null
+              ? PaymentEntry(
+                  mode: m,
+                  amount: amountOf(m),
+                  reference: paytmPaid!.txnId,
+                  apiMode: paytmPaid!.apiMode,
+                )
+              : PaymentEntry(
+                  mode: m,
+                  amount: amountOf(m),
+                  reference: refControllers[m]!.text,
+                ),
         )
         .where((p) => p.amount > 0)
         .toList();
@@ -161,19 +305,28 @@ class _PaymentSheetState extends State<PaymentSheet> {
   @override
   Widget build(BuildContext context) {
     final verb = widget.isRefund ? 'Refund' : 'Collect';
-    return BillingSheet(
+    final payOnMachine = onlineUnpaid && balanced;
+    final sheet = BillingSheet(
       title: widget.isRefund ? 'Refund to customer' : 'Collect payment',
+      actionLabel: paytm ? 'Close' : null,
+      onAction: paytm ? close : null,
       footer: AppPrimaryButton(
-        label: balanced
-            ? '$verb ${Money.format(total)}'
-            : 'Amounts must add up to ${Money.format(total)}',
-        icon: balanced
-            ? (widget.isRefund
+        label: !balanced
+            ? 'Amounts must add up to ${Money.format(total)}'
+            : payOnMachine
+            ? 'Pay ${Money.format(amountOf(PaymentMode.online))} on Paytm machine'
+            : locked
+            ? 'Save bill · ${Money.format(total)} paid'
+            : '$verb ${Money.format(total)}',
+        icon: !balanced
+            ? null
+            : payOnMachine
+            ? Icons.contactless_rounded
+            : (widget.isRefund
                   ? Icons.currency_rupee_rounded
-                  : Icons.check_circle_rounded)
-            : null,
-        isLoading: submitting,
-        onPressed: balanced ? submit : null,
+                  : Icons.check_circle_rounded),
+        isLoading: submitting || paytmBusy,
+        onPressed: balanced && !paytmBusy ? submit : null,
       ),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
@@ -194,15 +347,15 @@ class _PaymentSheetState extends State<PaymentSheet> {
             AppSpacing.gapXs,
             Row(
               children: [
-                for (int i = 0; i < PaymentMode.values.length; i++) ...[
+                for (int i = 0; i < modes.length; i++) ...[
                   if (i > 0) AppSpacing.gapXs,
                   Expanded(
                     child: _ModeTile(
-                      mode: PaymentMode.values[i],
-                      selected: selected.contains(PaymentMode.values[i]),
-                      onTap: submitting
+                      mode: modes[i],
+                      selected: selected.contains(modes[i]),
+                      onTap: submitting || paytmBusy || locked
                           ? null
-                          : () => toggle(PaymentMode.values[i]),
+                          : () => toggle(modes[i]),
                     ),
                   ),
                 ],
@@ -223,8 +376,24 @@ class _PaymentSheetState extends State<PaymentSheet> {
                     showReference: m.hasReference && !widget.isRefund,
                     showFill: selected.length > 1,
                     onFill: () => fillRemaining(m),
-                    onChanged: () => setState(() => active = m),
-                    enabled: !submitting,
+                    onChanged: () => setState(() {
+                      active = m;
+                      if (m == PaymentMode.online) {
+                        paytmError = null;
+                        paytmPendingOrderId = null;
+                      }
+                    }),
+                    enabled: !submitting && !paytmBusy && !locked,
+                    footer: m == PaymentMode.online && paytm
+                        ? _PaytmStatus(
+                            busy: paytmBusy,
+                            paid: paytmPaid,
+                            error: paytmError,
+                            canCheck: paytmPendingOrderId != null,
+                            onRetry: payOnline,
+                            onCheck: checkOnlineStatus,
+                          )
+                        : null,
                   ),
                 ),
               ),
@@ -240,6 +409,15 @@ class _PaymentSheetState extends State<PaymentSheet> {
           ],
         ),
       ),
+    );
+    if (!paytm) return sheet;
+    // back button: never mid-payment, and not once the machine has taken the money
+    return PopScope(
+      canPop: !locked && !paytmBusy && !submitting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) close();
+      },
+      child: sheet,
     );
   }
 }
@@ -405,6 +583,7 @@ class _ModeAmountCard extends StatelessWidget {
   final VoidCallback onFill;
   final VoidCallback onChanged;
   final bool enabled;
+  final Widget? footer;
 
   const _ModeAmountCard({
     required this.mode,
@@ -415,6 +594,7 @@ class _ModeAmountCard extends StatelessWidget {
     required this.onFill,
     required this.onChanged,
     required this.enabled,
+    this.footer,
   });
 
   @override
@@ -506,6 +686,7 @@ class _ModeAmountCard extends StatelessWidget {
               ),
             ),
           ],
+          if (footer != null) ...[AppSpacing.gapXs, footer!],
         ],
       ),
     );
@@ -714,6 +895,99 @@ class _CashChange extends StatelessWidget {
                     ),
                   )
                   .toList(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Paytm machine status under the Online amount: waiting / paid / failed (+ retry).
+class _PaytmStatus extends StatelessWidget {
+  final bool busy;
+  final PaytmTxnResult? paid;
+  final String? error;
+  final bool canCheck;
+  final VoidCallback onRetry;
+  final VoidCallback onCheck;
+
+  const _PaytmStatus({
+    required this.busy,
+    required this.paid,
+    required this.error,
+    required this.canCheck,
+    required this.onRetry,
+    required this.onCheck,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color;
+    final IconData icon;
+    final String text;
+    if (busy) {
+      color = AppColors.info;
+      icon = Icons.hourglass_top_rounded;
+      text = 'Waiting for the payment on the Paytm machine…';
+    } else if (paid != null) {
+      color = AppColors.success;
+      icon = Icons.check_circle_rounded;
+      text = 'Paid by ${paid!.apiMode} · Ref ${paid!.txnId}';
+    } else if (error != null) {
+      color = AppColors.error;
+      icon = Icons.error_outline_rounded;
+      text = error!;
+    } else {
+      color = AppColors.iconDefault;
+      icon = Icons.contactless_rounded;
+      text = 'Paid on the Paytm machine';
+    }
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      ),
+      child: Row(
+        children: [
+          if (busy)
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, color: color),
+            )
+          else
+            Icon(icon, size: 16, color: color),
+          AppSpacing.gapXs,
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color),
+            ),
+          ),
+          if (!busy && paid == null && error != null) ...[
+            if (canCheck)
+              TextButton(
+                onPressed: onCheck,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  minimumSize: const Size(0, 30),
+                ),
+                child: const Text('Check status', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+              ),
+            // an unclear payment may still go through – check it before charging again
+            if (!canCheck)
+              TextButton(
+              onPressed: onRetry,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                minimumSize: const Size(0, 30),
+              ),
+              child: const Text('Try again', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
             ),
           ],
         ],

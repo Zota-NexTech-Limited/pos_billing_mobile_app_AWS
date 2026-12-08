@@ -9,6 +9,11 @@ class Config {
 
   static String url = "https://dyvq5c74epxx1.cloudfront.net/api";
 
+  /// true = build for a Paytm all-in-one (EDC) machine: the payment sheet offers only Cash and
+  /// Online (Online opens the machine's own payment screen), refunds are cash only, and the
+  /// receipt prints on the machine's printer once a bill is paid. false = the normal app.
+  static const bool isForPaytmDevice = false;
+
   // "Bearer <token>" – set by SessionStore after login (empty = signed out).
   static String accessToken = "";
   static String userName = "";
