@@ -284,10 +284,10 @@ class BillTotals {
   }
 }
 
-/// Payment / refund modes – the first four are the web app's, in the same order.
-/// [online] exists only on a Paytm machine (Config.isForPaytmDevice): it is paid on the
-/// machine and recorded as the Card / UPI the machine reports (see PaymentEntry.apiMode).
-enum PaymentMode { cash, card, upi, credit, online }
+/// Payment / refund modes – the web app's four, in the same order.
+/// On a Paytm machine (Config.isForPaytmDevice) Card and UPI are taken on the machine and
+/// recorded as the Card / UPI the machine reports (see PaymentEntry.apiMode).
+enum PaymentMode { cash, card, upi, credit }
 
 extension PaymentModeX on PaymentMode {
   /// Value sent as payment_mode.
@@ -296,21 +296,23 @@ extension PaymentModeX on PaymentMode {
     PaymentMode.card => 'Card',
     PaymentMode.upi => 'UPI',
     PaymentMode.credit => 'Credit',
-    PaymentMode.online => 'UPI', // replaced by what the Paytm machine reports
   };
 
-  String get label => this == PaymentMode.online ? 'Online' : apiValue;
+  String get label => apiValue;
 
   IconData get icon => switch (this) {
     PaymentMode.cash => Icons.payments_rounded,
     PaymentMode.card => Icons.credit_card_rounded,
     PaymentMode.upi => Icons.qr_code_2_rounded,
     PaymentMode.credit => Icons.account_balance_rounded,
-    PaymentMode.online => Icons.contactless_rounded,
   };
 
   /// Card / UPI can carry a reference number.
   bool get hasReference => this == PaymentMode.card || this == PaymentMode.upi;
+
+  /// Card / UPI are taken on the Paytm machine when the app runs on one.
+  bool get takenOnPaytmMachine =>
+      this == PaymentMode.card || this == PaymentMode.upi;
 }
 
 class PaymentEntry {

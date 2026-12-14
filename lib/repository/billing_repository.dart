@@ -273,14 +273,23 @@ class BillingRepository {
     required int limit,
     required int offset,
   }) async {
-    final r = await _dao.searchItems(
-      field: field.apiKey,
-      term: term.trim(),
-      limit: limit,
-      offset: offset,
-    );
+    final q = term.trim();
+    // nothing typed → browse every item, paged; otherwise search by the chosen field
+    final r = q.isEmpty
+        ? await _dao.getItems(limit: limit, offset: offset)
+        : await _dao.searchItems(
+            field: field.apiKey,
+            term: q,
+            limit: limit,
+            offset: offset,
+          );
     if (!ok(r)) {
-      throw ApiException(messageOf(decode(r), "Couldn't search items"));
+      throw ApiException(
+        messageOf(
+          decode(r),
+          q.isEmpty ? "Couldn't load items" : "Couldn't search items",
+        ),
+      );
     }
     return listOf(_dataOf(r))
         .map(ItemSearchModel.fromJson)

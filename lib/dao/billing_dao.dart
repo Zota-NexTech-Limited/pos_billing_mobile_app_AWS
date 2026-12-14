@@ -75,6 +75,14 @@ class BillingDao {
     });
   }
 
+  /// GET /items?limit&offset – the full item list, paged (item picker with nothing typed).
+  Future<http.Response> getItems({int limit = 20, int offset = 0}) {
+    return _get('getItems', '/items', {
+      'limit': '$limit',
+      'offset': '$offset',
+    });
+  }
+
   /// GET /items/barcode/:code
   Future<http.Response> getItemByBarcode({required String code}) {
     return _get(

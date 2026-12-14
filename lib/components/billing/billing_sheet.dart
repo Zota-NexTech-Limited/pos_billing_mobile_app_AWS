@@ -114,8 +114,25 @@ class SheetHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
+    // Scrolls when the space left is shorter than the hint (small phones, keyboard open)
+    // instead of throwing a "bottom overflowed by N pixels" error.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final content = Center(child: _content());
+        if (!constraints.maxHeight.isFinite) return content;
+        return SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: content,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _content() {
+    return Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -132,6 +149,7 @@ class SheetHint extends StatelessWidget {
             AppSpacing.gapMd,
             Text(
               title,
+              textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -150,7 +168,6 @@ class SheetHint extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

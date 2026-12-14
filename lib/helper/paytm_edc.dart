@@ -35,15 +35,23 @@ class PaytmEdc {
 
   static bool get enabled => Config.isForPaytmDevice;
 
+  /// Values for the SDK's `payMode` (sent to the Paytm app as `requestPayMode`) that open
+  /// its payment screen with only Card / only UPI. Not confirmed by Paytm yet – while null,
+  /// the machine shows all its payment options. Fill these in once Paytm confirms them.
+  static const String? cardPayMode = null;
+  static const String? upiPayMode = null;
+
   /// A new order id for one payment attempt – Paytm wants letters / digits only, unique.
   static String newOrderId() => 'POS${DateTime.now().millisecondsSinceEpoch}';
 
   /// Takes [amount] on the machine (its own payment screen opens). If the machine answers
   /// with an error or an unclear status, the order is looked up once more, so a payment that
   /// went through is never reported as failed.
+  /// [payMode] limits the machine's payment screen to one option (see [cardPayMode]).
   static Future<PaytmTxnResult> pay({
     required double amount,
     required String orderId,
+    String? payMode,
   }) async {
     final paise = (amount * 100).round(); // round: 0.29 * 100 = 28.999…
     PaytmTxnResult first;
@@ -51,6 +59,7 @@ class PaytmEdc {
       final res = await _channel.invokeMethod<Map<Object?, Object?>>('sale', {
         'amountInPaise': paise,
         'orderId': orderId,
+        if (payMode != null && payMode.isNotEmpty) 'payMode': payMode,
       });
       first = _parse(res, orderId);
     } on PlatformException catch (e) {

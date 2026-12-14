@@ -72,11 +72,14 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
   Timer? debounce;
   int searchSeq = 0;
 
-  // search – one field at a time (Name or Code), paged from the server
+  // list – every item (nothing typed) or search results (Name or Code), paged from the server
   static const int pageSize = 20;
   ItemSearchField searchField = ItemSearchField.name;
   List<ItemSearchModel> results = [];
-  bool searching = false; // first page loading
+  String listTerm = ''; // what [results] holds: '' = all items, else the search text
+  String requestedTerm = ''; // term of the first-page request in flight
+  bool listLoaded = false;
+  bool searching = true; // first page loading (the all-items list loads on open)
   bool loadingMore = false; // next page loading
   bool hasMore = false;
   String? searchError;
@@ -133,6 +136,10 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
   @override
   void initState() {
     super.initState();
+    // the all-items list loads straight away, so there's something to pick before typing
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) runSearch('');
+    });
     final initial = widget.initialItem;
     if (initial != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -159,34 +166,43 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
   ///****************************************************
   /// Search
 
+  /// Under 2 characters the list shows every item; from 2 on it shows search results.
+  static String termFor(String value) {
+    final q = value.trim();
+    return q.length < 2 ? '' : q;
+  }
+
   void onSearchChanged(String value) {
     debounce?.cancel();
-    final q = value.trim();
-    if (q.length < 2) {
-      searchSeq++;
-      setState(() {
-        results = [];
-        searching = false;
-        loadingMore = false;
-        hasMore = false;
-        searchError = null;
-      });
+    final term = termFor(value);
+    if (!searching && listLoaded && searchError == null && term == listTerm) {
+      searchSeq++; // drop a pending request for another term – the list already shows this one
+      setState(() {});
       return;
     }
+    if (searching && term == requestedTerm) return; // already on its way
     setState(() => searching = true);
-    debounce = Timer(const Duration(milliseconds: 350), () => runSearch(q));
+    if (term.isEmpty) {
+      runSearch(''); // back to all items – no need to wait for more typing
+    } else {
+      debounce = Timer(const Duration(milliseconds: 350), () => runSearch(term));
+    }
   }
 
   /// Name ↔ Code switched → search the same text again by the new field.
   void onSearchFieldChanged(ItemSearchField field) {
     if (field == searchField) return;
     setState(() => searchField = field);
-    onSearchChanged(searchController.text);
+    if (termFor(searchController.text).isNotEmpty) {
+      listLoaded = false; // same text, different field → fetch again
+      onSearchChanged(searchController.text);
+    }
   }
 
-  /// First page of a new search.
-  Future<void> runSearch(String q) async {
+  /// First page of the all-items list ([term] empty) or of a search.
+  Future<void> runSearch(String term) async {
     final id = ++searchSeq;
+    requestedTerm = term;
     setState(() {
       searching = true;
       loadingMore = false;
@@ -195,13 +211,15 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
     try {
       final page = await repo.searchItemsPage(
         field: searchField,
-        term: q,
+        term: term,
         limit: pageSize,
         offset: 0,
       );
-      if (!mounted || id != searchSeq) return; // a newer search started
+      if (!mounted || id != searchSeq) return; // a newer request started
       setState(() {
         results = page;
+        listTerm = term;
+        listLoaded = true;
         hasMore = page.length >= pageSize;
         searching = false;
       });
@@ -209,23 +227,27 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
       if (!mounted || id != searchSeq) return;
       setState(() {
         results = [];
+        listTerm = term;
+        listLoaded = false;
         hasMore = false;
         searching = false;
-        searchError = "Couldn't search items. Check the connection and try again.";
+        searchError = term.isEmpty
+            ? "Couldn't load items. Check the connection and try again."
+            : "Couldn't search items. Check the connection and try again.";
       });
     }
   }
 
-  /// Next page of the current search (scrolled near the end).
+  /// Next page of whatever the list shows (scrolled near the end).
   Future<void> loadMoreResults() async {
-    final q = searchController.text.trim();
-    if (searching || loadingMore || !hasMore || q.length < 2) return;
+    if (searching || loadingMore || !hasMore || !listLoaded) return;
+    final term = listTerm;
     final id = searchSeq;
     setState(() => loadingMore = true);
     try {
       final page = await repo.searchItemsPage(
         field: searchField,
-        term: q,
+        term: term,
         limit: pageSize,
         offset: results.length,
       );
@@ -699,20 +721,25 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
             : 'The item opens as soon as the barcode matches.',
       );
     }
-    if (q.length < 2) {
-      return SheetHint(
+    if (searching && results.isEmpty) {
+      return const SheetHint(
         icon: Icons.medication_outlined,
-        title: 'Find an item',
-        message: searchField == ItemSearchField.name
-            ? 'Type at least 2 letters of the medicine name.'
-            : 'Type at least 2 characters of the item code.',
+        title: 'Loading items…',
+        message: 'Type 2 or more letters to search.',
       );
     }
     if (!searching && searchError != null) {
       return SheetHint(
         icon: Icons.cloud_off_rounded,
-        title: "Couldn't search",
+        title: listTerm.isEmpty ? "Couldn't load items" : "Couldn't search",
         message: searchError!,
+      );
+    }
+    if (!searching && results.isEmpty && listTerm.isEmpty) {
+      return const SheetHint(
+        icon: Icons.medication_outlined,
+        title: 'No items yet',
+        message: 'Items added to the item master show up here.',
       );
     }
     if (!searching && results.isEmpty) {

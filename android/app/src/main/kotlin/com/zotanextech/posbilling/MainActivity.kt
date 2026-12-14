@@ -19,7 +19,7 @@ import io.flutter.plugin.common.MethodChannel
  * is true (see lib/helper/paytm_edc.dart).
  *
  *  channel "paytm_edc"
- *   • sale    { amountInPaise: Int, orderId: String } → { requestId, responseData: Map }
+ *   • sale    { amountInPaise: Int, orderId: String, payMode?: String } → { requestId, responseData: Map }
  *   • status  { orderId: String }                     → { requestId, responseData: Map }
  *   • printReceipt { lines: [ { left, right?, bold?, size?, align? } ] } → true
  *
@@ -47,12 +47,24 @@ class MainActivity : FlutterActivity(), PaytmPayments.IPaytmResult {
                             return@setMethodCallHandler
                         }
                         if (!begin(result)) return@setMethodCallHandler
-                        pendingRequestId = PaytmPayments.doPayment(
-                            activity = this,
-                            paytmResult = this,
-                            amountInPaise = amount,
-                            orderId = orderId,
-                        )
+                        // Optional: limits the Paytm payment screen to one option (Card / UPI)
+                        val payMode = call.argument<String>("payMode")
+                        pendingRequestId = if (payMode.isNullOrEmpty()) {
+                            PaytmPayments.doPayment(
+                                activity = this,
+                                paytmResult = this,
+                                amountInPaise = amount,
+                                orderId = orderId,
+                            )
+                        } else {
+                            PaytmPayments.doPayment(
+                                activity = this,
+                                paytmResult = this,
+                                amountInPaise = amount,
+                                orderId = orderId,
+                                payMode = payMode,
+                            )
+                        }
                     }
 
                     "status" -> {

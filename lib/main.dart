@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos_billing/bloc/auth/authentication_bloc/authentication_bloc.dart';
 import 'package:pos_billing/helper/colors.dart';
 import 'package:pos_billing/ui/auth/auth_gate.dart';
+import 'package:pos_billing/helper/fresh_data_observer.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +37,8 @@ class MyApp extends StatelessWidget {
         ),
         fontFamily: 'PlusJakartaSans',
       ),
+      // fresh API data on every screen open – see FreshDataObserver
+      navigatorObservers: [FreshDataObserver()],
       home: const AuthGate(),
     );
   }
