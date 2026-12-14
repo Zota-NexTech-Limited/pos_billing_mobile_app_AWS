@@ -142,9 +142,14 @@ class PaytmEdc {
     }
 
     final status = pick(['status', 'txnStatus', 'resultStatus', 'transactionStatus']).toUpperCase();
+    // NO_TXN: Paytm has no transaction for this order id – nothing was charged.
     final state = status.contains('SUCCESS')
         ? PaytmTxnState.success
-        : (status.contains('FAIL') || status.contains('CANCEL') || status.contains('DECLINE'))
+        : (status.contains('FAIL') ||
+              status.contains('CANCEL') ||
+              status.contains('DECLINE') ||
+              status.contains('NO_TXN') ||
+              status.contains('NOT_FOUND'))
         ? PaytmTxnState.failed
         : PaytmTxnState.pending;
     final mode = pick(['payMode', 'paymentMode', 'payMethod', 'paymentType']).toUpperCase();
@@ -171,7 +176,9 @@ class PaytmEdc {
           ? message
           : switch (state) {
               PaytmTxnState.success => 'Payment received',
-              PaytmTxnState.failed => 'Payment failed',
+              PaytmTxnState.failed => status.contains('NO_TXN')
+                  ? 'Payment was not completed on the machine'
+                  : 'Payment failed',
               PaytmTxnState.pending => 'Payment status is not confirmed yet',
             },
       raw: data,

@@ -40,7 +40,7 @@ class AppDropdownField<T> extends StatelessWidget {
         AppSpacing.gapXs,
         DropdownButtonFormField<T>(
           key: ValueKey(safeValue),
-          initialValue: safeValue,
+          value: safeValue,
           isExpanded: true,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           validator: (v) =>

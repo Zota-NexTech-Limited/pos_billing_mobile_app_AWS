@@ -1121,7 +1121,7 @@ class _ItemPickerSheetState extends State<ItemPickerSheet> {
       label: 'Batch Number',
       child: DropdownButtonFormField<String>(
         key: ValueKey('batch-${item?.id}-${batches.length}'),
-        initialValue: manualBatchId ?? '',
+        value: manualBatchId ?? '',
         isExpanded: true,
         onChanged: adding || batchesLoading
             ? null

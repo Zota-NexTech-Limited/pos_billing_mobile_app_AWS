@@ -20,7 +20,7 @@ import 'package:pos_billing/models/billing/bill_row.dart';
 /// ticked or edited), so the split still adds up. Confirm stays disabled until the modes add up to the total.
 ///
 /// On a Paytm machine (Config.isForPaytmDevice) the same four modes are offered (refunds:
-/// Cash only). Cash and Credit work as everywhere else; Card and UPI are taken on the
+/// all four too, each working like Cash – no machine). Cash and Credit work as everywhere else; Card and UPI are taken on the
 /// machine – its payment screen opens once for each, one after the other, and each is
 /// recorded as what the machine reports. The bill is saved only after every Card / UPI
 /// amount is paid. A paid amount can't be changed and the sheet can't be closed until the
@@ -79,10 +79,10 @@ class _PaymentSheetState extends State<PaymentSheet> {
 
   bool get paytmBusy => paytmBusyMode != null;
 
-  /// Modes offered: the four web modes (Cash only for refunds on a Paytm machine).
-  List<PaymentMode> get modes => Config.isForPaytmDevice && widget.isRefund
-      ? const [PaymentMode.cash]
-      : const [PaymentMode.cash, PaymentMode.card, PaymentMode.upi, PaymentMode.credit];
+  /// Modes offered: the four web modes, for bills and refunds alike. Refunds never use
+  /// the Paytm machine – every mode works like Cash there.
+  List<PaymentMode> get modes =>
+      const [PaymentMode.cash, PaymentMode.card, PaymentMode.upi, PaymentMode.credit];
 
   /// Card / UPI on a Paytm machine are taken on the machine.
   bool onMachine(PaymentMode m) => paytm && m.takenOnPaytmMachine;
@@ -371,7 +371,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
         label: !balanced
             ? 'Amounts must add up to ${Money.format(total)}'
             : next != null
-            ? 'Pay ${Money.format(amountOf(next))} by ${next.label} on Paytm machine'
+            ? 'Pay ${Money.format(amountOf(next))} by ${next.label}'
             : locked
             ? 'Save bill · ${Money.format(total)} paid'
             : '$verb ${Money.format(total)}',

@@ -355,7 +355,7 @@ class _BillLineSheetState extends State<BillLineSheet> {
       children: [
         DropdownButtonFormField<String>(
           key: ValueKey('${row.batchId}-${options.length}'),
-          initialValue: row.batchId.isEmpty ? null : row.batchId,
+          value: row.batchId.isEmpty ? null : row.batchId,
           isExpanded: true,
           onChanged: changingBatch || batchesLoading ? null : changeBatch,
           icon: const Icon(

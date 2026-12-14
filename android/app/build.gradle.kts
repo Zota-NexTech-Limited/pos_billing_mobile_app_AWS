@@ -1,8 +1,10 @@
 import java.util.Properties
+import java.io.File
 import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
+    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -14,10 +16,70 @@ if (keystorePropertiesFile.exists()) {
 }
 
 
+// ---------------------------------------------------------------------------------
+// Paytm device build vs normal phone build – decided by ONE line in
+// lib/helper/config.dart:  static const bool isForPaytmDevice = true / false;
+//
+//  true  → Paytm A910 (Android 6/7): minSdk 23. Must be built with Flutter 3.32.x,
+//          because Flutter 3.35+ can't run on Android 6.
+//  false → normal phones: minSdk 24, any Flutter version.
+//
+// minSdk is kept in a variable so the Flutter tool does not rewrite it.
+// ---------------------------------------------------------------------------------
+val isForPaytmDevice: Boolean = run {
+    val config = rootProject.file("../lib/helper/config.dart")
+    config.exists() &&
+        Regex("""isForPaytmDevice\s*=\s*true\s*;""").containsMatchIn(config.readText())
+}
+
+/** Version of the Flutter SDK running this build (from local.properties → flutter.sdk). */
+val flutterSdkVersion: String? = run {
+    val props = Properties()
+    val localProps = rootProject.file("local.properties")
+    if (localProps.exists()) localProps.inputStream().use { props.load(it) }
+    val sdk = props.getProperty("flutter.sdk") ?: return@run null
+    val versionJson = File(sdk, "bin/cache/flutter.version.json")
+    val versionFile = File(sdk, "version")
+    when {
+        versionJson.exists() ->
+            Regex("\"frameworkVersion\"\\s*:\\s*\"([^\"]+)\"")
+                .find(versionJson.readText())?.groupValues?.get(1)
+        versionFile.exists() -> versionFile.readText().trim()
+        else -> null
+    }
+}
+
+/** True for Flutter older than 3.35 – the last ones that still run on Android 6. */
+val isOldFlutter: Boolean? = flutterSdkVersion?.let { v ->
+    val parts = v.split(".")
+    val major = parts.getOrNull(0)?.toIntOrNull() ?: return@let null
+    val minor = parts.getOrNull(1)?.toIntOrNull() ?: return@let null
+    major < 3 || (major == 3 && minor < 35)
+}
+
+if (isForPaytmDevice && isOldFlutter == false) {
+    throw GradleException(
+        "isForPaytmDevice = true in lib/helper/config.dart, but this is Flutter " +
+            "$flutterSdkVersion, which can't run on the Paytm A910 (Android 6). " +
+            "Switch Flutter to 3.32.8 first, or set isForPaytmDevice = false."
+    )
+}
+if (!isForPaytmDevice && isOldFlutter == true) {
+    logger.warn(
+        "Note: isForPaytmDevice = false, but building with Flutter $flutterSdkVersion. " +
+            "That works, but normal phone builds should use the latest Flutter."
+    )
+}
+logger.lifecycle(
+    "POS Billing: isForPaytmDevice=$isForPaytmDevice, Flutter=${flutterSdkVersion ?: "unknown"}"
+)
+
+val appMinSdk = if (isForPaytmDevice) 23 else 24
+
 android {
     namespace = "com.zotanextech.posbilling"
     compileSdk = 36
-    ndkVersion = flutter.ndkVersion
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -29,7 +91,7 @@ android {
         applicationId = "com.zotanextech.posbilling"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 24
+        minSdk = appMinSdk
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.1"
