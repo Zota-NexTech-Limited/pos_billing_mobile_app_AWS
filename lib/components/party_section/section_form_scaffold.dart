@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pos_billing/components/animation_components/animated_entry.dart';
 import 'package:pos_billing/components/app_bars/app_header_bar.dart';
+import 'package:pos_billing/components/common/secure_screen.dart';
 import 'package:pos_billing/components/form_components/form_submit_bar.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
@@ -31,6 +32,11 @@ class SectionFormScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // customer banking / patient / insurance details – no screenshots
+    return SecureScreen(child: _build(context));
+  }
+
+  Widget _build(BuildContext context) {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(

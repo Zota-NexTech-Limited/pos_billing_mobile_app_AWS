@@ -2,6 +2,7 @@ package com.zotanextech.posbilling
 
 import android.os.Handler
 import android.os.Looper
+import android.view.WindowManager
 import com.paytm.pos.app_invoke_sdk.PaytmPayments
 import com.paytm.printgenerator.Alignment
 import com.paytm.printgenerator.FontSize
@@ -36,6 +37,23 @@ class MainActivity : FlutterActivity(), PaytmPayments.IPaytmResult {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // "app_security" → setSecure { secure: Boolean }: FLAG_SECURE on/off (no screenshots,
+        // screen recording or recent-apps preview) – used by SecureScreen in Dart.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app_security")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "setSecure") {
+                    if (call.argument<Boolean>("secure") == true) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

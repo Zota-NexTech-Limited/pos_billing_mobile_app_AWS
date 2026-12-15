@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Obfuscation debug symbols (scripts/build_release.sh) – keep a private backup, never commit
+/symbols/

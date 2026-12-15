@@ -4,6 +4,7 @@ import 'package:pos_billing/components/billing/billing_list_skeleton.dart';
 import 'package:pos_billing/components/common/app_state_view.dart';
 import 'package:pos_billing/components/common/confirm_dialog.dart';
 import 'package:pos_billing/components/common/info_chip.dart';
+import 'package:pos_billing/components/common/secure_screen.dart';
 import 'package:pos_billing/components/form_components/form_submit_bar.dart';
 import 'package:pos_billing/components/toast/app_toast.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
@@ -147,6 +148,11 @@ class _RecordListScreenState<T> extends State<RecordListScreen<T>> {
 
   @override
   Widget build(BuildContext context) {
+    // customer banking / patient / insurance details – no screenshots
+    return SecureScreen(child: _buildScreen(context));
+  }
+
+  Widget _buildScreen(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {

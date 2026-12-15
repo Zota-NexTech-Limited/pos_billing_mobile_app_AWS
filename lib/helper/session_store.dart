@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:pos_billing/helper/app_log.dart';
 import 'package:pos_billing/helper/config.dart';
 import 'package:pos_billing/models/auth/auth_session_model.dart';
 import 'package:pos_billing/helper/po_cart_store.dart';
@@ -11,8 +13,44 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Keeps the signed-in session on the device and mirrors it into [Config]
 /// (every DAO reads Config.accessToken / userId / warehouseId).
+///
+/// The session (it carries the access token) is kept in encrypted storage – Android Keystore /
+/// iOS Keychain via flutter_secure_storage – never in plain SharedPreferences.
 class SessionStore {
   static const _key = 'auth_session';
+
+  /// Set in SharedPreferences on first run. iOS Keychain entries survive an uninstall, so when
+  /// this flag is missing (fresh install) any old session in secure storage is wiped.
+  static const _installedKey = 'app_installed';
+
+  static const FlutterSecureStorage _secure = FlutterSecureStorage(
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
+  );
+
+  static Future<String?> _readSecure() async {
+    try {
+      return await _secure.read(key: _key);
+    } catch (e) {
+      // Keystore entry unreadable (e.g. lock screen changed) – treat as signed out.
+      AppLog.d('Secure storage read failed: $e');
+      await _deleteSecure();
+      return null;
+    }
+  }
+
+  static Future<void> _writeSecure(String value) async {
+    try {
+      await _secure.write(key: _key, value: value);
+    } catch (e) {
+      AppLog.d('Secure storage write failed: $e');
+    }
+  }
+
+  static Future<void> _deleteSecure() async {
+    try {
+      await _secure.delete(key: _key);
+    } catch (_) {}
+  }
 
   static AuthSessionModel? current;
 
@@ -27,25 +65,36 @@ class SessionStore {
   /// [persist] = "Keep me signed in". When false the session lives only until the app is closed.
   static Future<void> save(AuthSessionModel s, {bool persist = true}) async {
     apply(s);
-    final prefs = await SharedPreferences.getInstance();
     if (persist) {
-      await prefs.setString(_key, jsonEncode(s.toJson()));
+      await _writeSecure(jsonEncode(s.toJson()));
     } else {
-      await prefs.remove(_key);
+      await _deleteSecure();
     }
   }
 
   /// Update the stored copy only if one is stored (keeps the "Keep me signed in" choice).
   static Future<void> update(AuthSessionModel s) async {
     apply(s);
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.containsKey(_key))
-      await prefs.setString(_key, jsonEncode(s.toJson()));
+    if (await _readSecure() != null) await _writeSecure(jsonEncode(s.toJson()));
   }
 
   static Future<AuthSessionModel?> load() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
+
+    // Fresh install: drop anything an earlier install left in the iOS Keychain.
+    if (!(prefs.getBool(_installedKey) ?? false)) {
+      await _deleteSecure();
+      await prefs.setBool(_installedKey, true);
+    }
+
+    // One-time move: older versions kept the session in plain SharedPreferences.
+    final legacy = prefs.getString(_key);
+    if (legacy != null) {
+      await prefs.remove(_key);
+      if (legacy.isNotEmpty) await _writeSecure(legacy);
+    }
+
+    final raw = await _readSecure();
     if (raw == null || raw.isEmpty) return null;
     try {
       final s = AuthSessionModel.fromJson(
@@ -55,7 +104,7 @@ class SessionStore {
       apply(s);
       return s;
     } catch (_) {
-      await prefs.remove(_key);
+      await _deleteSecure();
       return null;
     }
   }
@@ -75,8 +124,9 @@ class SessionStore {
     Config.warehouseId = '';
     Config.warehouseName = '';
     Config.warehouseCode = '';
+    await _deleteSecure();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_key);
+    await prefs.remove(_key); // legacy plain copy, if any
   }
 
   static void apply(AuthSessionModel s) {

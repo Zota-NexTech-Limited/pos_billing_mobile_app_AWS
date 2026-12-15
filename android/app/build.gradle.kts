@@ -115,12 +115,27 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            // Never fall back to the debug key: without key.properties the release build stops
+            // (see the check below) instead of producing a debug-signed APK.
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
+    }
+}
+
+// Stop a release build when the upload key is missing, rather than shipping an APK
+// signed with the public debug key.
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any { t ->
+        (t.name.startsWith("assemble") || t.name.startsWith("bundle") || t.name.startsWith("package")) &&
+            t.name.endsWith("Release")
+    }
+    if (buildsRelease && !keystorePropertiesFile.exists()) {
+        throw GradleException(
+            "android/key.properties is missing, so the release build can't be signed with the " +
+                "upload key. Add key.properties (and the keystore) and build again."
+        )
     }
 }
 
