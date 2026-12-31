@@ -8,7 +8,6 @@ import 'package:pos_billing/helper/app_gradients.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/billing_calc.dart';
 import 'package:pos_billing/helper/colors.dart';
-import 'package:pos_billing/helper/config.dart';
 import 'package:pos_billing/helper/paytm_edc.dart';
 import 'package:pos_billing/models/billing/bill_row.dart';
 
@@ -19,7 +18,8 @@ import 'package:pos_billing/models/billing/bill_row.dart';
 /// the whole amount. Removing a mode moves its amount to the active mode (the one last
 /// ticked or edited), so the split still adds up. Confirm stays disabled until the modes add up to the total.
 ///
-/// On a Paytm machine (Config.isForPaytmDevice) the same four modes are offered (refunds:
+/// On a Paytm machine (Config.isForPaytmDevice), or with one connected over Bluetooth
+/// (Config.isPaytmOnlineConnect), the same four modes are offered (refunds:
 /// all four too, each working like Cash – no machine). Cash and Credit work as everywhere else; Card and UPI are taken on the
 /// machine – its payment screen opens once for each, one after the other, and each is
 /// recorded as what the machine reports. The bill is saved only after every Card / UPI
@@ -49,7 +49,7 @@ class PaymentSheet extends StatefulWidget {
       context,
       expand: false,
       // on a Paytm machine the sheet closes itself (never mid-payment)
-      dismissible: !Config.isForPaytmDevice || isRefund,
+      dismissible: !PaytmEdc.enabled || isRefund,
       builder: (_) =>
           PaymentSheet(total: total, onSubmit: onSubmit, isRefund: isRefund),
     );
@@ -71,7 +71,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
   bool submitting = false;
 
   // Paytm machine (Card / UPI)
-  bool get paytm => Config.isForPaytmDevice && !widget.isRefund;
+  bool get paytm => PaytmEdc.enabled && !widget.isRefund;
   final Map<PaymentMode, PaytmTxnResult> paytmPaid = {}; // the machine confirmed these
   final Map<PaymentMode, String> paytmErrors = {};
   final Map<PaymentMode, String> paytmPendingOrderIds = {}; // status unclear – check again
@@ -258,9 +258,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
     final result = await PaytmEdc.pay(
       amount: amount,
       orderId: PaytmEdc.newOrderId(),
-      payMode: mode == PaymentMode.card
-          ? PaytmEdc.cardPayMode
-          : PaytmEdc.upiPayMode,
+      payMode: PaytmEdc.payModeFor(card: mode == PaymentMode.card),
     );
     if (!mounted) return;
     _onPaytmResult(mode, result);
@@ -271,7 +269,10 @@ class _PaymentSheetState extends State<PaymentSheet> {
     final orderId = paytmPendingOrderIds[mode];
     if (orderId == null || paytmBusy) return;
     setState(() => paytmBusyMode = mode);
-    final result = await PaytmEdc.status(orderId);
+    final result = await PaytmEdc.status(
+      orderId,
+      payMode: PaytmEdc.payModeFor(card: mode == PaymentMode.card),
+    );
     if (!mounted) return;
     _onPaytmResult(mode, result);
   }

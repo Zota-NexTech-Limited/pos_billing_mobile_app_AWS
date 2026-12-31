@@ -120,6 +120,11 @@ android {
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
+            // keep the Paytm Bluetooth SDK's classes when the release build is shrunk
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
@@ -155,6 +160,10 @@ dependencies {
     releaseImplementation(files("libs/release/paytm-invoke-release-1.0.1-5.aar"))
     "profileImplementation"(files("libs/release/paytm-invoke-release-1.0.1-5.aar"))
     implementation(files("libs/printgenerator-debug-2.020.000.aar"))
+    // * ecrSDK: send Card / UPI payments to a separate Paytm machine over Bluetooth
+    //   (Config.isPaytmOnlineConnect – needs Paytm's BT Connect app on the phone)
+    implementation(files("libs/ecrSDK-release_v3.3.2.aar"))
+    implementation("com.google.code.gson:gson:2.10.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     // the SDK's payment screen layout uses ConstraintLayout but doesn't bring it along
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")

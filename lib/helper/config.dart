@@ -14,6 +14,11 @@ class Config {
   /// receipt prints on the machine's printer once a bill is paid. false = the normal app.
   static const bool isForPaytmDevice = false;
 
+  /// true = the app runs on a normal phone / tablet and Card / UPI payments are sent to a
+  /// separate Paytm machine over Bluetooth (needs Paytm's "BT Connect" app on this phone,
+  /// connected to the machine). Works only when [isForPaytmDevice] is false.
+  static const bool isPaytmOnlineConnect = true;
+
   // "Bearer <token>" – set by SessionStore after login (empty = signed out).
   static String accessToken = "";
   static String userName = "";

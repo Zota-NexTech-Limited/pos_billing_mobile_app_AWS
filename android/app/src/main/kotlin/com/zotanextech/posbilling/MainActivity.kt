@@ -54,6 +54,9 @@ class MainActivity : FlutterActivity(), PaytmPayments.IPaytmResult {
                 }
             }
 
+        // Paytm machine connected to this phone over Bluetooth – Config.isPaytmOnlineConnect
+        PaytmRemoteEcr(applicationContext).register(flutterEngine.dartExecutor.binaryMessenger)
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

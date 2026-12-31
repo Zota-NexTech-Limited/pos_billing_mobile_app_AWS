@@ -25,21 +25,43 @@ class PaytmTxnResult {
   bool get isSuccess => state == PaytmTxnState.success;
 }
 
-/// Paytm all-in-one (EDC) machine – payments and the built-in printer, through the
-/// "paytm_edc" channel in android/.../MainActivity.kt. Used only when
-/// [Config.isForPaytmDevice] is true.
+/// Paytm all-in-one (EDC) machine – payments and the built-in printer.
+///
+///  • [Config.isForPaytmDevice]: the app runs on the machine – "paytm_edc" channel in
+///    android/.../MainActivity.kt (App Invoke SDK + the machine's printer).
+///  • [Config.isPaytmOnlineConnect]: the app runs on a phone and sends Card / UPI to the
+///    machine over Bluetooth through Paytm's BT Connect app ("paytm_remote_ecr" channel in
+///    android/.../PaytmRemoteEcr.kt).
+///
+/// [pay] and [status] work the same way for both, so the payment sheet doesn't care which.
 class PaytmEdc {
   PaytmEdc._();
 
   static const MethodChannel _channel = MethodChannel('paytm_edc');
+  static const MethodChannel _bt = MethodChannel('paytm_remote_ecr');
 
-  static bool get enabled => Config.isForPaytmDevice;
+  /// Card / UPI go to a separate Paytm machine over Bluetooth –
+  /// only when the app is NOT on the machine itself.
+  static bool get remote => !Config.isForPaytmDevice && Config.isPaytmOnlineConnect;
+
+  /// Card / UPI are taken on a Paytm machine – the app runs on one, or talks to one over
+  /// Bluetooth.
+  static bool get enabled => Config.isForPaytmDevice || remote;
+
+  /// Bluetooth errors where nothing reached the machine – the payment surely didn't happen.
+  static const _btNotSentCodes = {'BUSY', 'INVALID_REQUEST', 'NO_MACHINE', 'NOT_CONNECTED'};
 
   /// Values for the SDK's `payMode` (sent to the Paytm app as `requestPayMode`) that open
   /// its payment screen with only Card / only UPI. Not confirmed by Paytm yet – while null,
   /// the machine shows all its payment options. Fill these in once Paytm confirms them.
   static const String? cardPayMode = null;
   static const String? upiPayMode = null;
+
+  /// The payMode for a Card or UPI payment. Over Bluetooth the machine takes 'CARD' / 'QR'
+  /// (UPI is paid by scanning the machine's QR).
+  static String? payModeFor({required bool card}) => remote
+      ? (card ? 'CARD' : 'QR')
+      : (card ? cardPayMode : upiPayMode);
 
   /// A new order id for one payment attempt – Paytm wants letters / digits only, unique.
   static String newOrderId() => 'POS${DateTime.now().millisecondsSinceEpoch}';
@@ -53,6 +75,9 @@ class PaytmEdc {
     required String orderId,
     String? payMode,
   }) async {
+    if (remote) {
+      return _btPay(amount: amount, orderId: orderId, payMode: payMode);
+    }
     final paise = (amount * 100).round(); // round: 0.29 * 100 = 28.999…
     PaytmTxnResult first;
     try {
@@ -78,8 +103,10 @@ class PaytmEdc {
     return confirmed.state == PaytmTxnState.pending ? confirmed : first;
   }
 
-  /// Looks up a payment by our order id.
-  static Future<PaytmTxnResult> status(String orderId) async {
+  /// Looks up a payment by our order id. [payMode] (Bluetooth only) is what was asked for –
+  /// used when the machine doesn't say how it was paid.
+  static Future<PaytmTxnResult> status(String orderId, {String? payMode}) async {
+    if (remote) return _btStatus(orderId, payMode: payMode);
     try {
       final res = await _channel.invokeMethod<Map<Object?, Object?>>('status', {
         'orderId': orderId,
@@ -113,6 +140,95 @@ class PaytmEdc {
       return 'This device has no Paytm printer';
     }
   }
+
+  // ---------------------------------------------------------------- Bluetooth (ECR) ----
+
+  /// Checks that BT Connect is installed and the machine is connected. Returns an error
+  /// message, or null when the machine is ready.
+  static Future<String?> checkConnection() async {
+    if (!remote) return null;
+    try {
+      await _bt.invokeMethod('check');
+      return null;
+    } on PlatformException catch (e) {
+      AppLog.d('Paytm ECR check error: ${e.code} ${e.message}');
+      return e.message ?? 'Paytm machine is not connected';
+    } on MissingPluginException {
+      return 'Paytm Bluetooth is not available in this build';
+    }
+  }
+
+  static Future<PaytmTxnResult> _btPay({
+    required double amount,
+    required String orderId,
+    String? payMode,
+  }) async {
+    // not connected: say so now, rather than a timeout that looks like an unclear payment
+    final notReady = await checkConnection();
+    if (notReady != null) return _failed(orderId, notReady);
+
+    final paise = (amount * 100).round(); // round: 0.29 * 100 = 28.999…
+    final mode = (payMode == null || payMode.isEmpty) ? 'ALL' : payMode;
+    PaytmTxnResult first;
+    try {
+      final res = await _bt.invokeMethod<Map<Object?, Object?>>('sale', {
+        'amountInPaise': paise,
+        'orderId': orderId,
+        'payMode': mode,
+      });
+      first = _withMode(_parse(res, orderId), mode);
+    } on PlatformException catch (e) {
+      AppLog.d('Paytm ECR sale error: ${e.code} ${e.message}');
+      if (_btNotSentCodes.contains(e.code)) {
+        return _failed(orderId, e.message ?? 'Paytm request failed');
+      }
+      first = _failed(orderId, e.message ?? 'Payment was not completed');
+    } on MissingPluginException {
+      return _failed(orderId, 'Paytm Bluetooth is not available in this build');
+    }
+    if (first.isSuccess) return first;
+    // confirm with the machine before calling it a failure
+    final confirmed = await _btStatus(orderId, payMode: mode);
+    if (confirmed.isSuccess) return confirmed;
+    return confirmed.state == PaytmTxnState.pending ? confirmed : first;
+  }
+
+  static Future<PaytmTxnResult> _btStatus(String orderId, {String? payMode}) async {
+    try {
+      final res = await _bt.invokeMethod<Map<Object?, Object?>>('status', {
+        'orderId': orderId,
+      });
+      return _withMode(_parse(res, orderId), payMode);
+    } on PlatformException catch (e) {
+      AppLog.d('Paytm ECR status error: ${e.code} ${e.message}');
+      return PaytmTxnResult(
+        state: PaytmTxnState.pending,
+        orderId: orderId,
+        txnId: orderId,
+        apiMode: _apiModeOf(payMode),
+        message: e.message ?? "Couldn't check the payment status",
+      );
+    } on MissingPluginException {
+      return _failed(orderId, 'Paytm Bluetooth is not available in this build');
+    }
+  }
+
+  /// When the machine didn't say how it was paid, record what was asked for.
+  static PaytmTxnResult _withMode(PaytmTxnResult r, String? payMode) {
+    final reported = (r.raw['payMode'] ?? '').trim();
+    if (reported.isNotEmpty || payMode == null) return r;
+    return PaytmTxnResult(
+      state: r.state,
+      orderId: r.orderId,
+      txnId: r.txnId,
+      apiMode: _apiModeOf(payMode),
+      message: r.message,
+      raw: r.raw,
+    );
+  }
+
+  static String _apiModeOf(String? payMode) =>
+      (payMode ?? '').toUpperCase() == 'CARD' ? 'Card' : 'UPI';
 
   static PaytmTxnResult _failed(String orderId, String message) => PaytmTxnResult(
     state: PaytmTxnState.failed,
