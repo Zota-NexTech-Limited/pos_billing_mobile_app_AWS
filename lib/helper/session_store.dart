@@ -23,6 +23,21 @@ class SessionStore {
   /// this flag is missing (fresh install) any old session in secure storage is wiped.
   static const _installedKey = 'app_installed';
 
+  /// Account → "Use Paytm machine for Card / UPI" (Config.isPaytmOnlineConnect), kept until
+  /// logout.
+  static const _paytmOnlineConnectKey = 'paytm_online_connect';
+
+  /// Saves the Paytm machine switch and updates [Config.isPaytmOnlineConnect].
+  static Future<void> setPaytmOnlineConnect(bool value) async {
+    Config.isPaytmOnlineConnect = value;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_paytmOnlineConnectKey, value);
+    } catch (e) {
+      AppLog.d('Saving Paytm switch failed: $e');
+    }
+  }
+
   static const FlutterSecureStorage _secure = FlutterSecureStorage(
     iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
   );
@@ -65,6 +80,8 @@ class SessionStore {
   /// [persist] = "Keep me signed in". When false the session lives only until the app is closed.
   static Future<void> save(AuthSessionModel s, {bool persist = true}) async {
     apply(s);
+    // a new login starts with the Paytm machine switch off
+    await setPaytmOnlineConnect(false);
     if (persist) {
       await _writeSecure(jsonEncode(s.toJson()));
     } else {
@@ -102,6 +119,7 @@ class SessionStore {
       );
       if (s.token.isEmpty) return null;
       apply(s);
+      Config.isPaytmOnlineConnect = prefs.getBool(_paytmOnlineConnectKey) ?? false;
       return s;
     } catch (_) {
       await _deleteSecure();
@@ -124,9 +142,11 @@ class SessionStore {
     Config.warehouseId = '';
     Config.warehouseName = '';
     Config.warehouseCode = '';
+    Config.isPaytmOnlineConnect = false;
     await _deleteSecure();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key); // legacy plain copy, if any
+    await prefs.remove(_paytmOnlineConnectKey);
   }
 
   static void apply(AuthSessionModel s) {

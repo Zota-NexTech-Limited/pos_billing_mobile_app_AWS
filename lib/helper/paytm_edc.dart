@@ -48,6 +48,17 @@ class PaytmEdc {
   /// Bluetooth.
   static bool get enabled => Config.isForPaytmDevice || remote;
 
+  /// Whether Paytm's BT Connect app is installed on this phone – the Account switch
+  /// ("Use Paytm machine for Card / UPI") is shown only then.
+  static Future<bool> isBtConnectInstalled() async {
+    if (Config.isForPaytmDevice) return false;
+    try {
+      return await _bt.invokeMethod<bool>('available') ?? false;
+    } catch (_) {
+      return false; // iOS / no plugin
+    }
+  }
+
   /// Bluetooth errors where nothing reached the machine – the payment surely didn't happen.
   static const _btNotSentCodes = {'BUSY', 'INVALID_REQUEST', 'NO_MACHINE', 'NOT_CONNECTED'};
 

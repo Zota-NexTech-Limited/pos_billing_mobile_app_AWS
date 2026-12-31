@@ -8,6 +8,8 @@ import 'package:pos_billing/components/common/confirm_dialog.dart';
 import 'package:pos_billing/components/common/initials_avatar.dart';
 import 'package:pos_billing/helper/app_spacing.dart';
 import 'package:pos_billing/helper/colors.dart';
+import 'package:pos_billing/helper/config.dart';
+import 'package:pos_billing/helper/paytm_edc.dart';
 import 'package:pos_billing/helper/session_store.dart';
 import 'package:pos_billing/models/auth/auth_session_model.dart';
 
@@ -120,6 +122,7 @@ class AccountSheet extends StatelessWidget {
                 ),
               ],
             ),
+            if (!Config.isForPaytmDevice) const _PaytmMachineSwitch(),
             if (s.isBackOffice) ...[
               AppSpacing.gapSm,
               Container(
@@ -175,6 +178,98 @@ class AccountSheet extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Use Paytm machine for Card / UPI" – shown only when Paytm's BT Connect app is installed
+/// on this phone. Switches Config.isPaytmOnlineConnect: on = Card / UPI go to the Paytm
+/// machine over Bluetooth, off = entered by hand. Saved until logout (SessionStore).
+class _PaytmMachineSwitch extends StatefulWidget {
+  const _PaytmMachineSwitch();
+
+  @override
+  State<_PaytmMachineSwitch> createState() => _PaytmMachineSwitchState();
+}
+
+class _PaytmMachineSwitchState extends State<_PaytmMachineSwitch> {
+  bool installed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    PaytmEdc.isBtConnectInstalled().then((v) {
+      if (mounted) setState(() => installed = v);
+    });
+  }
+
+  Future<void> toggle(bool value) async {
+    await SessionStore.setPaytmOnlineConnect(value);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!installed) return const SizedBox.shrink();
+    final on = Config.isPaytmOnlineConnect;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          onTap: () => toggle(!on),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              border: Border.all(
+                color: AppColors.iconDefault.withValues(alpha: 0.25),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.point_of_sale_rounded,
+                  size: 22,
+                  color: on ? AppColors.primary : AppColors.iconDefault,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Use Paytm machine for Card / UPI',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        on
+                            ? 'Card and UPI payments go to the Paytm machine over Bluetooth.'
+                            : 'Card and UPI are entered by hand on this phone.',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.iconDefault,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(value: on, onChanged: toggle),
+              ],
+            ),
+          ),
         ),
       ),
     );

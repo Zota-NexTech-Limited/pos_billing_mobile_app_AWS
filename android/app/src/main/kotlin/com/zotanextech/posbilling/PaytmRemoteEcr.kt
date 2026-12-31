@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Config.isForPaytmDevice is false (see lib/helper/paytm_edc.dart).
  *
  *  channel "paytm_remote_ecr"
+ *   • available                                                → true if BT Connect is installed
  *   • check                                                    → { transport: "Bluetooth" }
  *   • sale    { amountInPaise: Int, orderId, payMode: "CARD"|"QR"|"ALL" } → { responseData: Map }
  *   • status  { orderId }                                      → { responseData: Map }
@@ -37,6 +38,8 @@ class PaytmRemoteEcr(context: Context) {
     fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
+                "available" -> result.success(bluetooth.isAppInstalled())
+
                 "check" -> {
                     val transport = pickOrFail(result) ?: return@setMethodCallHandler
                     if (!begin(result)) return@setMethodCallHandler

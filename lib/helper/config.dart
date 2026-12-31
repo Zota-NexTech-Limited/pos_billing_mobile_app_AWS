@@ -17,7 +17,10 @@ class Config {
   /// true = the app runs on a normal phone / tablet and Card / UPI payments are sent to a
   /// separate Paytm machine over Bluetooth (needs Paytm's "BT Connect" app on this phone,
   /// connected to the machine). Works only when [isForPaytmDevice] is false.
-  static const bool isPaytmOnlineConnect = true;
+  ///
+  /// Set by the cashier in Account → "Use Paytm machine for Card / UPI" (shown only when
+  /// BT Connect is installed). Saved by SessionStore until logout; off by default.
+  static bool isPaytmOnlineConnect = false;
 
   // "Bearer <token>" – set by SessionStore after login (empty = signed out).
   static String accessToken = "";
